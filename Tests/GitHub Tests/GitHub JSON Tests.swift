@@ -184,10 +184,15 @@ extension `GitHub JSON Tests` {
             #expect(unknown.conclusion == nil)
             #expect(unknown.started == nil)
             let run = try `GitHub JSON Tests`.fixture(
-                #"{"id":9,"status":"in_progress","conclusion":null,"head_sha":"c0ffee1","workflow_id":7,"event":"push"}"#,
+                #"{"id":9,"status":"in_progress","conclusion":null,"head_sha":"c0ffee1","workflow_id":7,"event":"push","name":null,"head_branch":null,"created_at":null,"html_url":null}"#,
                 GitHub.Workflow.Run.Summary.coder
             )
             #expect(run.status == .inProgress)
+            let named = try `GitHub JSON Tests`.fixture(
+                #"{"id":9,"status":"completed","conclusion":"success","head_sha":"c0ffee1","workflow_id":7,"event":"push","name":"CI","head_branch":"main","created_at":"2026-12-19T10:00:00Z","html_url":"https://github.com/o/r/actions/runs/9"}"#,
+                GitHub.Workflow.Run.Summary.coder
+            )
+            #expect(named.name == "CI" && named.branch == "main" && named.created != nil && named.address == "https://github.com/o/r/actions/runs/9")
             #expect(try `GitHub JSON Tests`.fixture(#"{"ref":"main"}"#, GitHub.Workflow.Trigger.coder).inputs.isEmpty)
             let trigger = try `GitHub JSON Tests`.fixture(#"{"ref":"main","inputs":{"a":"1","b":"2"}}"#, GitHub.Workflow.Trigger.coder)
             #expect(trigger.inputs == ["a": "1", "b": "2"])

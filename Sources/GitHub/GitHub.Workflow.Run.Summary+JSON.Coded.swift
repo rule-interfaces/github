@@ -1,3 +1,4 @@
+import IETF_RFC_3339
 public import JSON
 import Tagged
 
@@ -9,7 +10,11 @@ extension GitHub.Workflow.Run.Summary {
             JSON.Member("conclusion", GitHub.Reading.Text(), absent: .some(nil)),
             JSON.Member("head_sha", GitHub.Reading.Text(), absent: .some(nil)),
             JSON.Member("workflow_id", JSON.Optional(GitHub.Reading.Count()), absent: .some(nil)),
-            JSON.Member("event", GitHub.Reading.Text(), absent: .some(nil))
+            JSON.Member("event", GitHub.Reading.Text(), absent: .some(nil)),
+            JSON.Member("name", GitHub.Reading.Text(), absent: .some(nil)),
+            JSON.Member("head_branch", GitHub.Reading.Text(), absent: .some(nil)),
+            JSON.Member("created_at", GitHub.Reading.Text(), absent: .some(nil)),
+            JSON.Member("html_url", GitHub.Reading.Text(), absent: .some(nil))
         )
 
         public init() {}
@@ -27,13 +32,20 @@ extension GitHub.Workflow.Run.Summary.Coder {
             conclusion: output.2,
             head: output.3,
             workflow: output.4,
-            event: output.5
+            event: output.5,
+            name: output.6,
+            branch: output.7,
+            created: try GitHub.Reading.moment(output.8),
+            address: output.9
         )
     }
 
     public func serialize(_ output: borrowing GitHub.Workflow.Run.Summary, into buffer: inout [UInt8]) throws(JSON.Error) {
         try object.serialize(
-            (output.id.underlying, output.status?.rawValue, output.conclusion, output.head, output.workflow, output.event),
+            (
+                output.id.underlying, output.status?.rawValue, output.conclusion, output.head, output.workflow, output.event,
+                output.name, output.branch, output.created.map(GitHub.Reading.text), output.address
+            ),
             into: &buffer
         )
     }
