@@ -79,6 +79,7 @@ extension `GitHub JSON Tests` {
             #expect(metadata.slug.description == "rule-codes/github")
             #expect(metadata.security == GitHub.Repository.Security(isScanning: true))
             #expect(metadata.topics == ["swift"])
+            #expect(metadata.language == GitHub.Language(name: "Swift"))
 
             let unscanned = String(text.dropLast(#"{"secret_scanning":{"status":"enabled"}}}"#.count)) + #"{"dependabot":{}}}"#
             #expect(try GitHub.Repository.Metadata.coder.parse(unscanned).security == nil)

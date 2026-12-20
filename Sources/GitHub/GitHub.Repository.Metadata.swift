@@ -24,9 +24,7 @@ extension GitHub.Repository {
         public let hasWiki: Bool
         public let hasPages: Bool
         public let isForkable: Bool
-        // swift-linter:disable:next raw concept
-        // REASON: GitHub's language is a programming-language name such as Swift, not a human language, so IETF.RFC.`5646`.Tag is wrong and no type here owns it
-        public let language: String?
+        public let language: GitHub.Language?
         public let visibility: Visibility
         public let branch: String
         public let topics: [String]
@@ -62,9 +60,7 @@ extension GitHub.Repository {
             hasWiki: Bool,
             hasPages: Bool,
             isForkable: Bool,
-            // swift-linter:disable:next raw concept
-            // REASON: GitHub's language is a programming-language name such as Swift, not a human language, so IETF.RFC.`5646`.Tag is wrong and no type here owns it
-            language: String?,
+            language: GitHub.Language?,
             visibility: Visibility,
             branch: String,
             topics: [String],

@@ -26,7 +26,7 @@ extension GitHub.Repository.Metadata {
             JSON.Member("has_wiki", JSON.Bool()),
             JSON.Member("has_pages", JSON.Bool()),
             JSON.Member("allow_forking", JSON.Bool()),
-            JSON.Member("language", JSON.Optional(JSON.String()), absent: .some(nil)),
+            JSON.Member("language", JSON.Optional(GitHub.Language.coder), absent: .some(nil)),
             JSON.Member("visibility", JSON.String()),
             JSON.Member("default_branch", JSON.String()),
             JSON.Member("topics", JSON.Array(JSON.String())),
