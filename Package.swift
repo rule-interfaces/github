@@ -16,10 +16,12 @@ let package = Package(
         .library(name: "GitHub App", targets: ["GitHub App"]),
         .library(name: "GitHub CLI", targets: ["GitHub CLI"]),
         .library(name: "GitHub HTTP Client", targets: ["GitHub HTTP Client"]),
+        .library(name: "GitHub Git", targets: ["GitHub Git"]),
     ],
     traits: [
         .trait(name: "App", description: "A GitHub App's installation tokens, signed with a key from a file or the keychain"),
         .trait(name: "CLI", description: "A transport that sends GitHub's requests through the GitHub command line, gh api"),
+        .trait(name: "Git", description: "GitHub Git, which answers git's Git.Hosting over GitHub.API"),
         .trait(name: "HTTPClient", description: "GitHub clients that send their requests over swift-http-client"),
     ],
     dependencies: [
@@ -29,6 +31,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/coder", branch: "main"),
         .package(url: "https://github.com/rule-codes/either", branch: "main"),
         .package(url: "https://github.com/rule-codes/email", branch: "main"),
+        .package(url: "https://github.com/rule-codes/calendar", branch: "main", traits: ["Gregorian"]),
         .package(url: "https://github.com/rule-codes/environment", branch: "main"),
         .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
         .package(
@@ -36,6 +39,7 @@ let package = Package(
             branch: "main",
             traits: [.trait(name: "Interface", condition: .when(traits: ["HTTPClient"]))]
         ),
+        .package(url: "https://github.com/rule-codes/git", branch: "main"),
         .package(url: "https://github.com/rule-codes/http", branch: "main"),
         .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Interface", "JSON", "Either"]),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
@@ -192,6 +196,34 @@ let package = Package(
                 .product(name: "HTTP Client", package: "http-client"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+            ]
+        ),
+        .target(
+            name: "GitHub Git",
+            dependencies: [
+                .target(name: "GitHub"),
+                .product(name: "Calendar Gregorian", package: "calendar", condition: .when(traits: ["Git"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Git"])),
+                .product(name: "Either", package: "either", condition: .when(traits: ["Git"])),
+                .product(name: "Git Hosting", package: "git", condition: .when(traits: ["Git"])),
+                .product(name: "IETF RFC 3339", package: "ietf-rfc-3339", condition: .when(traits: ["Git"])),
+                .product(name: "Operation", package: "operation", condition: .when(traits: ["Git"])),
+                .product(name: "Operation Walk", package: "operation", condition: .when(traits: ["Git"])),
+                .product(name: "Time", package: "time", condition: .when(traits: ["Git"])),
+            ]
+        ),
+        .testTarget(
+            name: "GitHub Git Tests",
+            dependencies: [
+                .target(name: "GitHub Git"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Git Hosting", package: "git"),
+                .product(name: "HTTP", package: "http"),
+                .product(name: "HTTP Router", package: "http-router"),
+                .product(name: "HTTP Router Interface", package: "http-router"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+                .product(name: "Time", package: "time"),
             ]
         ),
     ],

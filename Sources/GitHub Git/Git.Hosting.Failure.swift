@@ -1,0 +1,13 @@
+#if Git
+    public import Git_Hosting
+    public import GitHub
+
+    extension Git.Hosting.Failure {
+        public init(_ failure: GitHub.Failure) {
+            switch failure {
+            case .unreachable: self = .unavailable
+            default: self = .unknown
+            }
+        }
+    }
+#endif
