@@ -13,7 +13,7 @@
     }
 
     extension GitHub.Repository.Zipball.Answer.Following {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a moved zipball is read at its location, and bytes are those bytes`() async throws {
             let http = HTTP.Client.answered { request in
                 #expect(request.target.reference == "https://codeload.example/zip/main")
@@ -25,7 +25,7 @@
             #expect(try await GitHub.Repository.Zipball.Answer.bytes([Byte](utf8: "held")).bytes(over: http, agent: "census") == [Byte](utf8: "held"))
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a refused location keeps its status`() async throws {
             let http = HTTP.Client.answered { _ in .init(status: .notFound, content: nil) }
 

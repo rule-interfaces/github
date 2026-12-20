@@ -241,7 +241,7 @@ extension GitHub.API.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the root built over a fake reads each answer with the output's coder`() async throws {
         let github = GitHub.API(sending: { _ in
             Self.response(.ok, #"{"name":"main","commit":{"sha":"abc","commit":{"tree":{"sha":"def"}}}}"#)
@@ -250,7 +250,7 @@ extension GitHub.API.Test.Integration {
         #expect(try await github.branches.head(Self.slug, name: "main") == GitHub.Branch.Head(name: "main", commit: "abc", tree: "def"))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a refusal keeps GitHub's message and the status`() async {
         let github = GitHub.API(sending: Self.pages)
 
@@ -259,7 +259,7 @@ extension GitHub.API.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a workflow's runs are read from their member`() async throws {
         let github = GitHub.API(sending: { _ in
             Self.response(.ok, #"{"total_count":2,"workflow_runs":[{"id":1,"status":"queued"},{"id":2,"status":"completed","conclusion":"success"}]}"#)
@@ -270,7 +270,7 @@ extension GitHub.API.Test.Integration {
         #expect(runs.items.map(\.status) == [.queued, .completed])
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `an owner's page holds its kind, its count, its repositories and the next cursor`() async throws {
         let github = GitHub.API(sending: { _ in
             Self.response(
@@ -293,7 +293,7 @@ extension GitHub.API.Test.Integration {
         #expect(request.next(after: page) == GitHub.Owner.Repositories(owner: "rule-codes", after: "c2"))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `an owner GitHub does not know is a page without a kind, and a query error is a failure`() async throws {
         let unknown = GitHub.API(sending: { _ in Self.response(.ok, #"{"data":{"repositoryOwner":null}}"#) })
         let failing = GitHub.API(sending: { _ in Self.response(.ok, #"{"errors":[{"type":"FORBIDDEN","message":"No."}]}"#) })
@@ -304,7 +304,7 @@ extension GitHub.API.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the walk reads the next page from the Link header`() async throws {
         let github = GitHub.API(sending: Self.pages)
         let limit = try #require(Operation.Walk.Limit(pages: 10, items: 100))
@@ -318,7 +318,7 @@ extension GitHub.API.Test.Integration {
         #"{"sha":"\#(sha)","parents":[],"commit":{"message":"m \#(sha)","author":{"name":"Coen","date":"2026-12-01T10:00:00Z"},"committer":{"name":"Coen","date":"2026-12-01T10:20:30Z"}}}"#
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the commits are walked over their pages newest first`() async throws {
         let github = GitHub.API(sending: { request in
             switch request.target.reference {
@@ -344,7 +344,7 @@ extension GitHub.API.Test.Integration {
         #expect(commits.map(\.message) == ["m c", "m b", "m a"])
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the traversal keeps the first of each duplicate`() async throws {
         let github = GitHub.API(sending: Self.pages)
         let limit = try #require(Operation.Walk.Limit(pages: 10, items: 100))
@@ -360,7 +360,7 @@ extension GitHub.API.Test.Integration {
         #expect(repositories.map(\.name.underlying) == ["a", "b", "c"])
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `an OAuth error that GitHub answers with 200 is a denial`() async {
         let github = GitHub.API(sending: { _ in
             Self.response(.ok, #"{"error":"bad_verification_code","error_description":"The code passed is incorrect or expired."}"#)
@@ -371,7 +371,7 @@ extension GitHub.API.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a GraphQL error is a refused query`() async {
         let github = GitHub.API(sending: { _ in
             Self.response(.ok, #"{"data":null,"errors":[{"type":"FORBIDDEN","message":"no access"}]}"#)
@@ -382,7 +382,7 @@ extension GitHub.API.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a moved log is answered with its location`() async throws {
         let github = GitHub.API(sending: { _ in
             Self.response(.found, "", headers: [("Location", "https://logs.example.com/9")])
@@ -391,7 +391,7 @@ extension GitHub.API.Test.Integration {
         #expect(try await github.workflows.log(Self.slug, job: 9) == .moved(.init(unchecked: "https://logs.example.com/9")))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a collaborator check answers 204 yes and 404 no, and another refusal is a failure`() async throws {
         let yes = GitHub.API(sending: { _ in Self.response(.noContent, "") })
         let no = GitHub.API(sending: { _ in Self.response(.notFound, #"{"message":"Not Found"}"#) })
@@ -404,7 +404,7 @@ extension GitHub.API.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `adding a collaborator answers 201 an invitation and 204 a collaborator already`() async throws {
         let invited = GitHub.API(sending: { _ in Self.response(.created, #"{"id":1}"#) })
         let existing = GitHub.API(sending: { _ in Self.response(.noContent, "") })
@@ -414,14 +414,14 @@ extension GitHub.API.Test.Integration {
         #expect(try await existing.repositories.invite(Self.slug, login: "octocat", grant) == .existing)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `removing a collaborator is acknowledged by 204`() async throws {
         let github = GitHub.API(sending: { _ in Self.response(.noContent, "") })
 
         try await github.repositories.remove(Self.slug, login: "octocat")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a zipball is answered with its bytes or the address it moved to`() async throws {
         let bytes = GitHub.API(sending: { _ in Self.response(.ok, "PK") })
         let moved = GitHub.API(sending: { _ in Self.response(.found, "", headers: [("Location", "https://codeload.example/zip/main")]) })
@@ -430,7 +430,7 @@ extension GitHub.API.Test.Integration {
         #expect(try await moved.repositories.zipball(Self.slug, ref: "main") == .moved(.init(unchecked: "https://codeload.example/zip/main")))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a user is read by id as a profile`() async throws {
         let github = GitHub.API(sending: { _ in
             Self.response(

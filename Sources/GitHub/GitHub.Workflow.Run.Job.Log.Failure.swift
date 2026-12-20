@@ -1,5 +1,4 @@
 extension GitHub.Workflow.Run.Job.Log {
-    /// What a failed job's log says first, and up to fifteen of its error lines: compiler errors and failed tests.
     public struct Failure: Hashable, Sendable {
         public let text: String
         public let excerpt: [String]
@@ -34,7 +33,6 @@ extension GitHub.Workflow.Run.Job.Log.Failure {
         return String(line[range.upperBound...])
     }
 
-    /// A log line without its timestamp and its terminal escapes.
     static func plain(_ raw: Substring) -> String {
         var line = raw.hasSuffix("\r") ? raw.dropLast() : raw
         if line.first?.isNumber == true, let space = line.firstIndex(of: " "), line[..<space].contains("T"), line[..<space].hasSuffix("Z") {

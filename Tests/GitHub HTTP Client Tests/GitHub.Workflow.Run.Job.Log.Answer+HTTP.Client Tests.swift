@@ -13,7 +13,7 @@
     }
 
     extension GitHub.Workflow.Run.Job.Log.Answer.Following {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a moved log is read at its location over the plain client, with no token`() async throws {
             let authorization = IETF.RFC.`9110`.Field.Name(unchecked: "Authorization")
             let http = HTTP.Client.answered { request in
@@ -27,7 +27,7 @@
             #expect(try await answer.text(over: http, agent: "census") == "line 1\nline 2")
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a log given as text is that text, and a refused location keeps its status`() async throws {
             let http = HTTP.Client.answered { _ in .init(status: .notFound, content: nil) }
 

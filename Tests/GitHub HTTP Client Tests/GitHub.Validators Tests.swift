@@ -18,7 +18,7 @@
             let tags = Mutex<[Swift.String?]>([])
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a second identical read sends If-None-Match and gives back the kept answer on 304`() async throws {
             let sent = Sent()
             let http = HTTP.Client.answered { request in
@@ -45,7 +45,7 @@
             #expect(validators.count == 1 as Cardinal)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a write is sent as it is and keeps nothing`() async throws {
             let sent = Sent()
             let http = HTTP.Client.answered { request in

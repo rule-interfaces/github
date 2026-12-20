@@ -48,7 +48,7 @@ extension GitHub.API.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a commit names its parents and a branch's rules and the rulesets are read as lists`() async throws {
         let github = GitHub.API(sending: Self.settings)
 

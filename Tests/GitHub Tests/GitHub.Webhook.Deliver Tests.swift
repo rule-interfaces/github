@@ -30,7 +30,7 @@ extension GitHub.Webhook.Test.Integration {
         })
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a signed delivery printed by the webhook's router is answered by the served interface`() async throws {
         let pushes = Interface.Recording<GitHub.Webhook.Push>()
         let signature = GitHub.Webhook.Signature(of: Array(Self.payload.utf8), secret: Self.secret)
@@ -45,7 +45,7 @@ extension GitHub.Webhook.Test.Integration {
         )
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a delivery whose body was changed is refused and reaches no one`() async throws {
         let pushes = Interface.Recording<GitHub.Webhook.Push>()
         let signature = GitHub.Webhook.Signature(of: Array(Self.payload.utf8), secret: Self.secret)
@@ -55,7 +55,7 @@ extension GitHub.Webhook.Test.Integration {
         #expect(pushes.isEmpty)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a delivery posted where a product mounts the webhook is answered, and another method is not allowed`() async throws {
         let pushes = Interface.Recording<GitHub.Webhook.Push>()
         let signature = GitHub.Webhook.Signature(of: Array(Self.payload.utf8), secret: Self.secret)
