@@ -1,3 +1,4 @@
+import IETF_RFC_3339
 import JSON
 import Testing
 
@@ -132,8 +133,14 @@ extension `GitHub JSON Tests` {
             #expect(try GitHub.Branch.Summary.coder.parse(#"{"name":"main","commit":{"sha":"a1"}}"#).protected == false)
             let comparison = try `GitHub JSON Tests`.fixture(#"{"ahead_by":1,"behind_by":2}"#, GitHub.Branch.Comparison.coder)
             #expect(comparison.behind == 2)
-            let commit = try `GitHub JSON Tests`.fixture(#"{"sha":"a1","parents":[{"sha":"b1"}]}"#, GitHub.Commit.coder)
+            let commit = try `GitHub JSON Tests`.fixture(
+                #"{"sha":"a1","parents":[{"sha":"b1"}],"commit":{"message":"Fix it","author":{"name":"Coen"},"committer":{"date":"2026-12-01T10:20:30Z"}}}"#,
+                GitHub.Commit.coder
+            )
             #expect(commit.parents == ["b1"])
+            #expect(commit.message == "Fix it")
+            #expect(commit.author == "Coen")
+            #expect(commit.committed == (try IETF.RFC.`3339`.DateTime("2026-12-01T10:20:30Z")))
             #expect(try `GitHub JSON Tests`.fixture("[]", GitHub.Repository.Entry.coder) == .directory)
             #expect(try `GitHub JSON Tests`.fixture(#"{"type":"symlink"}"#, GitHub.Repository.Entry.coder) == .symbolicLink)
             let reporting = try `GitHub JSON Tests`.fixture(#"{"enabled":true}"#, GitHub.Repository.Reporting.coder)

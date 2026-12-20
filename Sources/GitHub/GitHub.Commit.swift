@@ -1,3 +1,4 @@
+public import IETF_RFC_3339
 public import Tagged
 
 extension GitHub {
@@ -5,10 +6,22 @@ extension GitHub {
     public struct Commit: Equatable, Hashable, Sendable {
         public let sha: String
         public let parents: [String]
+        public let message: String
+        public let author: String
+        public let committed: IETF.RFC.`3339`.DateTime
 
-        public init(sha: String, parents: [String]) {
+        public init(
+            sha: String,
+            parents: [String],
+            message: String,
+            author: String,
+            committed: IETF.RFC.`3339`.DateTime
+        ) {
             self.sha = sha
             self.parents = parents
+            self.message = message
+            self.author = author
+            self.committed = committed
         }
     }
 }

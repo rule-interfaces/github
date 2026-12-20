@@ -55,6 +55,16 @@ extension `GitHub.Part Tests` {
                 "/rule-codes/http.router/branches?per_page=30&page=2"
             )
             try Self.trip(
+                GitHub.Commit.Page.Part(),
+                GitHub.Commit.Page(
+                    repository: Self.slug,
+                    since: try IETF.RFC.`3339`.DateTime("2026-12-15T10:00:00Z"),
+                    page: page,
+                    size: size
+                ),
+                "/rule-codes/http.router/commits?per_page=30&page=2&since=2026-12-15T10:00:00Z"
+            )
+            try Self.trip(
                 GitHub.Issue.Comments.Part(),
                 GitHub.Issue.Comments(
                     repository: Self.slug,

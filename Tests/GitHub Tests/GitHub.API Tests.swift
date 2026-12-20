@@ -3,6 +3,7 @@ import GitHub
 import HTTP
 import HTTP_Router
 import HTTP_Router_Interface
+import IETF_RFC_3339
 import IETF_RFC_3986
 import IETF_RFC_7636
 import IETF_RFC_9110
@@ -87,6 +88,19 @@ extension GitHub.API.Test.Unit {
         #expect(
             try printed(.issues(.comments(.init(repository: Self.slug, number: 7)))).target.reference
                 == "/repos/rule-codes/github/issues/7/comments?per_page=100&page=1"
+        )
+    }
+
+    @Test
+    func `the commits of a repository are listed newest first from a time`() throws {
+        let since = try IETF.RFC.`3339`.DateTime("2026-12-15T10:00:00Z")
+        #expect(
+            try printed(.repositories(.commits(.init(repository: Self.slug)))).target.reference
+                == "/repos/rule-codes/github/commits?per_page=100&page=1"
+        )
+        #expect(
+            try printed(.repositories(.commits(.init(repository: Self.slug, since: since)))).target.reference
+                == "/repos/rule-codes/github/commits?per_page=100&page=1&since=2026-12-15T10:00:00Z"
         )
     }
 
@@ -298,6 +312,36 @@ extension GitHub.API.Test.Integration {
         let repositories = try await GitHub.Organizations.Repositories.walk(on: github.organizations, from: first, limit: limit)
 
         #expect(repositories.map(\.name.underlying) == ["a", "b", "b", "c"])
+    }
+
+    static func commit(_ sha: String) -> String {
+        #"{"sha":"\#(sha)","parents":[],"commit":{"message":"m \#(sha)","author":{"name":"Coen","date":"2026-12-01T10:00:00Z"},"committer":{"name":"Coen","date":"2026-12-01T10:20:30Z"}}}"#
+    }
+
+    @Test
+    func `the commits are walked over their pages newest first`() async throws {
+        let github = GitHub.API(sending: { request in
+            switch request.target.reference {
+            case "/repos/rule-codes/github/commits?per_page=2&page=1":
+                Self.response(
+                    .ok,
+                    "[\(Self.commit("c")),\(Self.commit("b"))]",
+                    headers: [("Link", #"<https://api.github.com/repositories/1/commits?per_page=2&page=2>; rel="next""#)]
+                )
+
+            case "/repos/rule-codes/github/commits?per_page=2&page=2":
+                Self.response(.ok, "[\(Self.commit("a"))]")
+
+            default:
+                Self.response(.notFound, #"{"message":"Not Found","documentation_url":"https://docs.github.com"}"#)
+            }
+        })
+        let limit = try #require(Operation.Walk.Limit(pages: 10, items: 100))
+        let first = GitHub.Commit.Page(repository: Self.slug, size: try #require(.init(rawValue: 2)))
+        let commits = try await GitHub.Repositories.Commits.walk(on: github.repositories, from: first, limit: limit)
+
+        #expect(commits.map(\.sha) == ["c", "b", "a"])
+        #expect(commits.map(\.message) == ["m c", "m b", "m a"])
     }
 
     @Test

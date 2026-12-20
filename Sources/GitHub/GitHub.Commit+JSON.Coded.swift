@@ -1,10 +1,19 @@
+import IETF_RFC_3339
 public import JSON
 
 extension GitHub.Commit {
     public struct Coder: JSON.Coding, Sendable {
         let object = JSON.Object(
             JSON.Member("sha", JSON.String()),
-            JSON.Member("parents", JSON.Array(JSON.Object(JSON.Member("sha", JSON.String()))))
+            JSON.Member("parents", JSON.Array(JSON.Object(JSON.Member("sha", JSON.String())))),
+            JSON.Member(
+                "commit",
+                JSON.Object(
+                    JSON.Member("message", JSON.String()),
+                    JSON.Member("author", JSON.Object(JSON.Member("name", JSON.String()))),
+                    JSON.Member("committer", JSON.Object(JSON.Member("date", JSON.String())))
+                )
+            )
         )
 
         public init() {}
@@ -16,12 +25,18 @@ extension GitHub.Commit.Coder {
 
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Commit {
         let output = try object.parse(&input)
-        return GitHub.Commit(sha: output.0, parents: output.1)
+        return GitHub.Commit(
+            sha: output.0,
+            parents: output.1,
+            message: output.2.0,
+            author: output.2.1,
+            committed: try GitHub.Reading.time(output.2.2)
+        )
     }
 
     public func serialize(_ output: borrowing GitHub.Commit, into buffer: inout [UInt8]) throws(JSON.Error) {
         try object.serialize(
-            (output.sha, output.parents),
+            (output.sha, output.parents, (output.message, output.author, GitHub.Reading.text(output.committed))),
             into: &buffer
         )
     }
@@ -30,3 +45,5 @@ extension GitHub.Commit.Coder {
 extension GitHub.Commit: JSON.Coded {
     public static var coder: Coder { Coder() }
 }
+
+extension GitHub.Commit: GitHub.Listed {}

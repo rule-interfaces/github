@@ -3,6 +3,7 @@ import GitHub
 import HTTP
 import HTTP_Router
 import HTTP_Router_Interface
+import IETF_RFC_3339
 import IETF_RFC_9110
 import Interface
 import JSON
@@ -28,7 +29,10 @@ extension GitHub.API.Test.Integration {
     static let settings: @Sendable (HTTP.Router.Request) async -> HTTP.Router.Response = { request in
         switch request.target.reference {
         case "/repos/rule-codes/github/commits/abc":
-            response(.ok, #"{"sha":"abc","parents":[{"sha":"p1","url":"u"},{"sha":"p2"}]}"#)
+            response(
+                .ok,
+                #"{"sha":"abc","parents":[{"sha":"p1","url":"u"},{"sha":"p2"}],"commit":{"message":"Fix it","author":{"name":"Coen","date":"2026-12-01T10:00:00Z"},"committer":{"name":"Coen","date":"2026-12-01T10:20:30Z"}}}"#
+            )
 
         case "/repos/rule-codes/github/rules/branches/main":
             response(.ok, #"[{"type":"deletion","ruleset_id":7},{"type":"non_fast_forward","ruleset_id":7,"parameters":{}}]"#)
@@ -48,7 +52,16 @@ extension GitHub.API.Test.Integration {
     func `a commit names its parents and a branch's rules and the rulesets are read as lists`() async throws {
         let github = GitHub.API(sending: Self.settings)
 
-        #expect(try await github.repositories.commit(Self.slug, reference: "abc") == GitHub.Commit(sha: "abc", parents: ["p1", "p2"]))
+        #expect(
+            try await github.repositories.commit(Self.slug, reference: "abc")
+                == GitHub.Commit(
+                    sha: "abc",
+                    parents: ["p1", "p2"],
+                    message: "Fix it",
+                    author: "Coen",
+                    committed: IETF.RFC.`3339`.DateTime("2026-12-01T10:20:30Z")
+                )
+        )
         #expect(try await github.repositories.rules(Self.slug, branch: "main").items.map(\.type) == ["deletion", "non_fast_forward"])
         #expect(
             try await github.repositories.rulesets(Self.slug, parents: true).items
