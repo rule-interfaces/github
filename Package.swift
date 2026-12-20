@@ -50,7 +50,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iana-media-types", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-9945", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main"),
-        .package(url: "https://github.com/rule-codes/kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/keychain", branch: "main", traits: ["Process"]),
         .package(url: "https://github.com/rule-codes/operation", branch: "main", traits: [.defaults, "Walk"]),
         .package(url: "https://github.com/rule-codes/order", branch: "main"),
@@ -58,6 +57,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/signature", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/thread", branch: "main"),
+        .package(url: "https://github.com/rule-codes/time", branch: "main"),
     ],
     targets: [
         .target(
@@ -94,6 +94,7 @@ let package = Package(
             dependencies: [
                 .target(name: "GitHub"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Coder", package: "coder"),
                 .product(name: "Interface", package: "interface"),
                 .product(name: "Interface Test Support", package: "interface"),
                 .product(name: "Operation Walk", package: "operation"),
@@ -123,7 +124,7 @@ let package = Package(
                 .product(name: "Environment", package: "environment", condition: .when(traits: ["App"])),
                 .product(name: "File System", package: "file-system", condition: .when(traits: ["App"])),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["App"])),
-                .product(name: "Kernel Core", package: "kernel", condition: .when(traits: ["App"])),
+                .product(name: "Time", package: "time", condition: .when(traits: ["App"])),
                 .product(
                     name: "ISO 9945 Kernel Time",
                     package: "iso-9945",
@@ -189,6 +190,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "HTTP", package: "http"),
                 .product(name: "HTTP Client", package: "http-client"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
             ]
         ),

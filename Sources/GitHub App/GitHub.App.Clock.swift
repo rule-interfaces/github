@@ -1,6 +1,6 @@
 #if App
     public import GitHub
-    private import Kernel_Core
+    private import Time
 
     #if !os(Windows)
         private import ISO_9945_Kernel_Time
