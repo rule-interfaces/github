@@ -4,3 +4,13 @@ extension GitHub.Issue {
         case closed
     }
 }
+
+extension GitHub.Issue.State: CustomStringConvertible {
+    public var description: String { self.rawValue }
+}
+
+extension GitHub.Issue.State: LosslessStringConvertible {
+    public init?(_ description: String) {
+        self.init(rawValue: description)
+    }
+}

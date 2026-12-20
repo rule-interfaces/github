@@ -17,6 +17,10 @@ extension GitHub {
             func comments(
                 _ page: GitHub.Issue.Comments
             ) async throws(GitHub.Failure) -> GitHub.List<GitHub.Issue.Comments, GitHub.Issue.Comments.Entry>
+
+            func list(
+                _ page: GitHub.Issue.Listing
+            ) async throws(GitHub.Failure) -> GitHub.List<GitHub.Issue.Listing, GitHub.Issue.Listing.Entry>
         }
     }
 }

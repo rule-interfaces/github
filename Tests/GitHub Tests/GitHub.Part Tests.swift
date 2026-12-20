@@ -66,6 +66,11 @@ extension `GitHub.Part Tests` {
                 "/rule-codes/http.router/issues/7/comments?per_page=30&page=2&since=2026-12-15T10:00:00Z"
             )
             try Self.trip(
+                GitHub.Issue.Listing.Part(),
+                GitHub.Issue.Listing(repository: Self.slug, state: .open, page: page, size: size),
+                "/rule-codes/http.router/issues?state=open&per_page=30&page=2"
+            )
+            try Self.trip(
                 GitHub.Organization.Repositories.Part(),
                 GitHub.Organization.Repositories(organization: .init("rule-codes"), type: .sources, page: page, size: size),
                 "/orgs/rule-codes/repos?type=sources&per_page=30&page=2"

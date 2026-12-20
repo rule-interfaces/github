@@ -172,6 +172,19 @@ extension `GitHub JSON Tests` {
         }
 
         @Test
+        func `a listed issue keeps its body and tells a pull request apart`() throws {
+            let issue = try GitHub.Issue.Listing.Entry.coder.parse(#"{"number":3,"title":"t","body":null,"state":"open"}"#)
+            #expect(issue.body.isEmpty)
+            #expect(!issue.pull)
+            let pull = try GitHub.Issue.Listing.Entry.coder.parse(
+                #"{"number":4,"title":"p","body":"b","state":"closed","pull_request":{"url":"https://api.github.com/repos/o/r/pulls/4"}}"#
+            )
+            #expect(pull.pull)
+            #expect(pull.body == "b")
+            #expect(pull.state == .closed)
+        }
+
+        @Test
         func `workflows keep GitHub's text`() throws {
             let job = try `GitHub JSON Tests`.fixture(
                 #"{"id":5,"name":"build","created_at":"2026-12-01T10:20:30Z","started_at":null,"completed_at":null,"#
