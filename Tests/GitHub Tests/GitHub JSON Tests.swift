@@ -30,6 +30,15 @@ extension `GitHub JSON Tests` {
     @Suite("`GitHub JSON Tests`.Unit")
     struct Unit {
         @Test
+        func `a slug, an issue state and a visibility are coded as their text`() throws {
+            let slug = try `GitHub JSON Tests`.fixture(#""rule-codes/json""#, GitHub.Repository.Slug.coder)
+            #expect(slug.owner == .init("rule-codes"))
+            #expect(throws: JSON.Error.self) { try GitHub.Repository.Slug.coder.parse(#""json""#) }
+            #expect(try `GitHub JSON Tests`.fixture(#""closed""#, GitHub.Issue.State.coder) == .closed)
+            #expect(try `GitHub JSON Tests`.fixture(#""private""#, GitHub.Repository.Visibility.coder) == .private)
+        }
+
+        @Test
         func `owners, users and their licenses keep GitHub's text`() throws {
             let user = try `GitHub JSON Tests`.fixture(`GitHub JSON Tests`.user, GitHub.User.Summary.coder)
             #expect(user.login == .init("coenttb"))
