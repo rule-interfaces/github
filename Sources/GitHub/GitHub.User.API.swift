@@ -8,6 +8,8 @@ extension GitHub.User {
         public protocol Interface {
             func profile() async throws(GitHub.Failure) -> GitHub.User.Profile
 
+            func account(_ id: GitHub.User.ID) async throws(GitHub.Failure) -> GitHub.User.Profile
+
             func emails() async throws(GitHub.Failure) -> GitHub.Items<GitHub.User.Email>
 
             func repositories(

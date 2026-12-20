@@ -38,6 +38,21 @@ extension GitHub {
             func rulesets(_ repository: GitHub.Repository.Slug, parents: Bool) async throws(GitHub.Failure) -> GitHub.Items<GitHub.Ruleset>
 
             func reporting(_ repository: GitHub.Repository.Slug) async throws(GitHub.Failure) -> GitHub.Repository.Reporting
+
+            func collaborator(_ repository: GitHub.Repository.Slug, login: GitHub.User.Login) async throws(GitHub.Failure) -> Bool
+
+            func invite(
+                _ repository: GitHub.Repository.Slug,
+                login: GitHub.User.Login,
+                _ grant: GitHub.Repository.Collaborator.Grant
+            ) async throws(GitHub.Failure) -> GitHub.Repository.Collaborator.Invitation
+
+            func remove(_ repository: GitHub.Repository.Slug, login: GitHub.User.Login) async throws(GitHub.Failure)
+
+            func zipball(
+                _ repository: GitHub.Repository.Slug,
+                ref: GitHub.Commit.Reference
+            ) async throws(GitHub.Failure) -> GitHub.Repository.Zipball.Answer
         }
     }
 }

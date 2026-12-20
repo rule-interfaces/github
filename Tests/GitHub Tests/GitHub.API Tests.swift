@@ -126,6 +126,27 @@ extension GitHub.API.Test.Unit {
     }
 
     @Test
+    func `collaborators, a zipball at a ref and a user by id are printed`() throws {
+        let check = try printed(.repositories(.collaborator(Self.slug, login: "octocat")))
+        let invite = try printed(.repositories(.invite(Self.slug, login: "octocat", .init(permission: .pull))))
+        let remove = try printed(.repositories(.remove(Self.slug, login: "octocat")))
+        let zipball = try printed(.repositories(.zipball(Self.slug, ref: "claude/fix")))
+        let account = try printed(.user(.account(583231)))
+
+        #expect(check.method == .get)
+        #expect(check.target.reference == "/repos/rule-codes/github/collaborators/octocat")
+        #expect(invite.method == .put)
+        #expect(invite.target.reference == "/repos/rule-codes/github/collaborators/octocat")
+        #expect(text(invite.content) == #"{"permission":"pull"}"#)
+        #expect(remove.method == .delete)
+        #expect(remove.target.reference == "/repos/rule-codes/github/collaborators/octocat")
+        #expect(zipball.method == .get)
+        #expect(zipball.target.reference == "/repos/rule-codes/github/zipball/claude/fix")
+        #expect(account.method == .get)
+        #expect(account.target.reference == "/user/583231")
+    }
+
+    @Test
     func `the authenticated user, a project item and the OAuth exchange have their own paths`() throws {
         let exchange = try printed(.oauth(.exchange(.init(client: "c", secret: "s", code: "x"))))
 
@@ -324,6 +345,59 @@ extension GitHub.API.Test.Integration {
         })
 
         #expect(try await github.workflows.log(Self.slug, job: 9) == .moved(.init(unchecked: "https://logs.example.com/9")))
+    }
+
+    @Test
+    func `a collaborator check answers 204 yes and 404 no, and another refusal is a failure`() async throws {
+        let yes = GitHub.API(sending: { _ in Self.response(.noContent, "") })
+        let no = GitHub.API(sending: { _ in Self.response(.notFound, #"{"message":"Not Found"}"#) })
+        let denied = GitHub.API(sending: { _ in Self.response(.forbidden, #"{"message":"Forbidden"}"#) })
+
+        #expect(try await yes.repositories.collaborator(Self.slug, login: "octocat") == true)
+        #expect(try await no.repositories.collaborator(Self.slug, login: "octocat") == false)
+        await #expect(throws: GitHub.Failure.self) {
+            _ = try await denied.repositories.collaborator(Self.slug, login: "octocat")
+        }
+    }
+
+    @Test
+    func `adding a collaborator answers 201 an invitation and 204 a collaborator already`() async throws {
+        let invited = GitHub.API(sending: { _ in Self.response(.created, #"{"id":1}"#) })
+        let existing = GitHub.API(sending: { _ in Self.response(.noContent, "") })
+        let grant = GitHub.Repository.Collaborator.Grant(permission: .push)
+
+        #expect(try await invited.repositories.invite(Self.slug, login: "octocat", grant) == .invited)
+        #expect(try await existing.repositories.invite(Self.slug, login: "octocat", grant) == .existing)
+    }
+
+    @Test
+    func `removing a collaborator is acknowledged by 204`() async throws {
+        let github = GitHub.API(sending: { _ in Self.response(.noContent, "") })
+
+        try await github.repositories.remove(Self.slug, login: "octocat")
+    }
+
+    @Test
+    func `a zipball is answered with its bytes or the address it moved to`() async throws {
+        let bytes = GitHub.API(sending: { _ in Self.response(.ok, "PK") })
+        let moved = GitHub.API(sending: { _ in Self.response(.found, "", headers: [("Location", "https://codeload.example/zip/main")]) })
+
+        #expect(try await bytes.repositories.zipball(Self.slug, ref: "main") == .bytes(Array("PK".utf8).map(Byte.init(bitPattern:))))
+        #expect(try await moved.repositories.zipball(Self.slug, ref: "main") == .moved(.init(unchecked: "https://codeload.example/zip/main")))
+    }
+
+    @Test
+    func `a user is read by id as a profile`() async throws {
+        let github = GitHub.API(sending: { _ in
+            Self.response(
+                .ok,
+                #"{"login":"octocat","id":583231,"avatar_url":"https://avatars.example/u/583231","public_repos":8,"public_gists":8,"followers":1,"following":2,"created_at":"2011-01-25T18:44:36Z","updated_at":"2024-01-01T00:00:00Z"}"#
+            )
+        })
+        let profile = try await github.user.account(583231)
+
+        #expect(profile.login == "octocat")
+        #expect(profile.id == 583231)
     }
 }
 
