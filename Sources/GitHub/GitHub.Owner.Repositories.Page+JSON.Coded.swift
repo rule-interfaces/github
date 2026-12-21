@@ -23,7 +23,7 @@ extension GitHub.Owner.Repositories.Page {
                                                 "nodes",
                                                 JSON.Array(
                                                     JSON.Object(
-                                                        JSON.Member("databaseId", JSON.Number<Int>()),
+                                                        JSON.Member("databaseId", GitHub.Reading.Count()),
                                                         JSON.Member("name", JSON.String()),
                                                         JSON.Member("visibility", JSON.String()),
                                                         JSON.Member("isArchived", JSON.Bool()),
@@ -67,7 +67,7 @@ extension GitHub.Owner.Repositories.Page.Coder {
             guard !node.1.isEmpty else { throw .typeMismatch(expected: "repository name", got: node.1) }
             let description = node.5.flatMap { $0.isEmpty ? nil : $0 }
             entries.append(
-                .init(id: node.0, name: .init(node.1), visibility: visibility, archived: node.3, empty: node.4, description: description)
+                .init(id: .init(node.0), name: .init(node.1), visibility: visibility, archived: node.3, empty: node.4, description: description)
             )
         }
         let next: String?
@@ -91,7 +91,7 @@ extension GitHub.Owner.Repositories.Page.Coder {
                                 Int(clamping: output.total),
                                 (output.next != nil, output.next),
                                 output.entries.map { entry in
-                                    (entry.id, entry.name.underlying, entry.visibility.rawValue.uppercased(), entry.archived, entry.empty, entry.description)
+                                    (entry.id.underlying, entry.name.underlying, entry.visibility.rawValue.uppercased(), entry.archived, entry.empty, entry.description)
                                 }
                             )
                         )
