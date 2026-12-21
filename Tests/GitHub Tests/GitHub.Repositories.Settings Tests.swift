@@ -25,6 +25,59 @@ extension GitHub.API.Test.Unit {
     }
 }
 
+extension GitHub.API.Test.Unit {
+    @Test
+    func `a repository's ruleset, vulnerability reporting and secret scanning are written under the repository`() throws {
+        let tags = GitHub.Ruleset.Draft(
+            name: "Protected tags",
+            target: "tag",
+            refs: ["~ALL"],
+            rules: ["creation", "update", "deletion"],
+            bypass: [.init(actor: 5, type: "RepositoryRole")]
+        )
+        let protect = try printed(.repositories(.protect(Self.slug, tags)))
+        #expect(protect.method == .post)
+        #expect(protect.target.reference == "/repos/rule-codes/github/rulesets")
+        #expect(
+            text(protect.content)
+                == #"{"name":"Protected tags","target":"tag","enforcement":"active","bypass_actors":[{"actor_id":5,"actor_type":"RepositoryRole","bypass_mode":"always"}],"conditions":{"ref_name":{"include":["~ALL"],"exclude":[]}},"rules":[{"type":"creation"},{"type":"update"},{"type":"deletion"}]}"#
+        )
+        let replace = try printed(.repositories(.replace(Self.slug, ruleset: 7, tags)))
+        #expect(replace.method == .put)
+        #expect(replace.target.reference == "/repos/rule-codes/github/rulesets/7")
+
+        let report = try printed(.repositories(.report(Self.slug)))
+        #expect(report.method == .put)
+        #expect(report.target.reference == "/repos/rule-codes/github/private-vulnerability-reporting")
+
+        let update = try printed(.repositories(.update(Self.slug, .init(security: .init(isScanning: true)))))
+        #expect(update.method == .patch)
+        #expect(update.target.reference == "/repos/rule-codes/github")
+        #expect(text(update.content) == #"{"security_and_analysis":{"secret_scanning":{"status":"enabled"}}}"#)
+    }
+
+    @Test
+    func `an organization's ruleset names the repositories it holds for`() throws {
+        let main = GitHub.Ruleset.Draft(
+            name: "Protected main",
+            target: "branch",
+            refs: ["refs/heads/main"],
+            repositories: ["~ALL"],
+            rules: ["deletion", "non_fast_forward"],
+            bypass: [.init(actor: nil, type: "OrganizationAdmin")]
+        )
+        let protect = try printed(.organizations(.protect("rule-codes", main)))
+        #expect(protect.method == .post)
+        #expect(protect.target.reference == "/orgs/rule-codes/rulesets")
+        #expect(
+            text(protect.content)
+                == #"{"name":"Protected main","target":"branch","enforcement":"active","bypass_actors":[{"actor_id":null,"actor_type":"OrganizationAdmin","bypass_mode":"always"}],"conditions":{"ref_name":{"include":["refs/heads/main"],"exclude":[]},"repository_name":{"include":["~ALL"],"exclude":[]}},"rules":[{"type":"deletion"},{"type":"non_fast_forward"}]}"#
+        )
+        #expect(try printed(.organizations(.replace("rule-codes", ruleset: 9, main))).target.reference == "/orgs/rule-codes/rulesets/9")
+        #expect(try printed(.organizations(.rulesets("rule-codes"))).target.reference == "/orgs/rule-codes/rulesets")
+    }
+}
+
 extension GitHub.API.Test.Integration {
     static let settings: @Sendable (HTTP.Router.Request) async -> HTTP.Router.Response = { request in
         switch request.target.reference {

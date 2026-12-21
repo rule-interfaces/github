@@ -41,7 +41,15 @@ extension GitHub {
 
             func rulesets(_ repository: GitHub.Repository.Slug, parents: Bool) async throws(GitHub.Failure) -> GitHub.Items<GitHub.Ruleset>
 
+            func protect(_ repository: GitHub.Repository.Slug, _ ruleset: GitHub.Ruleset.Draft) async throws(GitHub.Failure)
+
+            func replace(_ repository: GitHub.Repository.Slug, ruleset: UInt64, _ draft: GitHub.Ruleset.Draft) async throws(GitHub.Failure)
+
             func reporting(_ repository: GitHub.Repository.Slug) async throws(GitHub.Failure) -> GitHub.Repository.Reporting
+
+            func report(_ repository: GitHub.Repository.Slug) async throws(GitHub.Failure)
+
+            func update(_ repository: GitHub.Repository.Slug, _ change: GitHub.Repository.Change) async throws(GitHub.Failure)
 
             func collaborator(_ repository: GitHub.Repository.Slug, login: GitHub.User.Login) async throws(GitHub.Failure) -> Bool
 
