@@ -155,7 +155,7 @@
         ) throws(Error) -> Swift.String {
             let response = try GitHub.App.Request.json(
                 method: "GET",
-                path: "/orgs/\(organization)/installation",
+                endpoint: "/orgs/\(organization)/installation",
                 token: assertion.compact
             )
             guard let identifier = Swift.Int(response["id"]) else {
@@ -174,7 +174,7 @@
         ) throws(Error) -> Token {
             let response = try GitHub.App.Request.json(
                 method: "POST",
-                path: "/app/installations/\(installation)/access_tokens",
+                endpoint: "/app/installations/\(installation)/access_tokens",
                 fields: permissions.sorted().map(\.field),
                 token: assertion.compact
             )

@@ -14,7 +14,7 @@
 
         static func json(
             method: Swift.String,
-            path: Swift.String,
+            endpoint: Swift.String,
             fields: [Swift.String] = [],
             token: Swift.String
         ) throws(GitHub.App.Error) -> JSON {
@@ -29,7 +29,7 @@
                 arguments.append("-f")
                 arguments.append(field)
             }
-            arguments.append(path)
+            arguments.append(endpoint)
 
             var environment = Environment.read.all()
             environment["GH_TOKEN"] = token
@@ -61,18 +61,18 @@
                 let diagnostic = Swift.String(decoding: output.stderr ?? [], as: Swift.UTF8.self)
                     .trimmed()
                 throw .response(
-                    "gh api \(method) \(path) exited \(code)"
+                    "gh api \(method) \(endpoint) exited \(code)"
                         + (message.isEmpty ? "" : ": \(message)")
                         + (diagnostic.isEmpty || !message.isEmpty ? "" : ": \(diagnostic)")
                 )
             }
             guard !stdout.isEmpty else {
-                throw .response("gh api \(method) \(path) succeeded and captured no output")
+                throw .response("gh api \(method) \(endpoint) succeeded and captured no output")
             }
             do throws(JSON.Error) {
                 return try JSON.parse(Swift.String(decoding: stdout, as: Swift.UTF8.self))
             } catch {
-                throw .response("gh api \(method) \(path) returned an unparseable body: \(error)")
+                throw .response("gh api \(method) \(endpoint) returned an unparseable body: \(error)")
             }
         }
     }
