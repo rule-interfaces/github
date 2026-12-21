@@ -243,13 +243,14 @@ extension `GitHub JSON Tests` {
 
             let page = try `GitHub JSON Tests`.fixture(
                 #"{"data":{"repositoryOwner":{"__typename":"Organization","repositories":{"totalCount":2,"#
-                    + #""pageInfo":{"hasNextPage":true,"endCursor":"c1"},"nodes":[{"name":"github","visibility":"PUBLIC","#
+                    + #""pageInfo":{"hasNextPage":true,"endCursor":"c1"},"nodes":[{"databaseId":7,"name":"github","visibility":"PUBLIC","#
                     + #""isArchived":false,"isEmpty":false,"description":null}]}}}}"#,
                 GitHub.Owner.Repositories.Page.coder
             )
             #expect(page.kind == .organization)
             #expect(page.next == "c1")
             #expect(page.entries.map(\.visibility) == [.public])
+            #expect(page.entries.map(\.id) == [7])
             let none = try `GitHub JSON Tests`.fixture(#"{"data":{"repositoryOwner":null}}"#, GitHub.Owner.Repositories.Page.coder)
             #expect(none.kind == nil)
             #expect(throws: JSON.Error.self) {

@@ -276,7 +276,7 @@ extension GitHub.API.Test.Integration {
             Self.response(
                 .ok,
                 #"{"data":{"repositoryOwner":{"__typename":"Organization","repositories":{"totalCount":3,"pageInfo":{"hasNextPage":true,"endCursor":"c2"},"#
-                    + #""nodes":[{"name":"a","visibility":"PUBLIC","isArchived":false,"isEmpty":false,"description":"A"},{"name":"b","visibility":"PRIVATE","isArchived":true,"isEmpty":true,"description":null}]}}}}"#
+                    + #""nodes":[{"databaseId":1,"name":"a","visibility":"PUBLIC","isArchived":false,"isEmpty":false,"description":"A"},{"databaseId":2,"name":"b","visibility":"PRIVATE","isArchived":true,"isEmpty":true,"description":null}]}}}}"#
             )
         })
         let request = GitHub.Owner.Repositories(owner: "rule-codes")
@@ -286,8 +286,8 @@ extension GitHub.API.Test.Integration {
         #expect(page.total == 3)
         #expect(
             page.entries == [
-                .init(name: "a", visibility: .public, archived: false, description: "A"),
-                .init(name: "b", visibility: .private, archived: true, empty: true, description: nil),
+                .init(id: 1, name: "a", visibility: .public, archived: false, description: "A"),
+                .init(id: 2, name: "b", visibility: .private, archived: true, empty: true, description: nil),
             ]
         )
         #expect(request.next(after: page) == GitHub.Owner.Repositories(owner: "rule-codes", after: "c2"))

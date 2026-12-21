@@ -6,7 +6,7 @@ extension GitHub.Owner.Repositories {
         query($owner: String!, $after: String, $first: Int!, $privacy: RepositoryPrivacy) { repositoryOwner(login: $owner) { __typename \
         ... on Organization { repositories(first: $first, after: $after, privacy: $privacy) { ...page } } \
         ... on User { repositories(first: $first, after: $after, privacy: $privacy, ownerAffiliations: OWNER) { ...page } } } } \
-        fragment page on RepositoryConnection { totalCount pageInfo { hasNextPage endCursor } nodes { name visibility isArchived isEmpty description } }
+        fragment page on RepositoryConnection { totalCount pageInfo { hasNextPage endCursor } nodes { databaseId name visibility isArchived isEmpty description } }
         """
 }
 

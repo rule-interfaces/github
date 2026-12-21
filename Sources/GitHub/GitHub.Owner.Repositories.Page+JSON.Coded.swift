@@ -23,6 +23,7 @@ extension GitHub.Owner.Repositories.Page {
                                                 "nodes",
                                                 JSON.Array(
                                                     JSON.Object(
+                                                        JSON.Member("databaseId", JSON.Number<Int>()),
                                                         JSON.Member("name", JSON.String()),
                                                         JSON.Member("visibility", JSON.String()),
                                                         JSON.Member("isArchived", JSON.Bool()),
@@ -60,12 +61,14 @@ extension GitHub.Owner.Repositories.Page.Coder {
         let repositories = owner.1
         var entries: [GitHub.Owner.Repositories.Entry] = []
         for node in repositories.2 {
-            guard let visibility = GitHub.Repository.Visibility(rawValue: node.1.lowercased()) else {
-                throw .typeMismatch(expected: "visibility", got: node.1)
+            guard let visibility = GitHub.Repository.Visibility(rawValue: node.2.lowercased()) else {
+                throw .typeMismatch(expected: "visibility", got: node.2)
             }
-            guard !node.0.isEmpty else { throw .typeMismatch(expected: "repository name", got: node.0) }
-            let description = node.4.flatMap { $0.isEmpty ? nil : $0 }
-            entries.append(.init(name: .init(node.0), visibility: visibility, archived: node.2, empty: node.3, description: description))
+            guard !node.1.isEmpty else { throw .typeMismatch(expected: "repository name", got: node.1) }
+            let description = node.5.flatMap { $0.isEmpty ? nil : $0 }
+            entries.append(
+                .init(id: node.0, name: .init(node.1), visibility: visibility, archived: node.3, empty: node.4, description: description)
+            )
         }
         let next: String?
         if repositories.1.0 {
@@ -88,7 +91,7 @@ extension GitHub.Owner.Repositories.Page.Coder {
                                 Int(clamping: output.total),
                                 (output.next != nil, output.next),
                                 output.entries.map { entry in
-                                    (entry.name.underlying, entry.visibility.rawValue.uppercased(), entry.archived, entry.empty, entry.description)
+                                    (entry.id, entry.name.underlying, entry.visibility.rawValue.uppercased(), entry.archived, entry.empty, entry.description)
                                 }
                             )
                         )
