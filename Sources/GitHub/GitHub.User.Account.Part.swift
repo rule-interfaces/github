@@ -3,10 +3,6 @@ public import HTTP
 public import HTTP_Router
 public import IETF_RFC_9110
 
-extension GitHub.User {
-    public enum Account: Sendable {}
-}
-
 extension GitHub.User.Account {
     @frozen public struct Part: Sendable {
         public init() {}
