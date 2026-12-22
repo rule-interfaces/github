@@ -70,6 +70,10 @@
 
         @Test
         func `GitHub routes that hold their literal path parts`() {
+            Self.record("GitHub.Installations.Mint.route", expected: 3) { Benchmark.consume(GitHub.Installations.Mint.route) }
+            Self.record("GitHub.Installations.Organization.route", expected: 3) { Benchmark.consume(GitHub.Installations.Organization.route) }
+            Self.record("GitHub.Installations.Repositories.route", expected: 1) { Benchmark.consume(GitHub.Installations.Repositories.route) }
+            Self.record("GitHub.Installations.User.route", expected: 3) { Benchmark.consume(GitHub.Installations.User.route) }
             Self.record("GitHub.Issues.List.route", expected: 2) { Benchmark.consume(GitHub.Issues.List.route) }
             Self.record("GitHub.Issues.Read.route", expected: 3) { Benchmark.consume(GitHub.Issues.Read.route) }
             Self.record("GitHub.Organizations.Protect.route", expected: 3) { Benchmark.consume(GitHub.Organizations.Protect.route) }
@@ -99,6 +103,8 @@
 
         @Test
         func `GitHub JSON shapes, which hold their members`() {
+            Self.record("GitHub.Installation.Coder.shape", expected: 2) { Benchmark.consume(GitHub.Installation.Coder().shape) }
+            Self.record("GitHub.Installation.Token.Coder.shape", expected: 2) { Benchmark.consume(GitHub.Installation.Token.Coder().shape) }
             Self.record("GitHub.Branch.Comparison.Coder.shape", expected: 2) { Benchmark.consume(GitHub.Branch.Comparison.Coder().shape) }
             Self.record("GitHub.Branch.Head.Coder.shape", expected: 8) { Benchmark.consume(GitHub.Branch.Head.Coder().shape) }
             Self.record("GitHub.Branch.Summary.Coder.shape", expected: 4) { Benchmark.consume(GitHub.Branch.Summary.Coder().shape) }
