@@ -10,7 +10,7 @@ extension GitHub.Workflow.Run.Job.Log {
                 let line = Self.plain(raw)
                 guard let reported = Self.reported(line) else { continue }
                 if text == nil { text = reported }
-                if excerpt.count < 15, !excerpt.contains(line) { excerpt.append(String(line.prefix(300))) }
+                if excerpt.count < 15, !excerpt.contains(where: { $0 == line }) { excerpt.append(String(line.prefix(300))) }
             }
             guard let text else { return nil }
             self.text = text
@@ -20,25 +20,41 @@ extension GitHub.Workflow.Run.Job.Log {
 }
 
 extension GitHub.Workflow.Run.Job.Log.Failure {
-    static func reported(_ line: String) -> String? {
+    static func reported(_ line: Substring) -> String? {
         let trimmed = line.drop { $0 == " " || $0 == "\t" }
         guard !trimmed.hasPrefix("|"), !trimmed.hasPrefix("`-") else { return nil }
-        if let range = line.firstRange(of: " recorded an issue at "), let quote = line[..<range.lowerBound].firstIndex(of: "\"") {
+        if let range = Self.range(of: " recorded an issue at ", in: line), let quote = line[..<range.lowerBound].firstIndex(of: "\"") {
             let issue = line[range.upperBound...]
-            return "Test \(line[quote..<range.lowerBound]): \(issue.firstRange(of: ": ").map { issue[$0.upperBound...] } ?? issue)"
+            return "Test \(line[quote..<range.lowerBound]): \(Self.range(of: ": ", in: issue).map { issue[$0.upperBound...] } ?? issue)"
         }
-        guard let range = line.firstRange(of: "error: ") else { return nil }
-        let stops = ["Build failed", "fatalError", "failed with a nonzero exit code", "Process completed with exit code"]
-        guard !stops.contains(where: { line.contains($0) }) else { return nil }
+        guard let range = Self.range(of: "error: ", in: line) else { return nil }
+        guard
+            Self.range(of: "Build failed", in: line) == nil,
+            Self.range(of: "fatalError", in: line) == nil,
+            Self.range(of: "failed with a nonzero exit code", in: line) == nil,
+            Self.range(of: "Process completed with exit code", in: line) == nil
+        else { return nil }
         return String(line[range.upperBound...])
     }
 
-    static func plain(_ raw: Substring) -> String {
+    private static func range(of needle: String, in line: Substring) -> Range<String.Index>? {
+        let needle = needle.utf8
+        let text = line.utf8
+        var start = text.startIndex
+        while start != text.endIndex {
+            if text[start...].starts(with: needle) { return start..<text.index(start, offsetBy: needle.count) }
+            text.formIndex(after: &start)
+        }
+        return nil
+    }
+
+    static func plain(_ raw: Substring) -> Substring {
         var line = raw.hasSuffix("\r") ? raw.dropLast() : raw
         if line.first?.isNumber == true, let space = line.firstIndex(of: " "), line[..<space].contains("T"), line[..<space].hasSuffix("Z") {
             line = line[line.index(after: space)...]
         }
-        var plain = ""
+        guard line.utf8.contains(0x1B) else { return line }
+        var plain: Substring = ""
         var escaping = false
         for character in line {
             if escaping {

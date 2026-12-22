@@ -29,22 +29,31 @@ extension GitHub.OAuth {
 extension GitHub.OAuth.Authorization {
     public var address: IETF.RFC.`3986`.URI {
         get throws(IETF.RFC.`3986`.Error) {
-            let pairs = [
-                ("client_id", client),
-                ("redirect_uri", "\(redirect)"),
-                ("scope", scopes.joined(separator: " ")),
-                ("state", state),
-            ]
-            let query = (pairs + (challenge?.parameters.map { ($0.name, $0.value) } ?? []))
-                .map { $0.0 + "=" + Self.escaped($0.1) }
-                .joined(separator: "&")
-            return try IETF.RFC.`3986`.URI("https://github.com/login/oauth/authorize?" + query)
+            var query = Array("https://github.com/login/oauth/authorize?client_id=".utf8)
+            query.reserveCapacity(512)
+            Self.escape(client, into: &query)
+            query.append(contentsOf: "&redirect_uri=".utf8)
+            Self.escape("\(redirect)", into: &query)
+            query.append(contentsOf: "&scope=".utf8)
+            for (offset, scope) in scopes.enumerated() {
+                if offset > 0 { query.append(contentsOf: "%20".utf8) }
+                Self.escape(scope, into: &query)
+            }
+            query.append(contentsOf: "&state=".utf8)
+            Self.escape(state, into: &query)
+            if let challenge {
+                for parameter in challenge.parameters {
+                    query.append(UInt8(ascii: "&"))
+                    query.append(contentsOf: parameter.name.utf8)
+                    query.append(UInt8(ascii: "="))
+                    Self.escape(parameter.value, into: &query)
+                }
+            }
+            return try IETF.RFC.`3986`.URI(String(decoding: query, as: UTF8.self))
         }
     }
 
-    static func escaped(_ text: String) -> String {
-        let digits = Array("0123456789ABCDEF".utf8)
-        var bytes: [UInt8] = []
+    private static func escape(_ text: String, into bytes: inout [UInt8]) {
         for byte in text.utf8 {
             let unreserved =
                 (byte >= 0x30 && byte <= 0x39) || ((byte | 0x20) >= 0x61 && (byte | 0x20) <= 0x7A)
@@ -52,9 +61,14 @@ extension GitHub.OAuth.Authorization {
             if unreserved {
                 bytes.append(byte)
             } else {
-                bytes += [0x25, digits[Int(byte >> 4)], digits[Int(byte & 0x0F)]]
+                bytes.append(UInt8(ascii: "%"))
+                bytes.append(Self.hexadecimal(byte >> 4))
+                bytes.append(Self.hexadecimal(byte & 0x0F))
             }
         }
-        return String(decoding: bytes, as: UTF8.self)
+    }
+
+    private static func hexadecimal(_ nibble: UInt8) -> UInt8 {
+        nibble < 10 ? UInt8(ascii: "0") + nibble : UInt8(ascii: "A") + nibble - 10
     }
 }

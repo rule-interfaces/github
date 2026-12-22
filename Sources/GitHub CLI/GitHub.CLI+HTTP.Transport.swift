@@ -109,55 +109,55 @@
         }
 
         public static func response(_ bytes: [UInt8]) throws(Error) -> HTTP.Router.Response {
-            var lines: [[UInt8]] = []
-            var current: [UInt8] = []
-            var index = bytes.startIndex
+            var start = bytes.startIndex
+            var code: Swift.Int? = nil
+            var headers = HTTP.Message.Headers()
             var body: [Byte] = []
-            var headed = false
-            while index < bytes.endIndex {
-                let byte = bytes[index]
-                index += 1
-                guard byte == 0x0A else {
-                    current.append(byte)
+            while start < bytes.endIndex {
+                let end = bytes[start...].firstIndex(of: 0x0A)
+                var line = bytes[start..<(end ?? bytes.endIndex)]
+                if line.last == 0x0D { line = line.dropLast() }
+                start = end.map { $0 + 1 } ?? bytes.endIndex
+                if code == nil {
+                    guard !line.isEmpty else { break }
+                    code = try status(line)
                     continue
                 }
-                if current.last == 0x0D { current.removeLast() }
-                if current.isEmpty, !lines.isEmpty {
-                    headed = true
+                if line.isEmpty, end != nil {
+                    body = bytes[start...].map { Byte($0) }
                     break
                 }
-                lines.append(current)
-                current.removeAll(keepingCapacity: true)
+                headers.append(try field(line))
             }
-            if headed {
-                body = bytes[index...].map { Byte($0) }
-            } else if !current.isEmpty {
-                if current.last == 0x0D { current.removeLast() }
-                lines.append(current)
-            }
-            guard let first = lines.first, !first.isEmpty else {
-                throw .malformed("gh wrote no status line")
-            }
-            let line = Swift.String(decoding: first, as: Swift.UTF8.self)
-            let fields = line.split(separator: " ", omittingEmptySubsequences: true)
-            guard fields.count >= 2, let code = Swift.Int(fields[1]) else {
-                throw .malformed("cannot read a status code from \(line)")
-            }
-            var headers = HTTP.Message.Headers()
-            for bytes in lines.dropFirst() {
-                let text = Swift.String(decoding: bytes, as: Swift.UTF8.self)
-                guard let separator = text.firstIndex(of: ":") else {
-                    throw .malformed("cannot read a header field from \(text)")
-                }
-                var value = text[text.index(after: separator)...]
-                while value.first == " " || value.first == "\t" { value = value.dropFirst() }
-                do throws(HTTP.Field.Error) {
-                    headers.append(try .init(name: Swift.String(text[..<separator]), value: Swift.String(value)))
-                } catch {
-                    throw .malformed("cannot read a header field from \(text): \(error)")
-                }
-            }
+            guard let code else { throw .malformed("gh wrote no status line") }
             return .init(status: .init(code), headers: headers, content: body)
+        }
+
+        private static func status(_ line: ArraySlice<UInt8>) throws(Error) -> Swift.Int {
+            let text = Swift.String(decoding: line, as: Swift.UTF8.self)
+            var rest = text[...]
+            while rest.first == " " { rest = rest.dropFirst() }
+            while let first = rest.first, first != " " { rest = rest.dropFirst() }
+            while rest.first == " " { rest = rest.dropFirst() }
+            let code = rest.prefix { $0 != " " }
+            guard let code = Swift.Int(code) else { throw .malformed("cannot read a status code from \(text)") }
+            return code
+        }
+
+        private static func field(_ line: ArraySlice<UInt8>) throws(Error) -> HTTP.Field {
+            guard let separator = line.firstIndex(of: 0x3A) else {
+                throw .malformed("cannot read a header field from \(Swift.String(decoding: line, as: Swift.UTF8.self))")
+            }
+            var value = line[(separator + 1)...]
+            while value.first == 0x20 || value.first == 0x09 { value = value.dropFirst() }
+            do throws(HTTP.Field.Error) {
+                return try .init(
+                    name: Swift.String(decoding: line[..<separator], as: Swift.UTF8.self),
+                    value: Swift.String(decoding: value, as: Swift.UTF8.self)
+                )
+            } catch {
+                throw .malformed("cannot read a header field from \(Swift.String(decoding: line, as: Swift.UTF8.self)): \(error)")
+            }
         }
     }
 #endif
