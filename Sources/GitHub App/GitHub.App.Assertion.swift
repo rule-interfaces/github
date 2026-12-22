@@ -1,9 +1,8 @@
 #if App
     internal import Byte
-    internal import File_System
     internal import GitHub
     internal import IETF_RFC_4648
-    internal import Signature
+    internal import IETF_RFC_8017
 
     extension GitHub.App {
 
@@ -21,42 +20,20 @@
     extension GitHub.App.Assertion {
 
         init(
-            app: GitHub.App,
+            identity: Swift.String,
+            key: IETF.RFC.`8017`.PrivateKey,
             now: Swift.Int64
         ) throws(GitHub.App.Error) {
-            let pem = try app.key.pem()
-            let key: Signature.RSA.Key
-            do {
-                key = try Signature.RSA.Key(pem: pem)
-            } catch {
-                throw .malformedKey
-            }
             let issued = now - Self.backdate
             let expires = issued + Self.lifetime
-            try self.init(
+            let signed = Self.signingInput(
                 header: #"{"alg":"RS256","typ":"JWT"}"#,
-                claims: #"{"iat":\#(issued),"exp":\#(expires),"iss":"\#(app.identity)"}"#,
-                key: key
+                claims: #"{"iat":\#(issued),"exp":\#(expires),"iss":"\#(identity)"}"#
             )
-        }
-
-        init(
-            header: Swift.String,
-            claims: Swift.String,
-            key: Signature.RSA.Key
-        ) throws(GitHub.App.Error) {
-            let signed = Self.signingInput(header: header, claims: claims)
-            let signature: [Byte]
-            do throws(Signature.RS256.Error) {
-                signature = try Signature.RS256.sign(message: [Byte](utf8: signed), key: key)
-            } catch {
-                switch error {
-                case .malformedKey: throw .malformedKey
-                case .unsupportedPlatform: throw .unsupportedPlatform
-                case .signing(let message): throw .signing(message)
-                }
+            guard let signature = IETF.RFC.`8017`.RSASSA.PKCS1(.sha256).sign(Swift.Array(signed.utf8), key: key) else {
+                throw .signing("the key is too short for RS256")
             }
-            self.compact = signed + "." + signature.base64.url.encoded()
+            self.compact = signed + "." + signature.map(Byte.init(bitPattern:)).base64.url.encoded()
         }
 
         static func signingInput(header: Swift.String, claims: Swift.String) -> Swift.String {
