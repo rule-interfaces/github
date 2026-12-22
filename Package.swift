@@ -188,7 +188,7 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "HTTP", package: "http"),
-                .product(name: "HTTP Client", package: "http-client"),
+                .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
             ]
@@ -212,13 +212,13 @@ let package = Package(
             dependencies: [
                 .target(name: "GitHub Git"),
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Git Hosting", package: "git"),
+                .product(name: "Git Hosting", package: "git", condition: .when(traits: ["Git"])),
                 .product(name: "HTTP", package: "http"),
                 .product(name: "HTTP Router", package: "http-router"),
                 .product(name: "HTTP Router Interface", package: "http-router"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
-                .product(name: "Time", package: "time"),
+                .product(name: "Time", package: "time", condition: .when(traits: ["Git"])),
             ]
         ),
     ],
