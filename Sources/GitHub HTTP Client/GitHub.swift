@@ -1,4 +1,5 @@
 #if HTTPClient
+    internal import Byte
     public import GitHub
     public import HTTP
     public import HTTP_Client
@@ -25,9 +26,23 @@
                 .origin(IETF.RFC.`3986`.URI(unchecked: "https://github.com"))
                 .header(agent)
             return HTTP.Client { request throws(HTTP.Client.Error) in
-                guard request.target.reference?.hasPrefix("/login/oauth/") == true else { return try await api.send(request) }
+                guard request.target.reference?.hasPrefix("/login/oauth/") == true else {
+                    let answer = try await api.send(request)
+                    guard request.method == .get, let moved = moved(answer) else { return answer }
+                    var again = request
+                    again.target = moved
+                    return try await api.send(again)
+                }
                 return try await web.send(request)
             }
+        }
+
+        static func moved(_ answer: IETF.RFC.`9110`.Message.Response<[Byte]>) -> IETF.RFC.`9110`.Target? {
+            let host = "https://api.github.com"
+            guard [301, 307, 308].contains(answer.status.code),
+                let location = answer.headers[.init(unchecked: "Location")].first?.text, location.hasPrefix("\(host)/")
+            else { return nil }
+            return .init(unchecked: Swift.String(location.dropFirst(host.count)))
         }
     }
 #endif
