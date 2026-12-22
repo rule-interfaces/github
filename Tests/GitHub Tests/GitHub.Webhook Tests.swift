@@ -1,5 +1,6 @@
-import GitHub
 import Testing
+
+@testable import GitHub
 
 @Suite
 struct `GitHub.Webhook Tests` {
@@ -119,5 +120,39 @@ struct `GitHub.Webhook Tests` {
         #expect(GitHub.Webhook.Push(push(ref: "refs/heads/main", private: ""))?.private == true)
         #expect(GitHub.Webhook.Push(push(ref: "refs/heads/main", name: "octo/..")) == nil)
         #expect(GitHub.Webhook.Push(Array("not json".utf8)) == nil)
+    }
+
+    static func delivery(_ payload: [UInt8], _ event: GitHub.Webhook.Event) -> GitHub.Webhook.Deliver.Input {
+        .init(String(decoding: payload, as: UTF8.self), signature: .init(of: payload, secret: "invented"), event: event)
+    }
+
+    @Test func `a delivery is read as the event it names, and as no other`() throws {
+        let run = Self.delivery(Self.run(), .run)
+        #expect(try run.run(secret: "invented").id == 42)
+        #expect(throws: GitHub.Webhook.Failure.unreadable) { try run.issue(secret: "invented") }
+        #expect(throws: GitHub.Webhook.Failure.mismatch) { try run.run(secret: "other") }
+
+        let body = Array(#"{"action":"opened","issue":{"number":12,"node_id":"I_1"},"repository":{"full_name":"octo/widgets"}}"#.utf8)
+        let issue = Self.delivery(body, .issues)
+        #expect(try issue.issue(secret: "invented").number == 12)
+        #expect(throws: GitHub.Webhook.Failure.unreadable) { try issue.run(secret: "invented") }
+    }
+
+    @Test func `a job's log that failed is read as its first error and the lines that report one`() throws {
+        let log = [
+            "2026-12-01T10:20:30.000Z \u{1B}[31m/src/A.swift:1:2: error: cannot find 'x' in scope\u{1B}[0m\r",
+            "    | error: quoted source",
+            "    `- error: quoted note",
+            "Test \"adds\" recorded an issue at A.swift:3:4: Expectation failed",
+            "error: Build failed",
+            "ok",
+        ].joined(separator: "\n")
+        let failure = try #require(GitHub.Workflow.Run.Job.Log.Failure(log: log))
+        #expect(failure.text == "cannot find 'x' in scope")
+        #expect(failure.excerpt == ["/src/A.swift:1:2: error: cannot find 'x' in scope", "Test \"adds\" recorded an issue at A.swift:3:4: Expectation failed"])
+        #expect(GitHub.Workflow.Run.Job.Log.Failure.reported(failure.excerpt[1][...]) == "Test \"adds\": Expectation failed")
+        #expect(GitHub.Workflow.Run.Job.Log.Failure(log: "all passed") == nil)
+        let bare = #"Test "adds" recorded an issue at A.swift:3"#
+        #expect(GitHub.Workflow.Run.Job.Log.Failure.reported(bare[...]) == #"Test "adds": A.swift:3"#)
     }
 }

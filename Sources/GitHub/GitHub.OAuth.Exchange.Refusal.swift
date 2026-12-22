@@ -65,3 +65,5 @@ extension GitHub.OAuth.Exchange.Refusal: Coding {
         try GitHub.Reading.write(.object(members), into: &buffer)
     }
 }
+
+extension GitHub.OAuth.Exchange.Refusal: Swift.Hashable {}

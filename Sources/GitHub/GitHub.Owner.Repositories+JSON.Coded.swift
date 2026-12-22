@@ -41,7 +41,7 @@ extension GitHub.Owner.Repositories.Coder {
         guard variables.2 > 0, let size = GitHub.Page.Size(rawValue: UInt(variables.2)) else {
             throw .typeMismatch(expected: "page size", got: "\(variables.2)")
         }
-        guard variables.3 == nil || variables.3 == "PUBLIC" else { throw .typeMismatch(expected: "PUBLIC or null", got: variables.3 ?? "") }
+        if let privacy = variables.3, privacy != "PUBLIC" { throw .typeMismatch(expected: "PUBLIC or null", got: privacy) }
         return GitHub.Owner.Repositories(owner: .init(variables.0), public: variables.3 != nil, after: variables.1, size: size)
     }
 

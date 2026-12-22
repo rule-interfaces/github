@@ -50,3 +50,5 @@ extension GitHub.Organization.Repositories: GitHub.Paged {
         Self(organization: organization, type: type, page: number, size: size ?? self.size)
     }
 }
+
+extension GitHub.Organization.Repositories.Part: Swift.Hashable {}

@@ -7,3 +7,5 @@ extension GitHub.Traversal {
         case repeated(String)
     }
 }
+
+extension GitHub.Traversal.Error: Swift.Hashable {}

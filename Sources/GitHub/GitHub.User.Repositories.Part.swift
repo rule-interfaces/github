@@ -124,3 +124,5 @@ extension GitHub.User.Repositories: GitHub.Paged {
         )
     }
 }
+
+extension GitHub.User.Repositories.Part: Swift.Hashable {}

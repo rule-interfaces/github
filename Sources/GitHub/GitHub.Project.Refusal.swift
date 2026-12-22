@@ -53,3 +53,5 @@ extension GitHub.Project.Refusal: Coding {
         try GitHub.Reading.write(messages, with: JSON.Object(JSON.Member("errors", JSON.Array(GitHub.Message.coder))), into: &buffer)
     }
 }
+
+extension GitHub.Project.Refusal: Swift.Hashable {}

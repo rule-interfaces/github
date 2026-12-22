@@ -52,3 +52,5 @@ extension GitHub.Commit.Range: GitHub.Paged {
         Self(repository: repository, base: base, head: head, page: number, size: size ?? self.size)
     }
 }
+
+extension GitHub.Commit.Range.Part: Swift.Hashable {}

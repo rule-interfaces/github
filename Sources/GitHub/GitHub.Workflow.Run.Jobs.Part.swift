@@ -50,3 +50,5 @@ extension GitHub.Workflow.Run.Jobs: GitHub.Paged {
         Self(repository: repository, run: run, page: number, size: size ?? self.size)
     }
 }
+
+extension GitHub.Workflow.Run.Jobs.Part: Swift.Hashable {}

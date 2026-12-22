@@ -52,3 +52,5 @@ extension GitHub.Issue.Comments: GitHub.Paged {
         Self(repository: repository, number: self.number, since: since, page: number, size: size ?? self.size)
     }
 }
+
+extension GitHub.Issue.Comments.Part: Swift.Hashable {}

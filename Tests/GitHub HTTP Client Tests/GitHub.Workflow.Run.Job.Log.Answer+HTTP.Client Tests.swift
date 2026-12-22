@@ -36,5 +36,13 @@
                 _ = try await GitHub.Workflow.Run.Job.Log.Answer.moved(.init(unchecked: "https://logs.example/gone")).text(over: http, agent: "census")
             }
         }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a location that answers without a body is an empty log`() async throws {
+            let http = HTTP.Client.answered { _ in .init(status: .noContent, content: nil) }
+            let moved = GitHub.Workflow.Run.Job.Log.Answer.moved(.init(unchecked: "https://logs.example/empty"))
+
+            #expect(try await moved.text(over: http, agent: "census").isEmpty)
+        }
     }
 #endif

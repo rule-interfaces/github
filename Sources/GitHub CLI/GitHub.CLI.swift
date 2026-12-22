@@ -4,7 +4,11 @@
 
     extension GitHub {
         @frozen public struct CLI: Sendable {
-            public init() {}
+            public let command: [Swift.String]
+
+            public init(command: [Swift.String] = ["gh"]) {
+                self.command = command
+            }
         }
     }
 

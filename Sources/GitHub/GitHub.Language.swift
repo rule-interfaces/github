@@ -8,7 +8,3 @@ extension GitHub {
         }
     }
 }
-
-extension GitHub.Language: CustomStringConvertible {
-    public var description: String { name }
-}

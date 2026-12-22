@@ -20,7 +20,7 @@
                 throw .malformed("gh api takes a path, not \(request.target)")
             }
             if target.first == "/" { target.removeFirst() }
-            var arguments = ["gh", "api", "-i", "--method", "\(request.method)"]
+            var arguments = command + ["api", "-i", "--method", "\(request.method)"]
             for field in request.headers {
                 arguments += ["-H", "\(field.name): \(field.value.text)"]
             }
@@ -63,9 +63,9 @@
             guard case .exited(let code) = output.status else {
                 throw .exit("gh did not exit normally: \(output.status)")
             }
-            let stdout = output.stdout ?? []
-            guard !stdout.isEmpty else {
-                let message = Swift.String(decoding: output.stderr ?? [], as: Swift.UTF8.self)
+            guard let stdout = output.stdout, !stdout.isEmpty else {
+                var message = ""
+                if let stderr = output.stderr { message = Swift.String(decoding: stderr, as: Swift.UTF8.self) }
                 throw .exit(
                     "gh api \("\(request.method)") \(target) exited \(code) and wrote no response"
                         + (message.isEmpty ? "" : ": \(message)")

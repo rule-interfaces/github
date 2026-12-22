@@ -49,3 +49,5 @@ extension GitHub.Repository.Runs: GitHub.Paged {
         Self(repository: repository, branch: branch, page: number, size: size ?? self.size)
     }
 }
+
+extension GitHub.Repository.Runs.Part: Swift.Hashable {}

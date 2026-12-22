@@ -24,3 +24,5 @@ extension GitHub.Branch.Part: Coding {
         GitHub.Routing.names.map(to: { GitHub.Branch.Name($0) }, from: { $0.underlying })
     }
 }
+
+extension GitHub.Branch.Part: Swift.Hashable {}

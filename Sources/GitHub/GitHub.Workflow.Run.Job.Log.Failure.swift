@@ -6,7 +6,7 @@ extension GitHub.Workflow.Run.Job.Log {
         public init?(log: String) {
             var excerpt: [String] = []
             var text: String?
-            for raw in log.split(separator: "\n", omittingEmptySubsequences: true) {
+            for raw in log.split(whereSeparator: \.isNewline) {
                 let line = Self.plain(raw)
                 guard let reported = Self.reported(line) else { continue }
                 if text == nil { text = reported }
@@ -49,7 +49,7 @@ extension GitHub.Workflow.Run.Job.Log.Failure {
     }
 
     static func plain(_ raw: Substring) -> Substring {
-        var line = raw.hasSuffix("\r") ? raw.dropLast() : raw
+        var line = raw
         if line.first?.isNumber == true, let space = line.firstIndex(of: " "), line[..<space].contains("T"), line[..<space].hasSuffix("Z") {
             line = line[line.index(after: space)...]
         }

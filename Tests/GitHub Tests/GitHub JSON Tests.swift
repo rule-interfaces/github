@@ -10,7 +10,36 @@ enum `GitHub JSON Tests` {
         var written: [UInt8] = []
         try coder.serialize(value, into: &written)
         #expect(String(decoding: written, as: UTF8.self) == text)
+        #expect(describes(coder.shape, try JSON.parse(text)), "the shape does not describe \(text)")
         return value
+    }
+
+    static func trip<Coder: JSON.Coding>(_ value: Coder.Output, _ coder: Coder) throws(JSON.Error) where Coder.Output: Equatable {
+        var written: [UInt8] = []
+        try coder.serialize(value, into: &written)
+        let text = String(decoding: written, as: UTF8.self)
+        #expect(try coder.parse(text) == value)
+        #expect(describes(coder.shape, try JSON.parse(text)), "the shape does not describe \(text)")
+    }
+
+    static func describes(_ shape: JSON.Shape, _ value: JSON) -> Bool {
+        switch shape {
+        case .any: true
+        case .string: value.isString
+        case .boolean: value.isBool
+        case .integer, .number: value.isNumber
+        case .array(let element): value.array?.allSatisfy { describes(element, $0) } ?? false
+        case .dictionary(let element): value.object?.allSatisfy { describes(element, $0.value) } ?? false
+
+        case .object(let members):
+            value.object.map { object in
+                object.allSatisfy { entry in members.contains { $0.key == entry.key && describes($0.shape, entry.value) } }
+                    && members.allSatisfy { member in !member.isRequired || object.contains { $0.key == member.key } }
+            } ?? false
+
+        case .optional(let wrapped): value.isNull || describes(wrapped, value)
+        case .choice(let values): value.isString && values.contains(String(value))
+        }
     }
 
     static let time = "2026-12-01T10:20:30Z"

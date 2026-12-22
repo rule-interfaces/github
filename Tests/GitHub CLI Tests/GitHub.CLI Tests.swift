@@ -47,4 +47,50 @@
             #expect(throws: GitHub.CLI.Error.self) { try GitHub.CLI.response([]) }
         }
     }
+
+    extension GitHub.CLI.Test.Unit {
+        static func shell(_ script: String) -> GitHub.CLI { GitHub.CLI(command: ["sh", "-c", script, "gh"]) }
+
+        static func request(_ content: String? = nil) -> HTTP.Router.Request {
+            HTTP.Router.Request(
+                method: .post,
+                target: .init(unchecked: "/repos/o/r/issues"),
+                headers: [.init(name: .init(unchecked: "Accept"), value: .init(unchecked: "application/json"))],
+                content: content.map { $0.utf8.map { Byte($0) } }
+            )
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `gh is asked with the method, the header fields, the path and the body`() async throws {
+            let echo = Self.shell(#"printf 'HTTP/2.0 200 OK\n\n'; echo "$1 $2 $3 $4 $5 $6 $7"; cat "$8""#)
+            let response = try await echo.send(Self.request(#"{"a":1}"#))
+
+            #expect(Self.text(response.content) == "api -i --method POST -H Accept: application/json --input\n{\"a\":1}")
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a streamed answer keeps its status and body`() async throws {
+            let answered = Self.shell(#"printf 'HTTP/2.0 201 Created\n\nmade'"#)
+            let response = try await answered.stream(Self.request())
+
+            #expect(response.status.code == 201)
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `gh that writes no response says why`() async {
+            await #expect(throws: GitHub.CLI.Error.exit("gh api POST repos/o/r/issues exited 1 and wrote no response: no auth\n")) {
+                try await Self.shell("echo 'no auth' >&2; exit 1").send(Self.request())
+            }
+            await #expect(throws: GitHub.CLI.Error.self) {
+                try await Self.shell("kill -9 $$").send(Self.request())
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `gh's interface is sent through the same command`() async {
+            await #expect(throws: GitHub.Failure.unreachable) {
+                _ = try await GitHub.CLI(command: ["false"]).api.repositories.metadata(.init(owner: "o", name: "r"))
+            }
+        }
+    }
 #endif

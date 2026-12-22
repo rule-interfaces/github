@@ -43,3 +43,5 @@ extension GitHub.Issue.Listing.Part: Coding {
         )
     }
 }
+
+extension GitHub.Issue.Listing.Part: Swift.Hashable {}

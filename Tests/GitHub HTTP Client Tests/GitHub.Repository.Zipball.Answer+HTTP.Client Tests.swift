@@ -33,5 +33,13 @@
                 _ = try await GitHub.Repository.Zipball.Answer.moved(.init(unchecked: "https://codeload.example/gone")).bytes(over: http, agent: "census")
             }
         }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a location that answers without a body is no bytes`() async throws {
+            let http = HTTP.Client.answered { _ in .init(status: .noContent, content: nil) }
+            let moved = GitHub.Repository.Zipball.Answer.moved(.init(unchecked: "https://codeload.example/empty"))
+
+            #expect(try await moved.bytes(over: http, agent: "census") == [])
+        }
     }
 #endif

@@ -39,3 +39,5 @@ extension GitHub.Branch.Page: GitHub.Paged {
         Self(repository: repository, page: number, size: size ?? self.size)
     }
 }
+
+extension GitHub.Branch.Page.Part: Swift.Hashable {}

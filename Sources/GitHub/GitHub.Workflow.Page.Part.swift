@@ -41,3 +41,5 @@ extension GitHub.Workflow.Page: GitHub.Paged {
         Self(repository: repository, page: number, size: size ?? self.size)
     }
 }
+
+extension GitHub.Workflow.Page.Part: Swift.Hashable {}

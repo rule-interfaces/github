@@ -39,7 +39,3 @@ extension GitHub.Workflow.Run {
         }
     }
 }
-
-extension GitHub.Workflow.Run.Summary {
-    public var completed: Bool { status == .completed }
-}

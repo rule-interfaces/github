@@ -17,10 +17,13 @@
 
             public let directory: File.Directory
 
-            public init(identity: Swift.String, key: Key, directory: File.Directory) {
+            public let command: [Swift.String]
+
+            public init(identity: Swift.String, key: Key, directory: File.Directory, command: [Swift.String] = ["gh"]) {
                 self.identity = identity
                 self.key = key
                 self.directory = directory
+                self.command = command
             }
         }
     }
@@ -97,15 +100,8 @@
     extension Swift.String {
 
         func trimmed() -> Self {
-            var slice = Substring(self)
-            while let first = slice.first,
-                first == " " || first == "\n" || first == "\r" || first == "\t"
-            {
-                slice = slice.dropFirst()
-            }
-            while let last = slice.last, last == " " || last == "\n" || last == "\r" || last == "\t" {
-                slice = slice.dropLast()
-            }
+            var slice = Substring(self).drop(while: \.isWhitespace)
+            while slice.last?.isWhitespace == true { slice = slice.dropLast() }
             return Self(slice)
         }
     }
@@ -156,7 +152,8 @@
             let response = try GitHub.App.Request.json(
                 method: "GET",
                 endpoint: "/orgs/\(organization)/installation",
-                token: assertion.compact
+                token: assertion.compact,
+                command: command
             )
             guard let identifier = Swift.Int(response["id"]) else {
                 throw .response(
@@ -176,7 +173,8 @@
                 method: "POST",
                 endpoint: "/app/installations/\(installation)/access_tokens",
                 fields: permissions.sorted().map(\.field),
-                token: assertion.compact
+                token: assertion.compact,
+                command: command
             )
             guard response["token"].isString, response["expires_at"].isString else {
                 throw .response("GitHub's answer carried no token and expiry pair")

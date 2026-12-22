@@ -45,3 +45,5 @@ extension GitHub.Failure.Refusal: Coding {
         try GitHub.Reading.write(message, with: GitHub.Message.coder, into: &buffer)
     }
 }
+
+extension GitHub.Failure.Refusal: Swift.Hashable {}

@@ -63,20 +63,3 @@ extension GitHub.Repository.Slug: CustomStringConvertible {
 
     public var description: String { "\(owner.underlying)/\(name.underlying)" }
 }
-
-extension GitHub.Repository.Slug: Codable {
-
-    public init(from decoder: any Decoder) throws {
-        let container = try decoder.singleValueContainer()
-        let text = try container.decode(String.self)
-        guard let slug = Self(text) else {
-            throw DecodingError.dataCorruptedError(in: container, debugDescription: "not an owner/name slug: \(text)")
-        }
-        self = slug
-    }
-
-    public func encode(to encoder: any Encoder) throws {
-        var container = encoder.singleValueContainer()
-        try container.encode(description)
-    }
-}

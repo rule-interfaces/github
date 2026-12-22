@@ -30,3 +30,5 @@ extension GitHub.Repository.Path.Part: Coding {
         )
     }
 }
+
+extension GitHub.Repository.Path.Part: Swift.Hashable {}

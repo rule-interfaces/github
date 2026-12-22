@@ -16,11 +16,7 @@ extension GitHub.Version: ExpressibleByStringLiteral {
     }
 }
 
-extension GitHub.Version: LosslessStringConvertible {
-    public init(_ description: String) {
-        self.init(rawValue: description)
-    }
-
+extension GitHub.Version: CustomStringConvertible {
     public var description: String { rawValue }
 }
 

@@ -23,3 +23,5 @@ extension GitHub.Language.Coder {
 extension GitHub.Language: JSON.Coded {
     public static var coder: Coder { Coder() }
 }
+
+extension GitHub.Language.Coder: Swift.Hashable {}

@@ -35,3 +35,5 @@ extension GitHub.Branch.Compare.Part: Coding {
         )
     }
 }
+
+extension GitHub.Branch.Compare.Part: Swift.Hashable {}

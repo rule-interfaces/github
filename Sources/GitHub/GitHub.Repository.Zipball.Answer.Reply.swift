@@ -55,3 +55,5 @@ extension GitHub.Repository.Zipball.Answer.Reply: Coding {
 extension GitHub.Repository.Zipball.Answer.Reply {
     static var location: IETF.RFC.`9110`.Field.Name { .init(unchecked: "Location") }
 }
+
+extension GitHub.Repository.Zipball.Answer.Reply: Swift.Hashable {}

@@ -30,3 +30,5 @@ extension GitHub.Workflow.Identifier.Part: Coding {
         )
     }
 }
+
+extension GitHub.Workflow.Identifier.Part: Swift.Hashable {}

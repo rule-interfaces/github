@@ -55,3 +55,5 @@ extension GitHub.Workflow.Run.Job.Log.Answer.Reply: Coding {
 extension GitHub.Workflow.Run.Job.Log.Answer.Reply {
     static var location: IETF.RFC.`9110`.Field.Name { .init(unchecked: "Location") }
 }
+
+extension GitHub.Workflow.Run.Job.Log.Answer.Reply: Swift.Hashable {}

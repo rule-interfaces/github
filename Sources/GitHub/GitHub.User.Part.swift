@@ -25,3 +25,5 @@ extension GitHub.User.Part: Coding {
             .map(to: { GitHub.User.Login($0) }, from: { $0.underlying })
     }
 }
+
+extension GitHub.User.Part: Swift.Hashable {}

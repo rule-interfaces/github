@@ -52,3 +52,5 @@ extension GitHub.Repository.Collaborator.Addition: Coding {
         }
     }
 }
+
+extension GitHub.Repository.Collaborator.Addition: Swift.Hashable {}

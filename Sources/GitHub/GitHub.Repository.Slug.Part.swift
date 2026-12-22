@@ -31,3 +31,5 @@ extension GitHub.Repository.Slug.Part: Coding {
         )
     }
 }
+
+extension GitHub.Repository.Slug.Part: Swift.Hashable {}

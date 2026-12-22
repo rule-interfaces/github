@@ -48,3 +48,5 @@ extension GitHub.Repository.Stargazers: GitHub.Paged {
         Self(owner: owner, repository: repository, page: number, size: size ?? self.size)
     }
 }
+
+extension GitHub.Repository.Stargazers.Part: Swift.Hashable {}

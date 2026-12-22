@@ -152,3 +152,62 @@ extension `GitHub.Part Tests` {
         }
     }
 }
+
+extension `GitHub.Part Tests`.Unit {
+    static func advances<Request: GitHub.Paged>(_ first: Request, to second: Request) throws {
+        let two = try #require(GitHub.Page.Number(rawValue: 2))
+        #expect(first.page(two, size: nil) == second)
+    }
+
+    @Test
+    func `the next page of a request keeps what it asks`() throws {
+        let two = try #require(GitHub.Page.Number(rawValue: 2))
+        let size = try #require(GitHub.Page.Size(rawValue: 30))
+        let slug = Self.slug
+        try Self.advances(
+            GitHub.Branch.Page(repository: slug, size: size),
+            to: GitHub.Branch.Page(repository: slug, page: two, size: size)
+        )
+        try Self.advances(
+            GitHub.Commit.Page(repository: slug, size: size),
+            to: GitHub.Commit.Page(repository: slug, page: two, size: size)
+        )
+        try Self.advances(
+            GitHub.Commit.Range(repository: slug, base: "a1", head: "b2", size: size),
+            to: GitHub.Commit.Range(repository: slug, base: "a1", head: "b2", page: two, size: size)
+        )
+        try Self.advances(
+            GitHub.Issue.Comments(repository: slug, number: .init(7), size: size),
+            to: GitHub.Issue.Comments(repository: slug, number: .init(7), page: two, size: size)
+        )
+        try Self.advances(
+            GitHub.Issue.Listing(repository: slug, state: .closed, size: size),
+            to: GitHub.Issue.Listing(repository: slug, state: .closed, page: two, size: size)
+        )
+        try Self.advances(
+            GitHub.Organization.Repositories(organization: .init("rule-codes"), type: .all, page: .first, size: size),
+            to: GitHub.Organization.Repositories(organization: .init("rule-codes"), type: .all, page: two, size: size)
+        )
+        try Self.advances(
+            GitHub.Repository.Stargazers(owner: .init("o"), repository: .init("r"), size: size),
+            to: GitHub.Repository.Stargazers(owner: .init("o"), repository: .init("r"), page: two, size: size)
+        )
+        try Self.advances(
+            GitHub.Repository.Runs(repository: slug, branch: "main", size: size),
+            to: GitHub.Repository.Runs(repository: slug, branch: "main", page: two, size: size)
+        )
+        try Self.advances(
+            GitHub.Workflow.Run.Jobs(repository: slug, run: .init(42), size: size),
+            to: GitHub.Workflow.Run.Jobs(repository: slug, run: .init(42), page: two, size: size)
+        )
+        try Self.advances(
+            GitHub.Workflow.Runs(repository: slug, workflow: .file("ci.yml"), size: size),
+            to: GitHub.Workflow.Runs(repository: slug, workflow: .file("ci.yml"), page: two, size: size)
+        )
+        try Self.advances(
+            GitHub.Workflow.Page(repository: slug, size: size),
+            to: GitHub.Workflow.Page(repository: slug, page: two, size: size)
+        )
+        try Self.advances(GitHub.User.Repositories(), to: GitHub.User.Repositories(page: two))
+    }
+}

@@ -24,3 +24,5 @@ extension GitHub.Commit.Part: Coding {
         GitHub.Routing.names.map(to: { GitHub.Commit.Reference($0) }, from: { $0.underlying })
     }
 }
+
+extension GitHub.Commit.Part: Swift.Hashable {}

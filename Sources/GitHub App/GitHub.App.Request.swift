@@ -16,15 +16,17 @@
             method: Swift.String,
             endpoint: Swift.String,
             fields: [Swift.String] = [],
-            token: Swift.String
+            token: Swift.String,
+            command: [Swift.String]
         ) throws(GitHub.App.Error) -> JSON {
-            var arguments: [Swift.String] = [
-                "gh", "api",
-                "--method", method,
-                "-H", "Accept: application/vnd.github+json",
-                "-H", "X-GitHub-Api-Version: 2022-11-28",
-                "-H", "Authorization: Bearer \(token)",
-            ]
+            var arguments: [Swift.String] =
+                command + [
+                    "api",
+                    "--method", method,
+                    "-H", "Accept: application/vnd.github+json",
+                    "-H", "X-GitHub-Api-Version: 2022-11-28",
+                    "-H", "Authorization: Bearer \(token)",
+                ]
             for field in fields {
                 arguments.append("-f")
                 arguments.append(field)
@@ -54,12 +56,13 @@
             guard case .exited(let code) = output.status else {
                 throw .transport("gh did not exit normally: \(output.status)")
             }
-            let stdout = output.stdout ?? []
+            var stdout: [Swift.UInt8] = []
+            if let captured = output.stdout { stdout = captured }
             guard code == 0 else {
 
                 let message = Swift.String(decoding: stdout, as: Swift.UTF8.self).trimmed()
-                let diagnostic = Swift.String(decoding: output.stderr ?? [], as: Swift.UTF8.self)
-                    .trimmed()
+                var diagnostic = ""
+                if let stderr = output.stderr { diagnostic = Swift.String(decoding: stderr, as: Swift.UTF8.self).trimmed() }
                 throw .response(
                     "gh api \(method) \(endpoint) exited \(code)"
                         + (message.isEmpty ? "" : ": \(message)")
