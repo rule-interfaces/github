@@ -194,6 +194,11 @@ extension `GitHub JSON Tests` {
             let issue = try GitHub.Issue.Listing.Entry.coder.parse(#"{"number":3,"title":"t","body":null,"state":"open"}"#)
             #expect(issue.body.isEmpty)
             #expect(!issue.pull)
+            #expect(issue.labels.isEmpty)
+            let labelled = try GitHub.Issue.Listing.Entry.coder.parse(
+                #"{"number":5,"title":"l","body":"","state":"open","labels":[{"id":1,"name":"upstream-filed","color":"fff"}]}"#
+            )
+            #expect(labelled.labels == ["upstream-filed"])
             let pull = try GitHub.Issue.Listing.Entry.coder.parse(
                 #"{"number":4,"title":"p","body":"b","state":"closed","pull_request":{"url":"https://api.github.com/repos/o/r/pulls/4"}}"#
             )

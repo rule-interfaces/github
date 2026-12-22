@@ -7,7 +7,8 @@ extension GitHub.Issue.Listing.Entry {
             JSON.Member("title", JSON.String()),
             JSON.Member("body", JSON.Optional(JSON.String()), absent: .some(nil)),
             JSON.Member("state", JSON.String()),
-            JSON.Member("pull_request", JSON.Optional(JSON.Object(JSON.Member("url", GitHub.Reading.Text(), absent: .some(nil)))), absent: .some(nil))
+            JSON.Member("pull_request", JSON.Optional(JSON.Object(JSON.Member("url", GitHub.Reading.Text(), absent: .some(nil)))), absent: .some(nil)),
+            JSON.Member("labels", JSON.Optional(JSON.Array(JSON.Object(JSON.Member("name", JSON.String())))), absent: .some(nil))
         )
 
         public init() {}
@@ -25,7 +26,8 @@ extension GitHub.Issue.Listing.Entry.Coder {
             title: output.1,
             body: output.2.flatMap { $0 } ?? "",
             state: state,
-            pull: output.4.flatMap { $0 } != nil
+            pull: output.4.flatMap { $0 } != nil,
+            labels: output.5.flatMap { $0 } ?? []
         )
     }
 
@@ -36,7 +38,8 @@ extension GitHub.Issue.Listing.Entry.Coder {
                 output.title,
                 .some(output.body),
                 output.state.rawValue,
-                output.pull ? .some(.some("pull")) : nil
+                output.pull ? .some(.some("pull")) : nil,
+                .some(output.labels)
             ),
             into: &buffer
         )
