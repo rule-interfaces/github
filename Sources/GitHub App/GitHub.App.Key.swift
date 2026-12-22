@@ -68,4 +68,6 @@
             }
         }
     }
+
+    extension GitHub.App.Key: Swift.Hashable {}
 #endif

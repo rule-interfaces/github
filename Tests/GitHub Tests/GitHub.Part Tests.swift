@@ -209,5 +209,15 @@ extension `GitHub.Part Tests`.Unit {
             to: GitHub.Workflow.Page(repository: slug, page: two, size: size)
         )
         try Self.advances(GitHub.User.Repositories(), to: GitHub.User.Repositories(page: two))
+        try Self.advances(
+            GitHub.Installation.Repositories(size: size),
+            to: GitHub.Installation.Repositories(page: two, size: size)
+        )
+        try Self.trip(GitHub.Installation.Part(), .init(7), "/7")
+        try Self.trip(
+            GitHub.Installation.Repositories.Part(),
+            GitHub.Installation.Repositories(page: two, size: size),
+            "/installation/repositories?per_page=30&page=2"
+        )
     }
 }

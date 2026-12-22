@@ -46,4 +46,6 @@
     extension GitHub.App.Permission {
         var field: Swift.String { "permissions[\(name)]=\(level)" }
     }
+
+    extension GitHub.App.Permission: Swift.Hashable {}
 #endif

@@ -190,4 +190,6 @@
             return .init(value: value, expires: expires)
         }
     }
+
+    extension GitHub.App: Swift.Hashable {}
 #endif

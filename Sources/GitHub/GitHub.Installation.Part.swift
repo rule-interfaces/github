@@ -24,3 +24,5 @@ extension GitHub.Installation.Part: Coding {
         HTTP.Segment.Value<UInt64>().map(to: { GitHub.Installation.ID($0) }, from: { $0.underlying })
     }
 }
+
+extension GitHub.Installation.Part: Swift.Hashable {}

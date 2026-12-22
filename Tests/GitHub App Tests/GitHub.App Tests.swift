@@ -194,7 +194,7 @@
             }
 
             @Test
-            func `without a cached token the assertion is signed with the key file`() throws {
+            func `without a cached token the key file is read, and one that is no key is refused`() throws {
                 let directory = try Self.directory("key")
                 try directory.create.recursive()
                 let file = directory[file: File.Path.Component(unchecked: "key.pem")]
@@ -205,7 +205,7 @@
                     try Self.app(key: .file(file)).token(organization: "rule-codes", permissions: [])
                 }
                 let missing = directory[file: File.Path.Component(unchecked: "none.pem")]
-                #expect(throws: GitHub.App.Error.self) { try GitHub.App.Key.file(missing).pem() }
+                #expect(throws: GitHub.App.Error.self) { try GitHub.App.Key.file(missing).signing() }
             }
 
             @Test

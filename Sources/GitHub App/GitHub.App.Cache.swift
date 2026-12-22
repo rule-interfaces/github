@@ -101,4 +101,6 @@
             }
         }
     }
+
+    extension GitHub.App.Cache: Swift.Hashable {}
 #endif

@@ -55,4 +55,6 @@
             }
         }
     }
+
+    extension GitHub.App.Error: Swift.Hashable {}
 #endif

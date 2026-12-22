@@ -25,4 +25,6 @@
             expires - now > Self.margin
         }
     }
+
+    extension GitHub.App.Token: Swift.Hashable {}
 #endif

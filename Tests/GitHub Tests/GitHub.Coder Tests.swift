@@ -33,6 +33,15 @@ extension `GitHub.Coder Tests` {
         }
 
         @Test
+        func `an installation and its token keep their values through GitHub's text`() throws {
+            try `GitHub JSON Tests`.trip(GitHub.Installation(id: .init(7)), GitHub.Installation.coder)
+            try `GitHub JSON Tests`.trip(
+                GitHub.Installation.Token(value: "ghs_1", expires: try Self.time()),
+                GitHub.Installation.Token.coder
+            )
+        }
+
+        @Test
         func `an owner's repositories are asked in GitHub's text, and other variables are not read`() throws {
             let request = GitHub.Owner.Repositories(owner: "rule-codes", public: false)
             try `GitHub JSON Tests`.trip(request, GitHub.Owner.Repositories.coder)

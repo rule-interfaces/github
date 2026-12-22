@@ -182,6 +182,12 @@
         }
 
         @Test
+        func `tokens told no time read the system's clock`() async throws {
+            let tokens = try GitHub.App.Tokens(identity: "42", key: .init(pem: Self.pkcs1), agent: "tests", version: "2022-11-28", over: Fake().client)
+            #expect(try await tokens.token(for: "quill").value == "ghs_quill")
+        }
+
+        @Test
         func `an owner without the App is refused`() async throws {
             let tokens = try Self.tokens(Fake())
             await #expect(throws: GitHub.Failure.refused(.init(message: "Not Found"), .notFound)) { try await tokens.token(for: "nobody") }

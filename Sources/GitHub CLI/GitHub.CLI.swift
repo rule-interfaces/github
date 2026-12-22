@@ -15,4 +15,6 @@
     extension GitHub.CLI {
         public var api: GitHub.API { GitHub.API(over: self) }
     }
+
+    extension GitHub.CLI: Swift.Hashable {}
 #endif
