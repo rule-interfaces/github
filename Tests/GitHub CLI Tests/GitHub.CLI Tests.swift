@@ -42,6 +42,11 @@
         }
 
         @Test
+        func `a status line that no line break ends is read`() throws {
+            #expect(try GitHub.CLI.response(Self.bytes("HTTP/2.0 204 No Content")).status.code == 204)
+        }
+
+        @Test
         func `output without a status code is malformed`() {
             #expect(throws: GitHub.CLI.Error.self) { try GitHub.CLI.response(Self.bytes("nothing\n\n")) }
             #expect(throws: GitHub.CLI.Error.self) { try GitHub.CLI.response([]) }

@@ -135,7 +135,7 @@
 
         private static func status(_ line: ArraySlice<UInt8>) throws(Error) -> Swift.Int {
             let text = Swift.String(decoding: line, as: Swift.UTF8.self)
-            var rest = text[...]
+            var rest = Swift.Substring(text)
             while rest.first == " " { rest = rest.dropFirst() }
             while let first = rest.first, first != " " { rest = rest.dropFirst() }
             while rest.first == " " { rest = rest.dropFirst() }
