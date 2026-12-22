@@ -12,7 +12,7 @@
         static func sent(to location: Swift.String, method: IETF.RFC.`9110`.Method = .get) async throws -> (asked: [Swift.String], status: IETF.RFC.`9110`.Status) {
             let asked = Mutex<[Swift.String]>([])
             let http = HTTP.Client.answered { request in
-                let target = "\(request.target)"
+                let target = request.target.reference ?? ""
                 asked.withLock { $0.append(target) }
                 guard target.contains("/repos/") else { return .init(status: .ok, content: [Byte](utf8: "[1]")) }
                 return .init(
