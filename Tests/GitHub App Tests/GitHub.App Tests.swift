@@ -25,7 +25,7 @@
             func `a missing keychain item names the service and how to import a new key`() {
                 do throws(GitHub.App.Error) {
                     _ = try GitHub.App.resolve(identity: "1", keyPath: nil, name: File.Path.Component(unchecked: "no-such-bot-for-tests"))
-                        .key.pem()
+                        .key.signing()
                     Issue.record("expected the missing keychain item to be refused")
                 } catch {
                     let message = error.description

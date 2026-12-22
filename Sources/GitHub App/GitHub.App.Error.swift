@@ -14,8 +14,6 @@
 
             case malformedKey
 
-            case unsupportedPlatform
-
             case signing(Swift.String)
 
             case permission(Swift.String)
@@ -42,9 +40,6 @@
             case .unreadable: "the configured signing key could not be read"
 
             case .malformedKey: "the configured signing key is not a PEM-armoured RSA private key"
-
-            case .unsupportedPlatform:
-                "this platform has no signing facility reachable from this build"
 
             case .signing(let message): "cannot sign the application assertion: \(message)"
 

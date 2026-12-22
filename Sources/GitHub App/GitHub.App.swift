@@ -123,7 +123,7 @@
                 return (cached, true)
             }
 
-            let assertion = try Assertion(app: self, now: now)
+            let assertion = try Assertion(identity: identity, key: try key.signing(), now: now)
             let installation = try installation(organization: organization, assertion: assertion)
             let token = try mint(
                 installation: installation,

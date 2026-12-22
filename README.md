@@ -416,6 +416,13 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `compare(_:)`: `GET /`
 - `delete(_:name:)`: `DELETE /`
 
+### `GitHub.Installations`
+
+- `organization(_:)`: `GET /`
+- `user(_:)`: `GET /`
+- `mint(installation:)`: `POST /`
+- `repositories(_:)`: `GET /`
+
 ### `GitHub.Issues`
 
 - `comment(_:number:_:)`: `POST /`
@@ -482,6 +489,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 ### `GitHub.Workflows`
 
+- `list(_:)`: `GET /`
 - `dispatch(_:workflow:_:)`: `POST /`
 - `jobs(_:)`: `GET /`
 - `runs(_:)`: `GET /`
