@@ -1,39 +1,490 @@
 # github
 
-Use this package when a program talks to GitHub's REST API, or serves GitHub's webhook, and you want each call as one typed value. `GitHub.API` is the root of the interfaces. Its children are the contracts `organizations` (`repositories`, `rulesets`, `protect`, `replace`), `repositories` (`metadata`, `update`, `content`, `commits`, `range`, `authors`, `stargazers`, `views`, `clones`, `paths`, `referrers`, `rules`, `rulesets`, `protect`, `replace`, `reporting`, `report`, `collaborator`, `invite`, `remove`, `zipball`), `branches` (`list`, `head`, `compare`, `delete`), `issues` (`open`, `comment`, `update`, `comments`), `workflows` (`dispatch`, `jobs`, `summary`, `log`), `user` (`profile`, `account`, `emails`, `repositories`), `projects` (`add`) and `oauth` (`exchange`). A call anywhere in GitHub is one value, such as `.branches(.head(slug, name: "main"))`, and `GitHub.API.router` prints it as a request and reads the request back. Build the client with `GitHub.API(over: try GitHub.client(token: token, agent: agent, version: "2022-11-28", over: transport))` from the product `GitHub HTTP Client` with the trait `HTTPClient`. `GitHub.Webhook` is the interface a product serves and GitHub calls. To mint a GitHub App installation token from a command line tool, enable the trait `App`, take the product `GitHub App` and start from `GitHub.App`; it is a source of a token for `GitHub.client`.
+Use this package when your code talks to the GitHub API and you want each capability as a value you can inject and replace in tests, without this package choosing HTTP, authentication or storage for you.
 
-To use GitHub where a program takes git's `Git.Hosting`, enable the trait `Git`, take the product `GitHub Git` and write `Git.Hosting(github)` with a `GitHub.API`. `repositories(of:)` walks the organization's repositories, and `commits(in:since:limit:)` reads the pages of `GitHub.Repositories.commits` newest first, from `since`, and stops at `limit`. A `GitHub.Failure.unreachable` is `Git.Hosting.Failure.unavailable`; every other failure is `.unknown`. GitHub's commit holds no address of its author, so the author of each commit has the empty address. A user that leaves the trait off does not resolve git.
+Class: composition.
 
-## What is written, and what follows
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
 
-- Per operation, the requirement in the `@Interface` protocol and one typed route, `static var route: HTTP.Route<Input>`, as an extension of the operation's symbol (`GitHub.Branches.Head`): a method, fixed segments, and one part per parameter in the order of the parameters. A repository is the part `GitHub.Repository.Slug.Part` (two segments), a branch name `GitHub.Branch.Part` (its segments, slashes kept), and a paged request its own `Part`, which prints its path and its query.
-- Per type, its one JSON coder, `X.Coder`, written by hand on `JSON.Object` and `JSON.Member` so that it reads GitHub's text from the token stream without building a `JSON` value; the type is `JSON.Coded` with it.
-- Once for the vendor, `GitHub.Failure` as an `HTTP.Failure`: its refusal reads and writes GitHub's `{"message", "documentation_url"}` with the status. And `GitHub.client(token:agent:version:over:)`: the origin, the bearer token, the `Accept`, `User-Agent` and `X-GitHub-Api-Version` fields.
-- Every other thing follows: each operation's reply from its output's coder, the router of every call (`extension GitHub.API: HTTP.Interface {}`), the client from a send function or a transport, `HTTP.answer(request, with: implementation)` for a server or a fake, and the walk over each paged call.
+## Install
 
-## Laws
+- `.package(url: "https://github.com/rule-interfaces/github", branch: "main")`
+- `.product(name: "GitHub", package: "github")`
+- `.product(name: "GitHub App", package: "github")`
+- `.product(name: "GitHub CLI", package: "github")`
+- `.product(name: "GitHub HTTP Client", package: "github")`
+- `.product(name: "GitHub Git", package: "github")`
 
-- `GitHub.API.router` prints `.organizations(.repositories(.init(organization: "rule-codes", type: .public, page: .first, size: .maximum)))` as `GET /orgs/rule-codes/repos?type=public&page=1&per_page=100`, `.branches(.head(slug, name: "claude/fix"))` as `GET /repos/{owner}/{name}/branches/claude/fix`, `.branches(.compare(…))` as `GET /repos/{owner}/{name}/compare/{base}...{head}`, `.branches(.delete(…))` as `DELETE /repos/{owner}/{name}/git/refs/heads/{name}`, `.issues(.open(…))` as `POST /repos/{owner}/{name}/issues` with `{"title", "body", "labels"}`, the labels left out when there are none, `.workflows(.dispatch(…))` as `POST /repos/{owner}/{name}/actions/workflows/{workflow}/dispatches` with `{"ref", "inputs"}`, the inputs in the order of their names and left out when there are none, `.repositories(.stargazers(…))` with `Accept: application/vnd.github.star+json`, `.projects(.add(…))` as `POST /graphql`, and `.oauth(.exchange(…))` as `POST /login/oauth/access_token` with `Accept: application/json`. It reads each such request back as the same call. A segment that is empty, `.` or `..` is not printed. Each route has a test of its printed request.
-- A response with a status from 400 to 599 is `GitHub.Failure.refused` with GitHub's message and the status; a refusal whose body is not that message is `refused` with no message, so the status is never lost. A GraphQL answer with `errors` is `query` with each error's message and type. An OAuth answer with an `error` member, which GitHub sends with status 200, is `forbidden`. Any other response is the operation's output, read with its coder; one the coder cannot read is `unreadable`. A send that throws is `unreachable`.
-- `GitHub.List` is an `Interface.Page`. Its coder reads the items, from the body or from its member (`jobs` for a run's jobs), and the link whose relation is `next` in the `Link` field: only its `page` and `per_page` are read, and the next request keeps every other value of the request, so the token goes only to api.github.com. No `next` link means the last page. A `Link` field that does not parse, or a `next` link without a usable page, is `unreadable`. `github.organizations.walk(GitHub.Organizations.Repositories.self, from: request, limit:)` reads the items of every page in order.
-- `commits(page)` is `GET /repos/{owner}/{name}/commits?per_page=…&page=…&since=…` and answers a `GitHub.List` of `GitHub.Commit`, newest first, of the default branch; `GitHub.Commit.Page` names the repository, an optional `since` (an `IETF.RFC.3339.DateTime`, left out when none), the page and its size. A `GitHub.Commit` holds its `sha`, its `node` id, its `parents`, its `message` (`commit.message`), its `author` name (`commit.author.name`) and the time it was `committed` (`commit.committer.date`). The list is walked over its pages with `GitHub.Repositories.Commits.walk(on: github.repositories, from:limit:)`.
-- `range(range)` is `GET /repos/{owner}/{name}/compare/{base}...{head}?per_page=…&page=…` and answers the commits that `head` holds and `base` does not, as a `GitHub.List` of `GitHub.Commit` read from the member `commits`, walked over its pages in the same way. With the last commit a program has seen as the base and `main` as the head, it gives every newer commit, those of a merged branch included.
-- `authors(commits)` asks the GraphQL API for the authors of 1 to 100 commits by their `node` ids, in the order asked: `GitHub.Commit.Authors(list.items)` makes the request, and is nil for none or for more than 100. Each `GitHub.Commit.Authorship` holds the `sha` and the `authors`, the git author first and then each co-author that a `Co-authored-by` line names. An author holds the `name` and `email` that git recorded, and the `account` that GitHub links to that email: its numeric `id`, its `login` and its `kind` (`user`, `bot` or `organization`). An author that GitHub links to no account has none. A login that ends in `[bot]` is a bot, whatever type the GraphQL API names. An answer that leaves out an author, or a commit it does not know, is a failure, never a shorter list.
-- `GitHub.Traversal.walk(_:_:from:limit:duplicate:order:)` holds only what the walk does not: it checks for cancellation before and after the walk and fails with `cancelled` when it finds it, and it applies the duplicate policy and then the order to the complete list. `first` keeps the first occurrence of an element's ID. `last` keeps the position of the first occurrence and the value of the last. `reject` fails on the second occurrence. `preserve` keeps every occurrence. `GitHub.Traversal.Order.server` keeps the order the pages gave.
-- A job's log is `text`, or `moved` with the `Location` of a 301, 302 or 307, which must be an `https` address. `answer.text(over:agent:)`, from `GitHub HTTP Client`, reads a moved log at its location over the client it is given, without GitHub's token; a status from 400 to 599 there is `refused` with no message, and a send that throws is `unreachable`.
-- `collaborator(slug, login:)` is `GET /repos/{owner}/{name}/collaborators/{login}`: 204 is `true`, 404 is `false`, any other refusal is a failure. `invite(slug, login:, .init(permission:))` is `PUT` on the same path with `{"permission"}` (`pull`, `triage`, `push`, `maintain` or `admin`): 201 is `.invited`, 204 is `.existing`. `remove(slug, login:)` is `DELETE` on it. `zipball(slug, ref:)` is `GET /repos/{owner}/{name}/zipball/{ref}`, answered as `.bytes` or, for a 301, 302 or 307 with an `https` `Location`, `.moved`; `answer.bytes(over:agent:)`, from `GitHub HTTP Client`, reads a moved zipball at its location without GitHub's token. `user.account(id)` is `GET /user/{id}` and gives a `GitHub.User.Profile`.
-- `GitHub.client(token:agent:version:over:)` resolves each target against `https://api.github.com`, sets `Authorization: Bearer` and the token, and adds `Accept: application/vnd.github+json`, `User-Agent` and `X-GitHub-Api-Version` where the request has none. A target under `/login/oauth/` is resolved against `https://github.com` and gets no token. It throws when the token, the agent or the version cannot be a field value. It never reads the token from the environment.
-- `GitHub.OAuth.Authorization.address` is `https://github.com/login/oauth/authorize` with `client_id`, `redirect_uri`, `scope` (the scopes separated by spaces) and `state`, each value with every byte that is not unreserved escaped.
-- `GitHub.Webhook.router` reads `POST /webhook` with the body as text, the `X-Hub-Signature-256` field as a `GitHub.Webhook.Signature` and the `X-GitHub-Event` field as a `GitHub.Webhook.Event`; a product mounts it where GitHub sends. `delivery.verify(secret:)` checks the signature: `sha256=` and the HMAC-SHA256 of the body under the secret in hex, compared without stopping at the first difference. `delivery.push(secret:)`, `run(secret:)` and `issue(secret:)` check it and read the body as that event, and fail with `mismatch` or `unreadable`. A field that is not `sha256=` and 64 hex digits reads as no signature, so the route does not match. `GitHub.Webhook.answer(request, with:)` answers a delivery posted to any path, the path where the product mounts the webhook, as the router answers it at `/webhook`; any method but `POST` is 405.
-- `GitHub.App.resolve(identity:keyPath:name:)` takes the signing key from the `keyPath` argument, then the file `GITHUB_APP_PRIVATE_KEY_PATH` names, then the macOS login keychain item whose service is `name`. It takes the identity from the argument, then `GITHUB_APP_ID`, then that keychain item's account, which it consults only when the key also comes from the keychain. The identity must be all digits. The token cache lives in `~/.config/` under `name`.
-- The keychain is read through `/usr/bin/security`. Off macOS, a key that would come from the keychain fails and names `GITHUB_APP_PRIVATE_KEY_PATH`.
-- `GitHub.App.token(organization:permissions:now:)` accepts only a GitHub login as the organization: 1 to 39 ASCII letters, digits and hyphens, not starting or ending with a hyphen. A permission argument is `name=level`, each made of lowercase ASCII letters and underscores.
-- A cached token is returned only while more than `GitHub.App.Token.margin` seconds (5 minutes) remain before it expires, and the result says whether it came from the cache. A missing, unreadable or corrupt cache entry counts as a miss. Each organization and permission set has its own entry, and the order of the permissions doesn't matter.
-- On a miss the token is minted through the `gh` command line tool, found on the search path through `/usr/bin/env`, with the app's assertion as `GH_TOKEN` and `GITHUB_TOKEN` removed from its environment. The assertion is an RS256 JWT issued 60 seconds in the past and valid for 9 minutes.
-- The token's expiry must have exactly the form `2026-08-01T12:00:00Z`, in UTC with no offset or fraction. Any other form fails the call.
-- A minted token is written to the cache atomically, with the directory limited to the owner (0700) and the file to owner read and write (0600). If any of these steps fails, the call throws and the minted token is not returned.
-- `GitHub.Page.Number` starts at 1. `GitHub.Page.Size` is between 1 and 100, and `GitHub.Page.Size.maximum` is 100. Values outside these bounds make the initializer return nil.
-- `GitHub.Repository.Path` needs at least one segment, and no segment may be empty, `.` or `..`. Such a path returns nil.
-- `GitHub.Repository.Slug.init(remote:)` reads a git remote on github.com: `https://github.com/owner/name`, `http://github.com/owner/name`, `ssh://git@github.com/owner/name`, `git://github.com/owner/name` or `git@github.com:owner/name`, each with an optional `.git` and then an optional `/` at the end. The scheme and the host are read in any letter case; the owner and the name are kept as written. Any other host returns nil, a GitHub Enterprise host included, because a slug holds no host. So does a port, a user other than `git` over SSH, and a path that is not exactly `owner/name`. Over HTTP a credential before the host is dropped.
-- Every enumeration's raw value is GitHub's own spelling. A directory is `dir`, a symbolic link is `symlink`, sorting by full name is `full_name`, and the directions are `asc` and `desc`.
-- `GitHub.OAuth.Token.scope` keeps the granted scopes as the one comma separated string GitHub returns. Only `GitHub.OAuth.Authorization.scopes` is a list.
+## Products
+
+- `GitHub` (library)
+- `GitHub App` (library)
+- `GitHub CLI` (library)
+- `GitHub HTTP Client` (library)
+- `GitHub Git` (library)
+
+## Traits
+
+- `App`
+- `CLI`
+- `Git`
+- `HTTPClient`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### GitHub
+
+- `GitHub` (enum)
+- `GitHub.API` (struct)
+- `GitHub.API.Interface` (protocol)
+- `GitHub.Branch` (enum)
+- `GitHub.Branch.Compare` (struct)
+- `GitHub.Branch.Compare.Part` (struct)
+- `GitHub.Branch.Compare.Part.Buffer` (typealias)
+- `GitHub.Branch.Compare.Part.Failure` (typealias)
+- `GitHub.Branch.Compare.Part.Input` (typealias)
+- `GitHub.Branch.Compare.Part.Output` (typealias)
+- `GitHub.Branch.Comparison` (struct)
+- `GitHub.Branch.Comparison.Coder` (struct)
+- `GitHub.Branch.Head` (struct)
+- `GitHub.Branch.Head.Coder` (struct)
+- `GitHub.Branch.Name` (typealias)
+- `GitHub.Branch.Page` (struct)
+- `GitHub.Branch.Page.Part` (struct)
+- `GitHub.Branch.Page.Part.Buffer` (typealias)
+- `GitHub.Branch.Page.Part.Failure` (typealias)
+- `GitHub.Branch.Page.Part.Input` (typealias)
+- `GitHub.Branch.Page.Part.Output` (typealias)
+- `GitHub.Branch.Part` (struct)
+- `GitHub.Branch.Part.Buffer` (typealias)
+- `GitHub.Branch.Part.Failure` (typealias)
+- `GitHub.Branch.Part.Input` (typealias)
+- `GitHub.Branch.Part.Output` (typealias)
+- `GitHub.Branch.Reference` (struct)
+- `GitHub.Branch.Summary` (struct)
+- `GitHub.Branch.Summary.Coder` (struct)
+- `GitHub.Branches` (struct)
+- `GitHub.Branches.Interface` (protocol)
+- `GitHub.Commit` (struct)
+- `GitHub.Commit.Coder` (struct)
+- `GitHub.Commit.Page` (struct)
+- `GitHub.Commit.Page.Part` (struct)
+- `GitHub.Commit.Page.Part.Buffer` (typealias)
+- `GitHub.Commit.Page.Part.Failure` (typealias)
+- `GitHub.Commit.Page.Part.Input` (typealias)
+- `GitHub.Commit.Page.Part.Output` (typealias)
+- `GitHub.Commit.Part` (struct)
+- `GitHub.Commit.Part.Buffer` (typealias)
+- `GitHub.Commit.Part.Failure` (typealias)
+- `GitHub.Commit.Part.Input` (typealias)
+- `GitHub.Commit.Part.Output` (typealias)
+- `GitHub.Commit.Reference` (typealias)
+- `GitHub.Failure` (enum)
+- `GitHub.Failure.Refusal` (struct)
+- `GitHub.Failure.Refusal.Body` (typealias)
+- `GitHub.Failure.Refusal.Buffer` (typealias)
+- `GitHub.Failure.Refusal.Failure` (typealias)
+- `GitHub.Failure.Refusal.Input` (typealias)
+- `GitHub.Failure.Refusal.Output` (typealias)
+- `GitHub.Issue` (enum)
+- `GitHub.Issue.Change` (struct)
+- `GitHub.Issue.Change.Coder` (struct)
+- `GitHub.Issue.Comments` (struct)
+- `GitHub.Issue.Comments.Entry` (struct)
+- `GitHub.Issue.Comments.Entry.Coder` (struct)
+- `GitHub.Issue.Comments.Entry.ID` (typealias)
+- `GitHub.Issue.Comments.Part` (struct)
+- `GitHub.Issue.Comments.Part.Buffer` (typealias)
+- `GitHub.Issue.Comments.Part.Failure` (typealias)
+- `GitHub.Issue.Comments.Part.Input` (typealias)
+- `GitHub.Issue.Comments.Part.Output` (typealias)
+- `GitHub.Issue.Draft` (struct)
+- `GitHub.Issue.Draft.Coder` (struct)
+- `GitHub.Issue.Listing` (struct)
+- `GitHub.Issue.Listing.Entry` (struct)
+- `GitHub.Issue.Listing.Entry.Coder` (struct)
+- `GitHub.Issue.Listing.Part` (struct)
+- `GitHub.Issue.Listing.Part.Buffer` (typealias)
+- `GitHub.Issue.Listing.Part.Failure` (typealias)
+- `GitHub.Issue.Listing.Part.Input` (typealias)
+- `GitHub.Issue.Listing.Part.Output` (typealias)
+- `GitHub.Issue.Note` (struct)
+- `GitHub.Issue.Note.Coder` (struct)
+- `GitHub.Issue.Number` (typealias)
+- `GitHub.Issue.State` (enum)
+- `GitHub.Issue.Summary` (struct)
+- `GitHub.Issue.Summary.Coder` (struct)
+- `GitHub.Issues` (struct)
+- `GitHub.Issues.Interface` (protocol)
+- `GitHub.Items` (struct)
+- `GitHub.Items.Coder` (struct)
+- `GitHub.Language` (struct)
+- `GitHub.Language.Coder` (struct)
+- `GitHub.List` (struct)
+- `GitHub.List.Reply` (struct)
+- `GitHub.List.Reply.Body` (typealias)
+- `GitHub.List.Reply.Buffer` (typealias)
+- `GitHub.List.Reply.Failure` (typealias)
+- `GitHub.List.Reply.Input` (typealias)
+- `GitHub.List.Reply.Output` (typealias)
+- `GitHub.Listed` (protocol)
+- `GitHub.Message` (struct)
+- `GitHub.Message.Coder` (struct)
+- `GitHub.OAuth` (enum)
+- `GitHub.OAuth.API` (struct)
+- `GitHub.OAuth.API.Interface` (protocol)
+- `GitHub.OAuth.Authorization` (struct)
+- `GitHub.OAuth.Exchange` (struct)
+- `GitHub.OAuth.Exchange.Coder` (struct)
+- `GitHub.OAuth.Exchange.Error` (struct)
+- `GitHub.OAuth.Exchange.Refusal` (struct)
+- `GitHub.OAuth.Exchange.Refusal.Body` (typealias)
+- `GitHub.OAuth.Exchange.Refusal.Buffer` (typealias)
+- `GitHub.OAuth.Exchange.Refusal.Failure` (typealias)
+- `GitHub.OAuth.Exchange.Refusal.Input` (typealias)
+- `GitHub.OAuth.Exchange.Refusal.Output` (typealias)
+- `GitHub.OAuth.Token` (struct)
+- `GitHub.OAuth.Token.Coder` (struct)
+- `GitHub.Organization` (enum)
+- `GitHub.Organization.Name` (typealias)
+- `GitHub.Organization.Part` (struct)
+- `GitHub.Organization.Part.Buffer` (typealias)
+- `GitHub.Organization.Part.Failure` (typealias)
+- `GitHub.Organization.Part.Input` (typealias)
+- `GitHub.Organization.Part.Output` (typealias)
+- `GitHub.Organization.Repositories` (struct)
+- `GitHub.Organization.Repositories.Part` (struct)
+- `GitHub.Organization.Repositories.Part.Buffer` (typealias)
+- `GitHub.Organization.Repositories.Part.Failure` (typealias)
+- `GitHub.Organization.Repositories.Part.Input` (typealias)
+- `GitHub.Organization.Repositories.Part.Output` (typealias)
+- `GitHub.Organization.Selection` (enum)
+- `GitHub.Organizations` (struct)
+- `GitHub.Organizations.Interface` (protocol)
+- `GitHub.Owner` (enum)
+- `GitHub.Owner.ID` (typealias)
+- `GitHub.Owner.Kind` (enum)
+- `GitHub.Owner.Login` (typealias)
+- `GitHub.Owner.Repositories` (struct)
+- `GitHub.Owner.Repositories.Coder` (struct)
+- `GitHub.Owner.Repositories.Entry` (struct)
+- `GitHub.Owner.Repositories.Page` (struct)
+- `GitHub.Owner.Repositories.Page.Coder` (struct)
+- `GitHub.Owner.Repositories.Part` (struct)
+- `GitHub.Owner.Repositories.Part.Body` (typealias)
+- `GitHub.Owner.Repositories.Part.Buffer` (typealias)
+- `GitHub.Owner.Repositories.Part.Failure` (typealias)
+- `GitHub.Owner.Repositories.Part.Input` (typealias)
+- `GitHub.Owner.Repositories.Part.Output` (typealias)
+- `GitHub.Owner.Summary` (struct)
+- `GitHub.Owner.Summary.Coder` (struct)
+- `GitHub.Owners` (struct)
+- `GitHub.Owners.Interface` (protocol)
+- `GitHub.Page` (enum)
+- `GitHub.Page.Link` (struct)
+- `GitHub.Page.Number` (struct)
+- `GitHub.Page.Size` (struct)
+- `GitHub.Paged` (protocol)
+- `GitHub.Project` (enum)
+- `GitHub.Project.Addition` (struct)
+- `GitHub.Project.Addition.Coder` (struct)
+- `GitHub.Project.Item` (struct)
+- `GitHub.Project.Item.Coder` (struct)
+- `GitHub.Project.Refusal` (struct)
+- `GitHub.Project.Refusal.Body` (typealias)
+- `GitHub.Project.Refusal.Buffer` (typealias)
+- `GitHub.Project.Refusal.Failure` (typealias)
+- `GitHub.Project.Refusal.Input` (typealias)
+- `GitHub.Project.Refusal.Output` (typealias)
+- `GitHub.Projects` (struct)
+- `GitHub.Projects.Interface` (protocol)
+- `GitHub.Repositories` (struct)
+- `GitHub.Repositories.Interface` (protocol)
+- `GitHub.Repository` (enum)
+- `GitHub.Repository.Change` (struct)
+- `GitHub.Repository.Change.Coder` (struct)
+- `GitHub.Repository.Collaborator` (enum)
+- `GitHub.Repository.Collaborator.Addition` (struct)
+- `GitHub.Repository.Collaborator.Addition.Body` (typealias)
+- `GitHub.Repository.Collaborator.Addition.Buffer` (typealias)
+- `GitHub.Repository.Collaborator.Addition.Failure` (typealias)
+- `GitHub.Repository.Collaborator.Addition.Input` (typealias)
+- `GitHub.Repository.Collaborator.Addition.Output` (typealias)
+- `GitHub.Repository.Collaborator.Grant` (struct)
+- `GitHub.Repository.Collaborator.Grant.Coder` (struct)
+- `GitHub.Repository.Collaborator.Invitation` (enum)
+- `GitHub.Repository.Collaborator.Membership` (struct)
+- `GitHub.Repository.Collaborator.Membership.Body` (typealias)
+- `GitHub.Repository.Collaborator.Membership.Buffer` (typealias)
+- `GitHub.Repository.Collaborator.Membership.Failure` (typealias)
+- `GitHub.Repository.Collaborator.Membership.Input` (typealias)
+- `GitHub.Repository.Collaborator.Membership.Output` (typealias)
+- `GitHub.Repository.Collaborator.Permission` (enum)
+- `GitHub.Repository.Entry` (enum)
+- `GitHub.Repository.Entry.Coder` (struct)
+- `GitHub.Repository.ID` (typealias)
+- `GitHub.Repository.License` (struct)
+- `GitHub.Repository.License.Coder` (struct)
+- `GitHub.Repository.Metadata` (struct)
+- `GitHub.Repository.Metadata.Coder` (struct)
+- `GitHub.Repository.Name` (typealias)
+- `GitHub.Repository.Path` (struct)
+- `GitHub.Repository.Path.Part` (struct)
+- `GitHub.Repository.Path.Part.Buffer` (typealias)
+- `GitHub.Repository.Path.Part.Failure` (typealias)
+- `GitHub.Repository.Path.Part.Input` (typealias)
+- `GitHub.Repository.Path.Part.Output` (typealias)
+- `GitHub.Repository.Reporting` (struct)
+- `GitHub.Repository.Reporting.Coder` (struct)
+- `GitHub.Repository.Runs` (struct)
+- `GitHub.Repository.Runs.Part` (struct)
+- `GitHub.Repository.Runs.Part.Buffer` (typealias)
+- `GitHub.Repository.Runs.Part.Failure` (typealias)
+- `GitHub.Repository.Runs.Part.Input` (typealias)
+- `GitHub.Repository.Runs.Part.Output` (typealias)
+- `GitHub.Repository.Security` (struct)
+- `GitHub.Repository.Security.Coder` (struct)
+- `GitHub.Repository.Slug` (struct)
+- `GitHub.Repository.Slug.Part` (struct)
+- `GitHub.Repository.Slug.Part.Buffer` (typealias)
+- `GitHub.Repository.Slug.Part.Failure` (typealias)
+- `GitHub.Repository.Slug.Part.Input` (typealias)
+- `GitHub.Repository.Slug.Part.Output` (typealias)
+- `GitHub.Repository.Sort` (enum)
+- `GitHub.Repository.Stargazer` (struct)
+- `GitHub.Repository.Stargazer.Coder` (struct)
+- `GitHub.Repository.Stargazers` (struct)
+- `GitHub.Repository.Stargazers.Part` (struct)
+- `GitHub.Repository.Stargazers.Part.Buffer` (typealias)
+- `GitHub.Repository.Stargazers.Part.Failure` (typealias)
+- `GitHub.Repository.Stargazers.Part.Input` (typealias)
+- `GitHub.Repository.Stargazers.Part.Output` (typealias)
+- `GitHub.Repository.Summary` (struct)
+- `GitHub.Repository.Summary.Coder` (struct)
+- `GitHub.Repository.Visibility` (enum)
+- `GitHub.Repository.Zipball` (enum)
+- `GitHub.Repository.Zipball.Answer` (enum)
+- `GitHub.Repository.Zipball.Answer.Reply` (struct)
+- `GitHub.Repository.Zipball.Answer.Reply.Body` (typealias)
+- `GitHub.Repository.Zipball.Answer.Reply.Buffer` (typealias)
+- `GitHub.Repository.Zipball.Answer.Reply.Failure` (typealias)
+- `GitHub.Repository.Zipball.Answer.Reply.Input` (typealias)
+- `GitHub.Repository.Zipball.Answer.Reply.Output` (typealias)
+- `GitHub.Ruleset` (struct)
+- `GitHub.Ruleset.Bypass` (struct)
+- `GitHub.Ruleset.Bypass.Coder` (struct)
+- `GitHub.Ruleset.Coder` (struct)
+- `GitHub.Ruleset.Draft` (struct)
+- `GitHub.Ruleset.Draft.Coder` (struct)
+- `GitHub.Ruleset.Rule` (struct)
+- `GitHub.Ruleset.Rule.Coder` (struct)
+- `GitHub.Traffic` (enum)
+- `GitHub.Traffic.Clones` (struct)
+- `GitHub.Traffic.Clones.Coder` (struct)
+- `GitHub.Traffic.Interval` (enum)
+- `GitHub.Traffic.Path` (struct)
+- `GitHub.Traffic.Path.Coder` (struct)
+- `GitHub.Traffic.Referrer` (struct)
+- `GitHub.Traffic.Referrer.Coder` (struct)
+- `GitHub.Traffic.Sample` (struct)
+- `GitHub.Traffic.Sample.Coder` (struct)
+- `GitHub.Traffic.Views` (struct)
+- `GitHub.Traffic.Views.Coder` (struct)
+- `GitHub.Traversal` (enum)
+- `GitHub.Traversal.Duplicate` (enum)
+- `GitHub.Traversal.Error` (enum)
+- `GitHub.Traversal.Order` (struct)
+- `GitHub.User` (enum)
+- `GitHub.User.API` (struct)
+- `GitHub.User.API.Interface` (protocol)
+- `GitHub.User.Account` (enum)
+- `GitHub.User.Account.Part` (struct)
+- `GitHub.User.Account.Part.Buffer` (typealias)
+- `GitHub.User.Account.Part.Failure` (typealias)
+- `GitHub.User.Account.Part.Input` (typealias)
+- `GitHub.User.Account.Part.Output` (typealias)
+- `GitHub.User.Email` (struct)
+- `GitHub.User.Email.Coder` (struct)
+- `GitHub.User.ID` (typealias)
+- `GitHub.User.Login` (typealias)
+- `GitHub.User.Part` (struct)
+- `GitHub.User.Part.Buffer` (typealias)
+- `GitHub.User.Part.Failure` (typealias)
+- `GitHub.User.Part.Input` (typealias)
+- `GitHub.User.Part.Output` (typealias)
+- `GitHub.User.Profile` (struct)
+- `GitHub.User.Profile.Coder` (struct)
+- `GitHub.User.Repositories` (struct)
+- `GitHub.User.Repositories.Part` (struct)
+- `GitHub.User.Repositories.Part.Buffer` (typealias)
+- `GitHub.User.Repositories.Part.Failure` (typealias)
+- `GitHub.User.Repositories.Part.Input` (typealias)
+- `GitHub.User.Repositories.Part.Output` (typealias)
+- `GitHub.User.Selection` (enum)
+- `GitHub.User.Summary` (struct)
+- `GitHub.User.Summary.Coder` (struct)
+- `GitHub.Version` (struct)
+- `GitHub.Webhook` (struct)
+- `GitHub.Webhook.Event` (struct)
+- `GitHub.Webhook.Failure` (enum)
+- `GitHub.Webhook.Interface` (protocol)
+- `GitHub.Webhook.Issue` (struct)
+- `GitHub.Webhook.Push` (struct)
+- `GitHub.Webhook.Run` (struct)
+- `GitHub.Webhook.Signature` (struct)
+- `GitHub.Workflow` (enum)
+- `GitHub.Workflow.ID` (typealias)
+- `GitHub.Workflow.Identifier` (enum)
+- `GitHub.Workflow.Identifier.Part` (struct)
+- `GitHub.Workflow.Identifier.Part.Buffer` (typealias)
+- `GitHub.Workflow.Identifier.Part.Failure` (typealias)
+- `GitHub.Workflow.Identifier.Part.Input` (typealias)
+- `GitHub.Workflow.Identifier.Part.Output` (typealias)
+- `GitHub.Workflow.Run` (enum)
+- `GitHub.Workflow.Run.ID` (typealias)
+- `GitHub.Workflow.Run.Job` (struct)
+- `GitHub.Workflow.Run.Job.Coder` (struct)
+- `GitHub.Workflow.Run.Job.Conclusion` (enum)
+- `GitHub.Workflow.Run.Job.Log` (struct)
+- `GitHub.Workflow.Run.Job.Log.Answer` (enum)
+- `GitHub.Workflow.Run.Job.Log.Answer.Reply` (struct)
+- `GitHub.Workflow.Run.Job.Log.Answer.Reply.Body` (typealias)
+- `GitHub.Workflow.Run.Job.Log.Answer.Reply.Buffer` (typealias)
+- `GitHub.Workflow.Run.Job.Log.Answer.Reply.Failure` (typealias)
+- `GitHub.Workflow.Run.Job.Log.Answer.Reply.Input` (typealias)
+- `GitHub.Workflow.Run.Job.Log.Answer.Reply.Output` (typealias)
+- `GitHub.Workflow.Run.Job.Log.Failure` (struct)
+- `GitHub.Workflow.Run.Jobs` (struct)
+- `GitHub.Workflow.Run.Jobs.Part` (struct)
+- `GitHub.Workflow.Run.Jobs.Part.Buffer` (typealias)
+- `GitHub.Workflow.Run.Jobs.Part.Failure` (typealias)
+- `GitHub.Workflow.Run.Jobs.Part.Input` (typealias)
+- `GitHub.Workflow.Run.Jobs.Part.Output` (typealias)
+- `GitHub.Workflow.Run.Status` (enum)
+- `GitHub.Workflow.Run.Summary` (struct)
+- `GitHub.Workflow.Run.Summary.Coder` (struct)
+- `GitHub.Workflow.Runs` (struct)
+- `GitHub.Workflow.Runs.Part` (struct)
+- `GitHub.Workflow.Runs.Part.Buffer` (typealias)
+- `GitHub.Workflow.Runs.Part.Failure` (typealias)
+- `GitHub.Workflow.Runs.Part.Input` (typealias)
+- `GitHub.Workflow.Runs.Part.Output` (typealias)
+- `GitHub.Workflow.Trigger` (struct)
+- `GitHub.Workflow.Trigger.Coder` (struct)
+- `GitHub.Workflows` (struct)
+- `GitHub.Workflows.Interface` (protocol)
+
+### GitHub_App
+
+- `GitHub.App` (struct)
+- `GitHub.App.Cache` (struct)
+- `GitHub.App.Clock` (enum)
+- `GitHub.App.Error` (enum)
+- `GitHub.App.Key` (enum)
+- `GitHub.App.Keychain` (enum)
+- `GitHub.App.Permission` (struct)
+- `GitHub.App.Request` (enum)
+- `GitHub.App.Timestamp` (enum)
+- `GitHub.App.Token` (struct)
+- `GitHub.App.Token.Coder` (struct)
+- `GitHub.App.Variable` (enum)
+
+### GitHub_CLI
+
+- `GitHub.CLI` (struct)
+- `GitHub.CLI.Chunks` (typealias)
+- `GitHub.CLI.Error` (enum)
+
+### GitHub_HTTP_Client
+
+- `GitHub.Validators` (class)
+
+## Operations
+
+### `GitHub.Branches`
+
+- `list(_:)`: `GET /`
+- `head(_:name:)`: `GET /`
+- `compare(_:)`: `GET /`
+- `delete(_:name:)`: `DELETE /`
+
+### `GitHub.Issues`
+
+- `comment(_:number:_:)`: `POST /`
+- `update(_:number:_:)`: `PATCH /`
+- `read(_:number:)`: `GET /`
+- `open(_:_:)`: `POST /`
+- `comments(_:)`: `GET /`
+- `list(_:)`: `GET /`
+
+### `GitHub.OAuth.API`
+
+- `exchange(_:)`: `POST /`
+
+### `GitHub.Organizations`
+
+- `repositories(_:)`: `GET /`
+- `rulesets(_:)`: `GET /`
+- `protect(_:_:)`: `POST /`
+- `replace(_:ruleset:_:)`: `PUT /`
+
+### `GitHub.Owners`
+
+- `repositories(_:)`: `POST /`
+
+### `GitHub.Projects`
+
+- `add(_:)`: `POST /`
+
+### `GitHub.Repositories`
+
+- `metadata(_:)`: `GET /`
+- `content(_:path:)`: `GET /`
+- `stargazers(_:)`: `GET /`
+- `views(_:per:)`: `GET /`
+- `clones(_:per:)`: `GET /`
+- `paths(_:)`: `GET /`
+- `referrers(_:)`: `GET /`
+- `commit(_:reference:)`: `GET /`
+- `commits(_:)`: `GET /`
+- `range(_:)`: `GET /`
+- `authors(_:)`: `POST /`
+- `rules(_:branch:)`: `GET /`
+- `rulesets(_:parents:)`: `GET /`
+- `protect(_:_:)`: `POST /`
+- `replace(_:ruleset:_:)`: `PUT /`
+- `reporting(_:)`: `GET /`
+- `report(_:)`: `PUT /`
+- `update(_:_:)`: `PATCH /`
+- `collaborator(_:login:)`: `GET /`
+- `invite(_:login:_:)`: `PUT /`
+- `remove(_:login:)`: `DELETE /`
+- `zipball(_:ref:)`: `GET /`
+
+### `GitHub.User.API`
+
+- `profile()`: `GET /`
+- `account(_:)`: `GET /`
+- `emails()`: `GET /`
+- `repositories(_:)`: `GET /`
+
+### `GitHub.Webhook`
+
+- `deliver(_:signature:event:)`: `POST /webhook`
+
+### `GitHub.Workflows`
+
+- `dispatch(_:workflow:_:)`: `POST /`
+- `jobs(_:)`: `GET /`
+- `runs(_:)`: `GET /`
+- `branch(_:)`: `GET /`
+- `summary(_:run:)`: `GET /`
+- `log(_:job:)`: `GET /`
