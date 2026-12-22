@@ -56,7 +56,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/keychain", branch: "main", traits: ["Process"]),
         .package(url: "https://github.com/rule-codes/operation", branch: "main", traits: [.defaults, "Walk"]),
         .package(url: "https://github.com/rule-codes/order", branch: "main"),
-        .package(url: "https://github.com/rule-codes/process", branch: "main"),
+        .package(url: "https://github.com/rule-codes/process", branch: "main", traits: [.trait(name: "IO", condition: .when(traits: ["CLI"]))]),
         .package(url: "https://github.com/rule-codes/signature", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/thread", branch: "main"),
@@ -154,8 +154,8 @@ let package = Package(
                 .product(name: "HTTP Router Interface", package: "http-router", condition: .when(traits: ["CLI"])),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["CLI"])),
                 .product(name: "Process", package: "process", condition: .when(traits: ["CLI"])),
-                .product(name: "Either", package: "either", condition: .when(traits: ["CLI"])),
-                .product(name: "Thread", package: "thread", condition: .when(traits: ["CLI"])),
+                .product(name: "Either", package: "either", condition: .when(platforms: [.windows], traits: ["CLI"])),
+                .product(name: "Thread", package: "thread", condition: .when(platforms: [.windows], traits: ["CLI"])),
             ]
         ),
         .testTarget(

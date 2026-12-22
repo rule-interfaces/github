@@ -1,6 +1,5 @@
 #if CLI
     internal import Byte
-    internal import Either
     internal import File_System
     public import GitHub
     public import HTTP
@@ -8,7 +7,10 @@
     public import HTTP_Router_Interface
     public import IETF_RFC_9110
     internal import Process
-    internal import Thread
+    #if os(Windows)
+        internal import Either
+        internal import Thread
+    #endif
 
     extension GitHub.CLI: HTTP.Transport {
         public typealias Chunks = HTTP.Sending<Never>.Whole
@@ -37,15 +39,27 @@
                 }
             }
             let output: Process.Output
-            do throws(Either<Thread.Pool.Error, Process.Error>) {
-                output = try await Thread.Pool.shared.run { () throws(Process.Error) in
-                    try Process.Spawn.run(
-                        .init(executable: "/usr/bin/env", arguments: arguments, stdout: .pipe, stderr: .pipe)
-                    )
+            let configuration = Process.Spawn.Configuration(
+                executable: "/usr/bin/env",
+                arguments: arguments,
+                stdout: .pipe,
+                stderr: .pipe
+            )
+            #if os(Windows)
+                do throws(Either<Thread.Pool.Error, Process.Error>) {
+                    output = try await Thread.Pool.shared.run { () throws(Process.Error) in
+                        try Process.Spawn.run(configuration)
+                    }
+                } catch {
+                    throw .spawn("cannot run gh: \(error)")
                 }
-            } catch {
-                throw .spawn("cannot run gh: \(error)")
-            }
+            #else
+                do throws(Process.Error) {
+                    output = try await Process.Spawn.output(of: configuration)
+                } catch {
+                    throw .spawn("cannot run gh: \(error)")
+                }
+            #endif
             guard case .exited(let code) = output.status else {
                 throw .exit("gh did not exit normally: \(output.status)")
             }
