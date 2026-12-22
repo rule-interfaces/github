@@ -6,6 +6,10 @@ extension GitHub {
     @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
     @frozen public struct Workflows: Workflows.Interface, Sendable {
         public protocol Interface {
+            func list(
+                _ page: GitHub.Workflow.Page
+            ) async throws(GitHub.Failure) -> GitHub.List<GitHub.Workflow.Page, GitHub.Workflow.Summary>
+
             func dispatch(
                 _ repository: GitHub.Repository.Slug,
                 workflow: GitHub.Workflow.Identifier,

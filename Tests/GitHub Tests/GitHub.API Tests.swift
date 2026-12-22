@@ -271,6 +271,16 @@ extension GitHub.API.Test.Integration {
     }
 
     @Test(.timeLimit(.minutes(1)))
+    func `a repository's workflows are read from their member`() async throws {
+        let github = GitHub.API(sending: { _ in
+            Self.response(.ok, #"{"total_count":1,"workflows":[{"id":7,"name":"CI","path":".github/workflows/ci.yml","state":"active"}]}"#)
+        })
+        let workflows = try await github.workflows.list(.init(repository: Self.slug))
+
+        #expect(workflows.items == [.init(id: 7, name: "CI", path: ".github/workflows/ci.yml", state: "active")])
+    }
+
+    @Test(.timeLimit(.minutes(1)))
     func `an owner's page holds its kind, its count, its repositories and the next cursor`() async throws {
         let github = GitHub.API(sending: { _ in
             Self.response(
