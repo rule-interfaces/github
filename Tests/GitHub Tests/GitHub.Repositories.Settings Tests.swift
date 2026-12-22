@@ -84,7 +84,7 @@ extension GitHub.API.Test.Integration {
         case "/repos/rule-codes/github/commits/abc":
             response(
                 .ok,
-                #"{"sha":"abc","parents":[{"sha":"p1","url":"u"},{"sha":"p2"}],"commit":{"message":"Fix it","author":{"name":"Coen","date":"2026-12-01T10:00:00Z"},"committer":{"name":"Coen","date":"2026-12-01T10:20:30Z"}}}"#
+                #"{"sha":"abc","node_id":"C_abc","parents":[{"sha":"p1","url":"u"},{"sha":"p2"}],"commit":{"message":"Fix it","author":{"name":"Coen","date":"2026-12-01T10:00:00Z"},"committer":{"name":"Coen","date":"2026-12-01T10:20:30Z"}}}"#
             )
 
         case "/repos/rule-codes/github/rules/branches/main":
@@ -109,6 +109,7 @@ extension GitHub.API.Test.Integration {
             try await github.repositories.commit(Self.slug, reference: "abc")
                 == GitHub.Commit(
                     sha: "abc",
+                    node: "C_abc",
                     parents: ["p1", "p2"],
                     message: "Fix it",
                     author: "Coen",

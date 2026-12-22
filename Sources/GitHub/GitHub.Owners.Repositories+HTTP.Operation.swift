@@ -10,7 +10,7 @@ extension GitHub.Owners.Repositories: HTTP.Operation {
     public static var route: HTTP.Route<Input> {
         .post
         "graphql"
-        GitHub.Owner.Repositories.Part()
+        GitHub.Query<GitHub.Owner.Repositories>()
     }
 
     public static var reply: HTTP.Reply.Answer<HTTP.Reply.JSON<GitHub.Owner.Repositories.Page.Coder>, GitHub.Project.Refusal> {

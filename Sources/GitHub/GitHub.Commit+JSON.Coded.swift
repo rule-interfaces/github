@@ -5,6 +5,7 @@ extension GitHub.Commit {
     public struct Coder: JSON.Coding, Sendable {
         let object = JSON.Object(
             JSON.Member("sha", JSON.String()),
+            JSON.Member("node_id", JSON.String()),
             JSON.Member("parents", JSON.Array(JSON.Object(JSON.Member("sha", JSON.String())))),
             JSON.Member(
                 "commit",
@@ -27,16 +28,17 @@ extension GitHub.Commit.Coder {
         let output = try object.parse(&input)
         return GitHub.Commit(
             sha: output.0,
-            parents: output.1,
-            message: output.2.0,
-            author: output.2.1,
-            committed: try GitHub.Reading.time(output.2.2)
+            node: output.1,
+            parents: output.2,
+            message: output.3.0,
+            author: output.3.1,
+            committed: try GitHub.Reading.time(output.3.2)
         )
     }
 
     public func serialize(_ output: borrowing GitHub.Commit, into buffer: inout [UInt8]) throws(JSON.Error) {
         try object.serialize(
-            (output.sha, output.parents, (output.message, output.author, GitHub.Reading.text(output.committed))),
+            (output.sha, output.node, output.parents, (output.message, output.author, GitHub.Reading.text(output.committed))),
             into: &buffer
         )
     }

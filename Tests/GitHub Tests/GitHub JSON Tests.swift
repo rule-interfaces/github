@@ -143,9 +143,10 @@ extension `GitHub JSON Tests` {
             let comparison = try `GitHub JSON Tests`.fixture(#"{"ahead_by":1,"behind_by":2}"#, GitHub.Branch.Comparison.coder)
             #expect(comparison.behind == 2)
             let commit = try `GitHub JSON Tests`.fixture(
-                #"{"sha":"a1","parents":[{"sha":"b1"}],"commit":{"message":"Fix it","author":{"name":"Coen"},"committer":{"date":"2026-12-01T10:20:30Z"}}}"#,
+                #"{"sha":"a1","node_id":"C_1","parents":[{"sha":"b1"}],"commit":{"message":"Fix it","author":{"name":"Coen"},"committer":{"date":"2026-12-01T10:20:30Z"}}}"#,
                 GitHub.Commit.coder
             )
+            #expect(commit.node == "C_1")
             #expect(commit.parents == ["b1"])
             #expect(commit.message == "Fix it")
             #expect(commit.author == "Coen")

@@ -24,24 +24,14 @@ extension GitHub.Branch.Compare.Part: Coding {
         Coder.Witness(HTTP.Router.Request.self, HTTP.Router.Request.self) {
             GitHub.Repository.Slug.Part()
             "compare"
-            GitHub.Branch.Part()
+            GitHub.Routing.range
             HTTP.Query.Field<Int>.Optional("per_page").map(to: { _ in () }, from: { 1 })
         }
         .map(
-            to: { parts throws(HTTP.Router.Error) -> GitHub.Branch.Compare in
-                let range = parts.second.underlying
-                guard let dots = range.firstRange(of: "...") else { throw .mismatch }
-                let base = String(range[..<dots.lowerBound])
-                let head = String(range[dots.upperBound...])
-                guard GitHub.Routing.names(base) != nil, GitHub.Routing.names(head) != nil else { throw .mismatch }
-                return GitHub.Branch.Compare(repository: parts.first, base: .init(base), head: .init(head))
+            to: { parts in
+                GitHub.Branch.Compare(repository: parts.first, base: .init(parts.second.first), head: .init(parts.second.second))
             },
-            from: { compare throws(HTTP.Router.Error) -> Pair<GitHub.Repository.Slug, GitHub.Branch.Name> in
-                guard GitHub.Routing.names(compare.base.underlying) != nil, !compare.base.underlying.contains("...") else {
-                    throw .unprintable
-                }
-                return Pair(compare.repository, .init(compare.base.underlying + "..." + compare.head.underlying))
-            }
+            from: { compare in Pair(compare.repository, Pair(compare.base.underlying, compare.head.underlying)) }
         )
     }
 }

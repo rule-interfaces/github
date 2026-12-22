@@ -29,7 +29,7 @@ extension GitHub.List.Reply: Coding {
         do throws(JSON.Error) {
             let elements = JSON.Array(Item.coder)
             items =
-                if let member = Item.member {
+                if let member = Request.member {
                     try JSON.Object(JSON.Member(member, elements)).parse(content.span)
                 } else {
                     try elements.parse(content.span)
@@ -44,7 +44,7 @@ extension GitHub.List.Reply: Coding {
 
     public func serialize(_ output: GitHub.List<Request, Item>, into buffer: inout HTTP.Router.Response) throws(HTTP.Router.Error) {
         let elements = JSON.Array(Item.coder)
-        if let member = Item.member {
+        if let member = Request.member {
             try GitHub.Reading.write(output.items, with: JSON.Object(JSON.Member(member, elements)), into: &buffer)
         } else {
             try GitHub.Reading.write(output.items, with: elements, into: &buffer)

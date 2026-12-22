@@ -33,7 +33,7 @@
         }
 
         static func commit(_ sha: String, _ time: String) -> String {
-            #"{"sha":"\#(sha)","parents":[],"commit":{"message":"m","author":{"name":"Coen","date":"\#(time)"},"committer":{"name":"Coen","date":"\#(time)"}}}"#
+            #"{"sha":"\#(sha)","node_id":"C_\#(sha)","parents":[],"commit":{"message":"m","author":{"name":"Coen","date":"\#(time)"},"committer":{"name":"Coen","date":"\#(time)"}}}"#
         }
 
         static let fake = GitHub.API(sending: { request in

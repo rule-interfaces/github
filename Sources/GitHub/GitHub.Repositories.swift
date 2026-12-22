@@ -37,6 +37,12 @@ extension GitHub {
                 _ page: GitHub.Commit.Page
             ) async throws(GitHub.Failure) -> GitHub.List<GitHub.Commit.Page, GitHub.Commit>
 
+            func range(
+                _ range: GitHub.Commit.Range
+            ) async throws(GitHub.Failure) -> GitHub.List<GitHub.Commit.Range, GitHub.Commit>
+
+            func authors(_ commits: GitHub.Commit.Authors) async throws(GitHub.Failure) -> GitHub.Commit.Authors.Answer
+
             func rules(_ repository: GitHub.Repository.Slug, branch: GitHub.Branch.Name) async throws(GitHub.Failure) -> GitHub.Items<GitHub.Ruleset.Rule>
 
             func rulesets(_ repository: GitHub.Repository.Slug, parents: Bool) async throws(GitHub.Failure) -> GitHub.Items<GitHub.Ruleset>

@@ -37,6 +37,22 @@ extension GitHub.Routing {
         )
     }
 
+    static var range: some HTTP.Router.`Protocol`<Pair<String, String>> {
+        names.map(
+            to: { text throws(HTTP.Router.Error) -> Pair<String, String> in
+                guard let dots = text.firstRange(of: "...") else { throw .mismatch }
+                let base = String(text[..<dots.lowerBound])
+                let head = String(text[dots.upperBound...])
+                guard names(base) != nil, names(head) != nil else { throw .mismatch }
+                return Pair(base, head)
+            },
+            from: { ends throws(HTTP.Router.Error) -> String in
+                guard names(ends.first) != nil, names(ends.second) != nil, !ends.first.contains("...") else { throw .unprintable }
+                return ends.first + "..." + ends.second
+            }
+        )
+    }
+
     static func time(_ name: String) -> some HTTP.Router.`Protocol`<IETF.RFC.`3339`.DateTime?> {
         HTTP.Query.Field<String>.Optional(name).map(
             to: { text throws(HTTP.Router.Error) -> IETF.RFC.`3339`.DateTime? in

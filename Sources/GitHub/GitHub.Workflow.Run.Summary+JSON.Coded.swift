@@ -55,6 +55,4 @@ extension GitHub.Workflow.Run.Summary: JSON.Coded {
     public static var coder: Coder { Coder() }
 }
 
-extension GitHub.Workflow.Run.Summary: GitHub.Listed {
-    public static var member: String? { "workflow_runs" }
-}
+extension GitHub.Workflow.Run.Summary: GitHub.Listed {}

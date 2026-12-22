@@ -1,8 +1,8 @@
 public import JSON
 import Tagged
 
-extension GitHub.Owner.Repositories {
-    static let query = """
+extension GitHub.Owner.Repositories: GitHub.Queried {
+    public static let query = """
         query($owner: String!, $after: String, $first: Int!, $privacy: RepositoryPrivacy) { repositoryOwner(login: $owner) { __typename \
         ... on Organization { repositories(first: $first, after: $after, privacy: $privacy) { ...page } } \
         ... on User { repositories(first: $first, after: $after, privacy: $privacy, ownerAffiliations: OWNER) { ...page } } } } \

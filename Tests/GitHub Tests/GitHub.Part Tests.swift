@@ -65,6 +65,11 @@ extension `GitHub.Part Tests` {
                 "/rule-codes/http.router/commits?per_page=30&page=2&since=2026-12-15T10:00:00Z"
             )
             try Self.trip(
+                GitHub.Commit.Range.Part(),
+                GitHub.Commit.Range(repository: Self.slug, base: "a1", head: "claude/fix", page: page, size: size),
+                "/rule-codes/http.router/compare/a1...claude/fix?per_page=30&page=2"
+            )
+            try Self.trip(
                 GitHub.Issue.Comments.Part(),
                 GitHub.Issue.Comments(
                     repository: Self.slug,

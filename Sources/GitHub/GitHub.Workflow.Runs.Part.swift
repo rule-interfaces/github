@@ -44,6 +44,8 @@ extension GitHub.Workflow.Runs.Part: Coding {
 }
 
 extension GitHub.Workflow.Runs: GitHub.Paged {
+    public static var member: String? { "workflow_runs" }
+
     public func page(_ number: GitHub.Page.Number, size: GitHub.Page.Size?) -> Self {
         Self(repository: repository, workflow: workflow, page: number, size: size ?? self.size)
     }

@@ -5,6 +5,7 @@ extension GitHub {
     // UNFROZEN: a GitHub API record; more of its fields may be read.
     public struct Commit: Equatable, Hashable, Sendable {
         public let sha: String
+        public let node: String
         public let parents: [String]
         public let message: String
         public let author: String
@@ -12,12 +13,14 @@ extension GitHub {
 
         public init(
             sha: String,
+            node: String,
             parents: [String],
             message: String,
             author: String,
             committed: IETF.RFC.`3339`.DateTime
         ) {
             self.sha = sha
+            self.node = node
             self.parents = parents
             self.message = message
             self.author = author

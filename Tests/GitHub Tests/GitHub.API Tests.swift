@@ -315,7 +315,7 @@ extension GitHub.API.Test.Integration {
     }
 
     static func commit(_ sha: String) -> String {
-        #"{"sha":"\#(sha)","parents":[],"commit":{"message":"m \#(sha)","author":{"name":"Coen","date":"2026-12-01T10:00:00Z"},"committer":{"name":"Coen","date":"2026-12-01T10:20:30Z"}}}"#
+        #"{"sha":"\#(sha)","node_id":"C_\#(sha)","parents":[],"commit":{"message":"m \#(sha)","author":{"name":"Coen","date":"2026-12-01T10:00:00Z"},"committer":{"name":"Coen","date":"2026-12-01T10:20:30Z"}}}"#
     }
 
     @Test(.timeLimit(.minutes(1)))
