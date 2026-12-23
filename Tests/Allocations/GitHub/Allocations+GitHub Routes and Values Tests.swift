@@ -91,6 +91,7 @@
             Self.record("GitHub.Repositories.Replace.route", expected: 3) { Benchmark.consume(GitHub.Repositories.Replace.route) }
             Self.record("GitHub.Repositories.Report.route", expected: 3) { Benchmark.consume(GitHub.Repositories.Report.route) }
             Self.record("GitHub.Repositories.Reporting.route", expected: 3) { Benchmark.consume(GitHub.Repositories.Reporting.route) }
+            Self.record("GitHub.Repositories.Ruleset.route", expected: 3) { Benchmark.consume(GitHub.Repositories.Ruleset.route) }
             Self.record("GitHub.Repositories.Rules.route", expected: 3) { Benchmark.consume(GitHub.Repositories.Rules.route) }
             Self.record("GitHub.Repositories.Rulesets.route", expected: 3) { Benchmark.consume(GitHub.Repositories.Rulesets.route) }
             Self.record("GitHub.Repositories.Update.route", expected: 2) { Benchmark.consume(GitHub.Repositories.Update.route) }
@@ -138,6 +139,7 @@
             Self.record("GitHub.Repository.Summary.Coder.shape", expected: 2) { Benchmark.consume(GitHub.Repository.Summary.Coder().shape) }
             Self.record("GitHub.Ruleset.Bypass.Coder.shape", expected: 3) { Benchmark.consume(GitHub.Ruleset.Bypass.Coder().shape) }
             Self.record("GitHub.Ruleset.Coder.shape", expected: 2) { Benchmark.consume(GitHub.Ruleset.Coder().shape) }
+            Self.record("GitHub.Ruleset.Detail.Coder.shape", expected: 12) { Benchmark.consume(GitHub.Ruleset.Detail.Coder().shape) }
             Self.record("GitHub.Ruleset.Draft.Coder.shape", expected: 20) { Benchmark.consume(GitHub.Ruleset.Draft.Coder().shape) }
             Self.record("GitHub.Ruleset.Rule.Coder.shape", expected: 2) { Benchmark.consume(GitHub.Ruleset.Rule.Coder().shape) }
             Self.record("GitHub.Traffic.Clones.Coder.shape", expected: 5) { Benchmark.consume(GitHub.Traffic.Clones.Coder().shape) }
@@ -172,6 +174,8 @@
             Self.record("GitHub.Repository.Security.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(value5, by: GitHub.Repository.Security.coder)) }
             let value6 = GitHub.Ruleset(id: 1, name: "a", target: "a", enforcement: "a")
             Self.record("GitHub.Ruleset.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(value6, by: GitHub.Ruleset.coder)) }
+            let value10 = GitHub.Ruleset.Detail(id: 1, target: "a", enforcement: "a", include: [], rules: [], bypass: nil)
+            Self.record("GitHub.Ruleset.Detail.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(value10, by: GitHub.Ruleset.Detail.coder)) }
             let value7 = GitHub.Ruleset.Draft(name: "a", target: "a", refs: [], rules: [])
             Self.record("GitHub.Ruleset.Draft.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(value7, by: GitHub.Ruleset.Draft.coder)) }
             let value8 = GitHub.Ruleset.Rule(type: "a", ruleset: 1)
