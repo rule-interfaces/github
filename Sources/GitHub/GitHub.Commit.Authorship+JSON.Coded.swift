@@ -1,3 +1,4 @@
+import Git
 public import JSON
 
 extension GitHub.Commit.Authorship {
@@ -25,11 +26,11 @@ extension GitHub.Commit.Authorship.Coder {
         guard output.1.0 == output.1.1.count else {
             throw .typeMismatch(expected: "\(output.1.0) authors", got: "\(output.1.1.count)")
         }
-        return GitHub.Commit.Authorship(sha: output.0, authors: output.1.1)
+        return GitHub.Commit.Authorship(sha: try GitHub.Reading.object(output.0), authors: output.1.1)
     }
 
     public func serialize(_ output: borrowing GitHub.Commit.Authorship, into buffer: inout [UInt8]) throws(JSON.Error) {
-        try object.serialize((output.sha, (output.authors.count, output.authors)), into: &buffer)
+        try object.serialize((output.sha.description, (output.authors.count, output.authors)), into: &buffer)
     }
 }
 

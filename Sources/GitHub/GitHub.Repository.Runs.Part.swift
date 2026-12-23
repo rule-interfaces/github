@@ -1,4 +1,5 @@
 public import Coder
+import Git
 public import HTTP
 public import HTTP_Router
 public import IETF_RFC_9110
@@ -24,7 +25,13 @@ extension GitHub.Repository.Runs.Part: Coding {
         Coder.Witness(HTTP.Router.Request.self, HTTP.Router.Request.self) {
             GitHub.Repository.Slug.Part()
             "actions/runs"
-            HTTP.Query.Field<String>("branch")
+            HTTP.Query.Field<String>("branch").map(
+                to: { text throws(HTTP.Router.Error) -> Git.Branch in
+                    guard let branch = Git.Branch(rawValue: text) else { throw .mismatch }
+                    return branch
+                },
+                from: { branch in branch.description }
+            )
             HTTP.Query.Field<GitHub.Page.Size>("per_page")
             HTTP.Query.Field<GitHub.Page.Number>("page")
         }

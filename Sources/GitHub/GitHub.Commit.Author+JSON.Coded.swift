@@ -1,4 +1,5 @@
 public import JSON
+import Tagged
 
 extension GitHub.Commit.Author {
     public struct Coder: JSON.Coding, Sendable {
@@ -17,11 +18,11 @@ extension GitHub.Commit.Author.Coder {
 
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Commit.Author {
         let output = try object.parse(&input)
-        return GitHub.Commit.Author(name: output.0, email: output.1, account: output.2)
+        return GitHub.Commit.Author(name: output.0, email: output.1.map { .init($0) }, account: output.2)
     }
 
     public func serialize(_ output: borrowing GitHub.Commit.Author, into buffer: inout [UInt8]) throws(JSON.Error) {
-        try object.serialize((output.name, output.email, output.account), into: &buffer)
+        try object.serialize((output.name, output.email?.underlying, output.account), into: &buffer)
     }
 }
 

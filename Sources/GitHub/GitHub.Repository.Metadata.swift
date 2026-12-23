@@ -1,3 +1,4 @@
+public import Git
 public import IETF_RFC_3339
 public import IETF_RFC_3986
 
@@ -26,7 +27,7 @@ extension GitHub.Repository {
         public let isForkable: Bool
         public let language: GitHub.Language?
         public let visibility: Visibility
-        public let branch: String
+        public let branch: Git.Branch
         public let topics: [String]
         public let license: License?
         public let stargazers: UInt64
@@ -62,7 +63,7 @@ extension GitHub.Repository {
             isForkable: Bool,
             language: GitHub.Language?,
             visibility: Visibility,
-            branch: String,
+            branch: Git.Branch,
             topics: [String],
             license: License?,
             stargazers: UInt64,

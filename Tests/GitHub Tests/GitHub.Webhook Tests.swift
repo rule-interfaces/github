@@ -1,3 +1,4 @@
+import Git
 import Testing
 
 @testable import GitHub
@@ -59,7 +60,7 @@ struct `GitHub.Webhook Tests` {
         let body = Array(#"{"action":"requested","workflow_run":{"id":7,"name":"CI","head_sha":"\#(String(repeating: "ab", count: 32))"},"repository":{"full_name":"octo/widgets"}}"#.utf8)
         let run = GitHub.Webhook.Run(body)
         #expect(run?.private == true)
-        #expect(run?.conclusion.isEmpty == true && run?.branch.isEmpty == true)
+        #expect(run?.conclusion.isEmpty == true && run?.branch == nil)
     }
 
     @Test(arguments: ["octo/../etc", "octo/..", "octo", "octo/wid gets", "octo/wid?gets", "/widgets"])
@@ -99,15 +100,16 @@ struct `GitHub.Webhook Tests` {
         #expect(!GitHub.Webhook.Signature.verifies("", body: body, secret: "Jefe"))
     }
 
-    @Test func `a push delivery is read, and says whether it went to the default branch`() {
+    @Test func `a push delivery is read, and says whether it went to the default branch`() throws {
         func push(ref: String, private: String = #","private":false"#, name: String = "octo/widgets") -> [UInt8] {
             Array(#"{"ref":"\#(ref)","after":"0123456789abcdef0123456789abcdef01234567","repository":{"full_name":"\#(name)","default_branch":"main"\#(`private`)}}"#.utf8)
         }
         let read = GitHub.Webhook.Push(push(ref: "refs/heads/main"))
+        let main = try Git.Ref.Name("refs/heads/main")
         #expect(
             read
                 == GitHub.Webhook.Push(
-                    ref: "refs/heads/main",
+                    ref: main,
                     after: "0123456789abcdef0123456789abcdef01234567",
                     repository: GitHub.Repository.Slug("octo/widgets")!,
                     private: false,

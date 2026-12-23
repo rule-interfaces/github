@@ -24,9 +24,7 @@
                 committed: committed
             )
             Self.record("Git.Commit.init(_:)", expected: 1) {
-                do throws(Git.Hosting.Failure) {
-                    Benchmark.consume(try Git.Commit(commit))
-                } catch {}
+                Benchmark.consume(Git.Commit(commit))
             }
         }
     }

@@ -1,3 +1,4 @@
+public import Git
 public import IETF_RFC_3339
 
 extension GitHub.Workflow.Run {
@@ -10,7 +11,7 @@ extension GitHub.Workflow.Run {
         public let workflow: UInt64?
         public let event: String?
         public let name: String?
-        public let branch: String?
+        public let branch: Git.Branch?
         public let created: IETF.RFC.`3339`.DateTime?
         public let address: String?
 
@@ -22,7 +23,7 @@ extension GitHub.Workflow.Run {
             workflow: UInt64? = nil,
             event: String? = nil,
             name: String? = nil,
-            branch: String? = nil,
+            branch: Git.Branch? = nil,
             created: IETF.RFC.`3339`.DateTime? = nil,
             address: String? = nil
         ) {

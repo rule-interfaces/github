@@ -1,3 +1,4 @@
+import Git
 public import JSON
 import Tagged
 
@@ -19,11 +20,11 @@ extension GitHub.Workflow.Summary.Coder {
 
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Workflow.Summary {
         let output = try object.parse(&input)
-        return GitHub.Workflow.Summary(id: .init(output.0), name: output.1, path: output.2, state: output.3)
+        return GitHub.Workflow.Summary(id: .init(output.0), name: output.1, path: try GitHub.Reading.path(output.2), state: output.3)
     }
 
     public func serialize(_ output: borrowing GitHub.Workflow.Summary, into buffer: inout [UInt8]) throws(JSON.Error) {
-        try object.serialize((output.id.underlying, output.name, output.path, output.state), into: &buffer)
+        try object.serialize((output.id.underlying, output.name, output.path.description, output.state), into: &buffer)
     }
 }
 

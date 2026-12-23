@@ -1,3 +1,4 @@
+public import Git
 import JSON
 
 extension GitHub.Webhook {
@@ -9,7 +10,7 @@ extension GitHub.Webhook {
         public let id: GitHub.Workflow.Run.ID
         public let workflow: String
         public let address: String
-        public let branch: String
+        public let branch: Git.Branch?
         public let head: String
         public let event: String
         public let conclusion: String
@@ -21,7 +22,7 @@ extension GitHub.Webhook {
             id: GitHub.Workflow.Run.ID,
             workflow: String,
             address: String,
-            branch: String,
+            branch: Git.Branch?,
             head: String,
             event: String,
             conclusion: String
@@ -57,7 +58,7 @@ extension GitHub.Webhook.Run {
             id: .init(id),
             workflow: workflow,
             address: String(run["html_url"]),
-            branch: String(run["head_branch"]),
+            branch: Git.Branch(rawValue: String(run["head_branch"])),
             head: head,
             event: String(run["event"]),
             conclusion: String(run["conclusion"])

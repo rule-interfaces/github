@@ -57,7 +57,7 @@
                     throw Git.Hosting.Failure(error)
                 }
                 for commit in list.items where count < limit {
-                    commits.append(try Git.Commit(commit))
+                    commits.append(Git.Commit(commit))
                     count += .one
                 }
                 request = list.next(after: page)

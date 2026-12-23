@@ -1,4 +1,5 @@
 import Byte
+import Git
 import GitHub
 import HTTP
 import HTTP_Router
@@ -8,6 +9,7 @@ import Interface
 import JSON
 import Operation
 import Operation_Walk
+import Tagged
 import Testing
 
 extension GitHub.API.Test.Unit {
@@ -67,9 +69,9 @@ extension GitHub.API.Test.Integration {
 
             case "/graphql":
                 Self.answer(
-                    Self.authorship("b", [Self.linked, Self.coauthor]),
-                    Self.authorship("c", [Self.bot]),
-                    Self.authorship("d", [Self.unlinked])
+                    Self.authorship(Self.id("b"), [Self.linked, Self.coauthor]),
+                    Self.authorship(Self.id("c"), [Self.bot]),
+                    Self.authorship(Self.id("d"), [Self.unlinked])
                 )
 
             default:
@@ -82,12 +84,12 @@ extension GitHub.API.Test.Integration {
         let request = try #require(GitHub.Commit.Authors(commits))
         let authorships = try await github.repositories.authors(request).commits
 
-        #expect(commits.map(\.sha) == ["b", "c", "d"])
+        #expect(commits.map(\.sha.rawValue) == ["b", "c", "d"].map { Self.id($0) })
         #expect(request.nodes == ["C_b", "C_c", "C_d"])
         #expect(
             authorships == [
                 .init(
-                    sha: "b",
+                    sha: try Git.Object.ID(Self.id("b")),
                     authors: [
                         .init(name: "Coen", email: "coen@example.com", account: .init(id: 1, login: "coenttb", kind: .user)),
                         .init(
@@ -98,7 +100,7 @@ extension GitHub.API.Test.Integration {
                     ]
                 ),
                 .init(
-                    sha: "c",
+                    sha: try Git.Object.ID(Self.id("c")),
                     authors: [
                         .init(
                             name: "dependabot[bot]",
@@ -107,7 +109,7 @@ extension GitHub.API.Test.Integration {
                         )
                     ]
                 ),
-                .init(sha: "d", authors: [.init(name: "Somebody", email: "somebody@example.com", account: nil)]),
+                .init(sha: try Git.Object.ID(Self.id("d")), authors: [.init(name: "Somebody", email: "somebody@example.com", account: nil)]),
             ]
         )
     }
@@ -123,7 +125,7 @@ extension GitHub.API.Test.Integration {
 
     @Test(.timeLimit(.minutes(1)))
     func `authors that GitHub left out, a missing commit and a query error are failures`() async throws {
-        let short = GitHub.API(sending: { _ in Self.answer(Self.authorship("b", [Self.linked], total: 101)) })
+        let short = GitHub.API(sending: { _ in Self.answer(Self.authorship(Self.id("b"), [Self.linked], total: 101)) })
         let missing = GitHub.API(sending: { _ in Self.answer("null") })
         let failing = GitHub.API(sending: { _ in
             Self.response(.ok, #"{"data":{"nodes":[null]},"errors":[{"type":"NOT_FOUND","message":"No node."}]}"#)

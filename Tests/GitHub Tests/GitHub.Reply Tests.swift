@@ -1,6 +1,7 @@
 import Byte
 import Coder
 import Either
+import Git
 import HTTP
 import HTTP_Router
 import IETF_RFC_3986
@@ -27,7 +28,7 @@ extension `GitHub.Reply Tests` {
         @Test
         func `a list is written with its next page, under its member when it has one`() throws {
             let branches = GitHub.List<GitHub.Branch.Page, GitHub.Branch.Summary>(
-                items: [.init(name: "main", commit: "a1", protected: true)],
+                items: [.init(name: "main", commit: try Git.Object.ID("a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"), protected: true)],
                 next: .init(number: .first, size: .maximum)
             )
             try Self.trip(GitHub.List<GitHub.Branch.Page, GitHub.Branch.Summary>.Reply(), branches)

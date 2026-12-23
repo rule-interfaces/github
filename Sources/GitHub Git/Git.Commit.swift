@@ -5,15 +5,9 @@
     import Time
 
     extension Git.Commit {
-        public init(_ commit: GitHub.Commit) throws(Git.Hosting.Failure) {
-            let id: Git.Object.ID
-            do throws(Git.Object.ID.Error) {
-                id = try Git.Object.ID(commit.sha)
-            } catch {
-                throw .unknown
-            }
+        public init(_ commit: GitHub.Commit) {
             self.init(
-                id: id,
+                id: commit.sha,
                 message: commit.message,
                 author: Git.Commit.Author(name: commit.author, address: ""),
                 time: Time.Instant(commit.committed)

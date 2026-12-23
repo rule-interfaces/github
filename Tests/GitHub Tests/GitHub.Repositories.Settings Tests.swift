@@ -1,4 +1,5 @@
 import Byte
+import Git
 import GitHub
 import HTTP
 import HTTP_Router
@@ -84,7 +85,7 @@ extension GitHub.API.Test.Integration {
         case "/repos/rule-codes/github/commits/abc":
             response(
                 .ok,
-                #"{"sha":"abc","node_id":"C_abc","parents":[{"sha":"p1","url":"u"},{"sha":"p2"}],"commit":{"message":"Fix it","author":{"name":"Coen","date":"2026-12-01T10:00:00Z"},"committer":{"name":"Coen","date":"2026-12-01T10:20:30Z"}}}"#
+                #"{"sha":"abc0abc0abc0abc0abc0abc0abc0abc0abc0abc0","node_id":"C_abc","parents":[{"sha":"p1","url":"u"},{"sha":"p2"}],"commit":{"message":"Fix it","author":{"name":"Coen","date":"2026-12-01T10:00:00Z"},"committer":{"name":"Coen","date":"2026-12-01T10:20:30Z"}}}"#
             )
 
         case "/repos/rule-codes/github/rules/branches/main":
@@ -108,7 +109,7 @@ extension GitHub.API.Test.Integration {
         #expect(
             try await github.repositories.commit(Self.slug, reference: "abc")
                 == GitHub.Commit(
-                    sha: "abc",
+                    sha: try Git.Object.ID("abc0abc0abc0abc0abc0abc0abc0abc0abc0abc0"),
                     node: "C_abc",
                     parents: ["p1", "p2"],
                     message: "Fix it",

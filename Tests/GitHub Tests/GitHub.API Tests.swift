@@ -1,4 +1,5 @@
 import Byte
+import Git
 import GitHub
 import HTTP
 import HTTP_Router
@@ -106,11 +107,11 @@ extension GitHub.API.Test.Unit {
 
     @Test
     func `a workflow is dispatched by file and a run's jobs and a job's log are read`() throws {
-        let dispatch = try printed(.workflows(.dispatch(Self.slug, workflow: .file("ci.yml"), .init(ref: "main", inputs: ["b": "2", "a": "1"]))))
+        let dispatch = try printed(.workflows(.dispatch(Self.slug, workflow: .file("ci.yml"), .init(branch: "main", inputs: ["b": "2", "a": "1"]))))
 
         #expect(dispatch.method == .post)
         #expect(dispatch.target.reference == "/repos/rule-codes/github/actions/workflows/ci.yml/dispatches")
-        #expect(text(dispatch.content) == #"{"ref":"main","inputs":{"a":"1","b":"2"}}"#)
+        #expect(text(dispatch.content) == #"{"ref":"refs/heads/main","inputs":{"a":"1","b":"2"}}"#)
         #expect(
             try printed(.workflows(.jobs(.init(repository: Self.slug, run: 42)))).target.reference
                 == "/repos/rule-codes/github/actions/runs/42/jobs?per_page=100&page=1"
@@ -244,10 +245,10 @@ extension GitHub.API.Test.Integration {
     @Test(.timeLimit(.minutes(1)))
     func `the root built over a fake reads each answer with the output's coder`() async throws {
         let github = GitHub.API(sending: { _ in
-            Self.response(.ok, #"{"name":"main","commit":{"sha":"abc","commit":{"tree":{"sha":"def"}}}}"#)
+            Self.response(.ok, #"{"name":"main","commit":{"sha":"abc0abc0abc0abc0abc0abc0abc0abc0abc0abc0","commit":{"tree":{"sha":"def"}}}}"#)
         })
 
-        #expect(try await github.branches.head(Self.slug, name: "main") == GitHub.Branch.Head(name: "main", commit: "abc", tree: "def"))
+        #expect(try await github.branches.head(Self.slug, name: "main") == GitHub.Branch.Head(name: "main", commit: try Git.Object.ID("abc0abc0abc0abc0abc0abc0abc0abc0abc0abc0"), tree: "def"))
     }
 
     @Test(.timeLimit(.minutes(1)))
@@ -324,8 +325,10 @@ extension GitHub.API.Test.Integration {
         #expect(repositories.map(\.name.underlying) == ["a", "b", "b", "c"])
     }
 
+    static func id(_ digit: String) -> String { String(repeating: digit, count: 40) }
+
     static func commit(_ sha: String) -> String {
-        #"{"sha":"\#(sha)","node_id":"C_\#(sha)","parents":[],"commit":{"message":"m \#(sha)","author":{"name":"Coen","date":"2026-12-01T10:00:00Z"},"committer":{"name":"Coen","date":"2026-12-01T10:20:30Z"}}}"#
+        #"{"sha":"\#(id(sha))","node_id":"C_\#(sha)","parents":[],"commit":{"message":"m \#(sha)","author":{"name":"Coen","date":"2026-12-01T10:00:00Z"},"committer":{"name":"Coen","date":"2026-12-01T10:20:30Z"}}}"#
     }
 
     @Test(.timeLimit(.minutes(1)))
@@ -350,7 +353,7 @@ extension GitHub.API.Test.Integration {
         let first = GitHub.Commit.Page(repository: Self.slug, size: try #require(.init(rawValue: 2)))
         let commits = try await GitHub.Repositories.Commits.walk(on: github.repositories, from: first, limit: limit)
 
-        #expect(commits.map(\.sha) == ["c", "b", "a"])
+        #expect(commits.map(\.sha.rawValue) == ["c", "b", "a"].map { Self.id($0) })
         #expect(commits.map(\.message) == ["m c", "m b", "m a"])
     }
 

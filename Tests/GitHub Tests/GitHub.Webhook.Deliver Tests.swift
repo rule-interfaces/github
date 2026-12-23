@@ -1,3 +1,4 @@
+import Git
 import GitHub
 import HTTP
 import HTTP_Router
@@ -40,8 +41,9 @@ extension GitHub.Webhook.Test.Integration {
         #expect(request.headers[GitHub.Webhook.Signature.field].first?.text == signature.text)
         #expect(request.headers[GitHub.Webhook.Event.field].first?.text == "push")
         #expect(await HTTP.answer(request, with: Self.served(into: pushes)).status == .noContent)
+        let main = try Git.Ref.Name("refs/heads/main")
         #expect(
-            pushes.calls == [GitHub.Webhook.Push(ref: "refs/heads/main", after: "abc", repository: .init(owner: "rule-codes", name: "github"), private: false, branch: "main")]
+            pushes.calls == [GitHub.Webhook.Push(ref: main, after: "abc", repository: .init(owner: "rule-codes", name: "github"), private: false, branch: "main")]
         )
     }
 

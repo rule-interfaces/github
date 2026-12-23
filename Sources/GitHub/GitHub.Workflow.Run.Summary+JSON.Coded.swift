@@ -1,3 +1,4 @@
+import Git
 import IETF_RFC_3339
 public import JSON
 import Tagged
@@ -34,7 +35,7 @@ extension GitHub.Workflow.Run.Summary.Coder {
             workflow: output.4,
             event: output.5,
             name: output.6,
-            branch: output.7,
+            branch: try output.7.flatMap { $0.isEmpty ? nil : $0 }.map(GitHub.Reading.branch),
             created: try GitHub.Reading.moment(output.8),
             address: output.9
         )
@@ -44,7 +45,7 @@ extension GitHub.Workflow.Run.Summary.Coder {
         try object.serialize(
             (
                 output.id.underlying, output.status?.rawValue, output.conclusion, output.head, output.workflow, output.event,
-                output.name, output.branch, output.created.map(GitHub.Reading.text), output.address
+                output.name, output.branch?.description, output.created.map(GitHub.Reading.text), output.address
             ),
             into: &buffer
         )

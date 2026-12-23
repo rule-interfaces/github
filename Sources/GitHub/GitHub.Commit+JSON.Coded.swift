@@ -1,3 +1,4 @@
+import Git
 import IETF_RFC_3339
 public import JSON
 
@@ -27,7 +28,7 @@ extension GitHub.Commit.Coder {
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Commit {
         let output = try object.parse(&input)
         return GitHub.Commit(
-            sha: output.0,
+            sha: try GitHub.Reading.object(output.0),
             node: output.1,
             parents: output.2,
             message: output.3.0,
@@ -38,7 +39,7 @@ extension GitHub.Commit.Coder {
 
     public func serialize(_ output: borrowing GitHub.Commit, into buffer: inout [UInt8]) throws(JSON.Error) {
         try object.serialize(
-            (output.sha, output.node, output.parents, (output.message, output.author, GitHub.Reading.text(output.committed))),
+            (output.sha.description, output.node, output.parents, (output.message, output.author, GitHub.Reading.text(output.committed))),
             into: &buffer
         )
     }

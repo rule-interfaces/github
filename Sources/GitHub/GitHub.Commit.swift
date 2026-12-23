@@ -1,10 +1,11 @@
+public import Git
 public import IETF_RFC_3339
 public import Tagged
 
 extension GitHub {
     // UNFROZEN: a GitHub API record; more of its fields may be read.
     public struct Commit: Equatable, Hashable, Sendable {
-        public let sha: String
+        public let sha: Git.Object.ID
         public let node: String
         public let parents: [String]
         public let message: String
@@ -12,7 +13,7 @@ extension GitHub {
         public let committed: IETF.RFC.`3339`.DateTime
 
         public init(
-            sha: String,
+            sha: Git.Object.ID,
             node: String,
             parents: [String],
             message: String,

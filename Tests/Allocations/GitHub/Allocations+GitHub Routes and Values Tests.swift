@@ -64,7 +64,7 @@
             Self.record("GitHub.Traffic.Referrer.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(referrer, by: GitHub.Traffic.Referrer.coder)) }
             let job = GitHub.Workflow.Run.Job(name: "a")
             Self.record("GitHub.Workflow.Run.Job.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(job, by: GitHub.Workflow.Run.Job.coder)) }
-            let trigger = GitHub.Workflow.Trigger(ref: "a")
+            let trigger = GitHub.Workflow.Trigger(branch: "a")
             Self.record("GitHub.Workflow.Trigger.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(trigger, by: GitHub.Workflow.Trigger.coder)) }
         }
 

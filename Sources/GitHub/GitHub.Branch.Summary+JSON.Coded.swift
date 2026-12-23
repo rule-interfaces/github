@@ -1,3 +1,4 @@
+import Git
 public import JSON
 import Tagged
 
@@ -18,12 +19,12 @@ extension GitHub.Branch.Summary.Coder {
 
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Branch.Summary {
         let output = try object.parse(&input)
-        return GitHub.Branch.Summary(name: .init(output.0), commit: output.1, protected: output.2)
+        return GitHub.Branch.Summary(name: .init(output.0), commit: try GitHub.Reading.object(output.1), protected: output.2)
     }
 
     public func serialize(_ output: borrowing GitHub.Branch.Summary, into buffer: inout [UInt8]) throws(JSON.Error) {
         try object.serialize(
-            (output.name.underlying, output.commit, output.protected),
+            (output.name.underlying, output.commit.description, output.protected),
             into: &buffer
         )
     }

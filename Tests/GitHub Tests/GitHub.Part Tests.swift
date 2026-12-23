@@ -1,4 +1,5 @@
 import Coder
+import Git
 import HTTP
 import HTTP_Router
 import IETF_RFC_3339

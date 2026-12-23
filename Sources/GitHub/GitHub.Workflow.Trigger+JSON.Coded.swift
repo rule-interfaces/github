@@ -1,3 +1,4 @@
+import Git
 public import JSON
 
 extension GitHub.Workflow.Trigger {
@@ -16,13 +17,12 @@ extension GitHub.Workflow.Trigger.Coder {
 
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Workflow.Trigger {
         let output = try object.parse(&input)
-        guard !output.0.isEmpty else { throw .typeMismatch(expected: "ref", got: output.0) }
-        return GitHub.Workflow.Trigger(ref: output.0, inputs: output.1 ?? [:])
+        return GitHub.Workflow.Trigger(ref: try GitHub.Reading.ref(output.0), inputs: output.1 ?? [:])
     }
 
     public func serialize(_ output: borrowing GitHub.Workflow.Trigger, into buffer: inout [UInt8]) throws(JSON.Error) {
         try object.serialize(
-            (output.ref, output.inputs.isEmpty ? nil : output.inputs),
+            (output.ref.description, output.inputs.isEmpty ? nil : output.inputs),
             into: &buffer
         )
     }

@@ -1,3 +1,4 @@
+import Git
 import IETF_RFC_3339
 import JSON
 import Testing
@@ -159,20 +160,20 @@ extension `GitHub JSON Tests` {
         @Test
         func `branches, commits and contents keep GitHub's text`() throws {
             let head = try `GitHub JSON Tests`.fixture(
-                #"{"name":"main","commit":{"sha":"a1","commit":{"tree":{"sha":"t1"}}}}"#,
+                #"{"name":"main","commit":{"sha":"a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1","commit":{"tree":{"sha":"t1"}}}}"#,
                 GitHub.Branch.Head.coder
             )
             #expect(head.tree == "t1")
             let summary = try `GitHub JSON Tests`.fixture(
-                #"{"name":"main","commit":{"sha":"a1"},"protected":true}"#,
+                #"{"name":"main","commit":{"sha":"a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"},"protected":true}"#,
                 GitHub.Branch.Summary.coder
             )
             #expect(summary.protected)
-            #expect(try GitHub.Branch.Summary.coder.parse(#"{"name":"main","commit":{"sha":"a1"}}"#).protected == false)
+            #expect(try GitHub.Branch.Summary.coder.parse(#"{"name":"main","commit":{"sha":"a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"}}"#).protected == false)
             let comparison = try `GitHub JSON Tests`.fixture(#"{"ahead_by":1,"behind_by":2}"#, GitHub.Branch.Comparison.coder)
             #expect(comparison.behind == 2)
             let commit = try `GitHub JSON Tests`.fixture(
-                #"{"sha":"a1","node_id":"C_1","parents":[{"sha":"b1"}],"commit":{"message":"Fix it","author":{"name":"Coen"},"committer":{"date":"2026-12-01T10:20:30Z"}}}"#,
+                #"{"sha":"a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1","node_id":"C_1","parents":[{"sha":"b1"}],"commit":{"message":"Fix it","author":{"name":"Coen"},"committer":{"date":"2026-12-01T10:20:30Z"}}}"#,
                 GitHub.Commit.coder
             )
             #expect(commit.node == "C_1")
@@ -258,8 +259,8 @@ extension `GitHub JSON Tests` {
                 GitHub.Workflow.Run.Summary.coder
             )
             #expect(named.name == "CI" && named.branch == "main" && named.created != nil && named.address == "https://github.com/o/r/actions/runs/9")
-            #expect(try `GitHub JSON Tests`.fixture(#"{"ref":"main"}"#, GitHub.Workflow.Trigger.coder).inputs.isEmpty)
-            let trigger = try `GitHub JSON Tests`.fixture(#"{"ref":"main","inputs":{"a":"1","b":"2"}}"#, GitHub.Workflow.Trigger.coder)
+            #expect(try `GitHub JSON Tests`.fixture(#"{"ref":"refs/heads/main"}"#, GitHub.Workflow.Trigger.coder).inputs.isEmpty)
+            let trigger = try `GitHub JSON Tests`.fixture(#"{"ref":"refs/heads/main","inputs":{"a":"1","b":"2"}}"#, GitHub.Workflow.Trigger.coder)
             #expect(trigger.inputs == ["a": "1", "b": "2"])
             #expect(throws: JSON.Error.self) { try GitHub.Workflow.Trigger.coder.parse(#"{"ref":""}"#) }
         }

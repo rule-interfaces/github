@@ -1,3 +1,4 @@
+import Git
 import IETF_RFC_3339
 import IETF_RFC_3986
 public import JSON
@@ -83,7 +84,7 @@ extension GitHub.Repository.Metadata.Coder {
             isForkable: output.19,
             language: output.20,
             visibility: visibility,
-            branch: output.22,
+            branch: try GitHub.Reading.branch(output.22),
             topics: output.23,
             license: output.24,
             stargazers: output.25,
@@ -123,7 +124,7 @@ extension GitHub.Repository.Metadata.Coder {
                 output.isForkable,
                 output.language,
                 output.visibility.rawValue,
-                output.branch,
+                output.branch.description,
                 output.topics,
                 output.license,
                 output.stargazers,

@@ -1,5 +1,7 @@
+import Git
 import IETF_RFC_3339
 import JSON
+import Tagged
 import Testing
 
 @testable import GitHub
@@ -15,18 +17,22 @@ extension `GitHub.Coder Tests` {
 
         static let account = GitHub.User.Account(id: .init(2), login: .init("rule-codes"), kind: .organization)
 
-        static let author = GitHub.Commit.Author(name: "Coen", email: "coen@example.com", account: account)
+        static func author() throws -> GitHub.Commit.Author {
+            GitHub.Commit.Author(name: "Coen", email: "coen@example.com", account: account)
+        }
 
-        static let authorship = GitHub.Commit.Authorship(sha: "a1", authors: [author])
+        static func authorship() throws -> GitHub.Commit.Authorship {
+            GitHub.Commit.Authorship(sha: try Git.Object.ID("a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"), authors: [try author()])
+        }
 
         @Test
         func `the authors of commits are asked and answered in GitHub's text`() throws {
             try `GitHub JSON Tests`.trip(Self.account, GitHub.User.Account.coder)
-            try `GitHub JSON Tests`.trip(Self.author, GitHub.Commit.Author.coder)
+            try `GitHub JSON Tests`.trip(try Self.author(), GitHub.Commit.Author.coder)
             try `GitHub JSON Tests`.trip(GitHub.Commit.Author(name: nil, email: nil, account: nil), GitHub.Commit.Author.coder)
-            try `GitHub JSON Tests`.trip(Self.authorship, GitHub.Commit.Authorship.coder)
+            try `GitHub JSON Tests`.trip(try Self.authorship(), GitHub.Commit.Authorship.coder)
             try `GitHub JSON Tests`.trip(
-                GitHub.Commit.Authors.Answer(commits: [Self.authorship]),
+                GitHub.Commit.Authors.Answer(commits: [try Self.authorship()]),
                 GitHub.Commit.Authors.Answer.coder
             )
             try `GitHub JSON Tests`.trip(try #require(GitHub.Commit.Authors(nodes: ["C_a"])), GitHub.Commit.Authors.coder)
