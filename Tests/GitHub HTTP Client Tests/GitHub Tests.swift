@@ -4,16 +4,20 @@
     import HTTP
     import HTTP_Client
     import IETF_RFC_9110
-    import Synchronization
     import Testing
 
     @Suite(.timeLimit(.minutes(1)))
     struct `GitHub Tests` {
+        actor Asked {
+            var targets: [Swift.String] = []
+            func record(_ target: Swift.String) { targets.append(target) }
+        }
+
         static func sent(to location: Swift.String, method: IETF.RFC.`9110`.Method = .get) async throws -> (asked: [Swift.String], status: IETF.RFC.`9110`.Status) {
-            let asked = Mutex<[Swift.String]>([])
+            let asked = Asked()
             let http = HTTP.Client.answered { request in
                 let target = request.target.reference ?? ""
-                asked.withLock { $0.append(target) }
+                await asked.record(target)
                 guard target.contains("/repos/") else { return .init(status: .ok, content: [Byte](utf8: "[1]")) }
                 return .init(
                     status: .movedPermanently,
@@ -23,7 +27,7 @@
             }
             let client = try GitHub.client(token: "t", agent: "a", version: .init("2022-11-28"), over: http)
             let answer = try await client.send(.init(method: method, target: .init(unchecked: "/repos/o/old/actions/runs?per_page=1")))
-            return (asked.withLock { $0 }, answer.status)
+            return (await asked.targets, answer.status)
         }
 
         @Test func `a read of a renamed repository is asked again at the address GitHub gives`() async throws {
