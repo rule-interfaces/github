@@ -1,5 +1,6 @@
 #if App && Git && HTTPClient
     import Either
+    public import Git
     public import Git_Hosting
     public import GitHub_API
     import GitHub_API_Git

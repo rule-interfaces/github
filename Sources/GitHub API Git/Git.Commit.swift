@@ -1,5 +1,5 @@
 #if Git
-    public import Git_Hosting
+    public import Git
     public import GitHub_API
     import IETF_RFC_3339
     import Time

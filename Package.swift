@@ -142,6 +142,7 @@ let package = Package(
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux], traits: ["App"])
                 ),
                 .product(name: "Keychain Process", package: "keychain", condition: .when(traits: ["App"])),
+                .product(name: "Git", package: "git", condition: .when(traits: ["Git"])),
                 .product(name: "Git Hosting", package: "git", condition: .when(traits: ["Git"])),
                 .product(name: "HTTP", package: "http", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["HTTPClient"])),
@@ -166,6 +167,7 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "File System", package: "file-system"),
+                .product(name: "Git", package: "git", condition: .when(traits: ["Git"])),
                 .product(name: "Git Hosting", package: "git", condition: .when(traits: ["Git"])),
                 .product(name: "HTTP", package: "http"),
                 .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["HTTPClient"])),
@@ -234,6 +236,7 @@ let package = Package(
                 .product(name: "Calendar Gregorian", package: "calendar", condition: .when(traits: ["Git"])),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Git"])),
                 .product(name: "Either", package: "either", condition: .when(traits: ["Git"])),
+                .product(name: "Git", package: "git", condition: .when(traits: ["Git"])),
                 .product(name: "Git Hosting", package: "git", condition: .when(traits: ["Git"])),
                 .product(name: "IETF RFC 3339", package: "ietf-rfc-3339", condition: .when(traits: ["Git"])),
                 .product(name: "Operation", package: "operation", condition: .when(traits: ["Git"])),
@@ -246,6 +249,7 @@ let package = Package(
             dependencies: [
                 .target(name: "GitHub API"),
                 .target(name: "GitHub API Git"),
+                .product(name: "Git", package: "git", condition: .when(traits: ["Git"])),
                 .product(name: "Git Hosting", package: "git", condition: .when(traits: ["Git"])),
                 .product(name: "HTTP", package: "http"),
                 .product(name: "HTTP Router", package: "http-router"),

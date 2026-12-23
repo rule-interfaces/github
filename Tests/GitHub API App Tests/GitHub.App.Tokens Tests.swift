@@ -2,6 +2,7 @@
     import Byte
     import Cardinal
     import File_System
+    import Git
     import Git_Hosting
     @testable import GitHub_API_App
     import HTTP

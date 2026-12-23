@@ -2,6 +2,7 @@
     import Benchmark
     import GitHub_API
     import GitHub_API_Git
+    import Git
     import Git_Hosting
     import IETF_RFC_3339
     import Testing

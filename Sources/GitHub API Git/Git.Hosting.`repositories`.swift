@@ -1,6 +1,7 @@
 #if Git
     import Cardinal
     import Either
+    public import Git
     public import Git_Hosting
     public import GitHub_API
     import IETF_RFC_3339
