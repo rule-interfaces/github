@@ -1,4 +1,4 @@
-# github
+# github-api
 
 Use this package when your code talks to the GitHub API and you want each capability as a value you can inject and replace in tests, without this package choosing HTTP, authentication or storage for you.
 
@@ -8,20 +8,20 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 ## Install
 
-- `.package(url: "https://github.com/rule-interfaces/github", branch: "main")`
-- `.product(name: "GitHub", package: "github")`
-- `.product(name: "GitHub App", package: "github")`
-- `.product(name: "GitHub CLI", package: "github")`
-- `.product(name: "GitHub HTTP Client", package: "github")`
-- `.product(name: "GitHub Git", package: "github")`
+- `.package(url: "https://github.com/rule-interfaces/github-api", branch: "main")`
+- `.product(name: "GitHub API", package: "github-api")`
+- `.product(name: "GitHub API App", package: "github-api")`
+- `.product(name: "GitHub API CLI", package: "github-api")`
+- `.product(name: "GitHub API HTTP Client", package: "github-api")`
+- `.product(name: "GitHub API Git", package: "github-api")`
 
 ## Products
 
-- `GitHub` (library)
-- `GitHub App` (library)
-- `GitHub CLI` (library)
-- `GitHub HTTP Client` (library)
-- `GitHub Git` (library)
+- `GitHub API` (library)
+- `GitHub API App` (library)
+- `GitHub API CLI` (library)
+- `GitHub API HTTP Client` (library)
+- `GitHub API Git` (library)
 
 ## Traits
 
@@ -40,9 +40,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 ## Interface
 
-### GitHub
+### GitHub_API
 
-- `GitHub` (enum)
 - `GitHub.API` (struct)
 - `GitHub.API.Interface` (protocol)
 - `GitHub.Branch` (enum)
@@ -382,7 +381,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `GitHub.Workflows` (struct)
 - `GitHub.Workflows.Interface` (protocol)
 
-### GitHub_App
+### GitHub_API_App
 
 - `GitHub.App` (struct)
 - `GitHub.App.Cache` (struct)
@@ -397,13 +396,13 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `GitHub.App.Token.Coder` (struct)
 - `GitHub.App.Variable` (enum)
 
-### GitHub_CLI
+### GitHub_API_CLI
 
 - `GitHub.CLI` (struct)
 - `GitHub.CLI.Chunks` (typealias)
 - `GitHub.CLI.Error` (enum)
 
-### GitHub_HTTP_Client
+### GitHub_API_HTTP_Client
 
 - `GitHub.Validators` (class)
 

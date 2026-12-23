@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "github",
+    name: "github-api",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),
@@ -12,16 +12,16 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "GitHub", targets: ["GitHub"]),
-        .library(name: "GitHub App", targets: ["GitHub App"]),
-        .library(name: "GitHub CLI", targets: ["GitHub CLI"]),
-        .library(name: "GitHub HTTP Client", targets: ["GitHub HTTP Client"]),
-        .library(name: "GitHub Git", targets: ["GitHub Git"]),
+        .library(name: "GitHub API", targets: ["GitHub API"]),
+        .library(name: "GitHub API App", targets: ["GitHub API App"]),
+        .library(name: "GitHub API CLI", targets: ["GitHub API CLI"]),
+        .library(name: "GitHub API HTTP Client", targets: ["GitHub API HTTP Client"]),
+        .library(name: "GitHub API Git", targets: ["GitHub API Git"]),
     ],
     traits: [
         .trait(name: "App", description: "A GitHub App's installation tokens, signed with a key given as a value, or read from a file or the keychain"),
         .trait(name: "CLI", description: "A transport that sends GitHub's requests through the GitHub command line, gh api"),
-        .trait(name: "Git", description: "GitHub Git, which answers git's Git.Hosting over GitHub.API"),
+        .trait(name: "Git", description: "GitHub API Git, which answers git's Git.Hosting over GitHub.API"),
         .trait(name: "HTTPClient", description: "GitHub clients that send their requests over swift-http-client"),
     ],
     dependencies: [
@@ -40,6 +40,7 @@ let package = Package(
             traits: [.trait(name: "Interface", condition: .when(traits: ["HTTPClient"]))]
         ),
         .package(url: "https://github.com/rule-codes/git", branch: "main"),
+        .package(url: "https://github.com/rule-codes/github", branch: "main"),
         .package(url: "https://github.com/rule-codes/http", branch: "main"),
         .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Interface", "JSON", "Either"]),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
@@ -69,8 +70,9 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "GitHub",
+            name: "GitHub API",
             dependencies: [
+                .product(name: "GitHub", package: "github"),
                 .product(name: "Async Lifecycle", package: "async"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
@@ -99,9 +101,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "GitHub Tests",
+            name: "GitHub API Tests",
             dependencies: [
-                .target(name: "GitHub"),
+                .target(name: "GitHub API"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Either", package: "either"),
@@ -123,11 +125,11 @@ let package = Package(
             ]
         ),
         .target(
-            name: "GitHub App",
+            name: "GitHub API App",
             dependencies: [
-                .target(name: "GitHub"),
-                .target(name: "GitHub Git", condition: .when(traits: ["Git"])),
-                .target(name: "GitHub HTTP Client", condition: .when(traits: ["HTTPClient"])),
+                .target(name: "GitHub API"),
+                .target(name: "GitHub API Git", condition: .when(traits: ["Git"])),
+                .target(name: "GitHub API HTTP Client", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["App"])),
                 .product(name: "Either", package: "either", condition: .when(traits: ["App"])),
                 .product(name: "Environment", package: "environment", condition: .when(traits: ["App"])),
@@ -159,9 +161,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "GitHub App Tests",
+            name: "GitHub API App Tests",
             dependencies: [
-                .target(name: "GitHub App"),
+                .target(name: "GitHub API App"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "File System", package: "file-system"),
@@ -175,9 +177,9 @@ let package = Package(
             ]
         ),
         .target(
-            name: "GitHub CLI",
+            name: "GitHub API CLI",
             dependencies: [
-                .target(name: "GitHub"),
+                .target(name: "GitHub API"),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["CLI"])),
                 .product(name: "File System", package: "file-system", condition: .when(traits: ["CLI"])),
                 .product(name: "HTTP", package: "http", condition: .when(traits: ["CLI"])),
@@ -190,9 +192,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "GitHub CLI Tests",
+            name: "GitHub API CLI Tests",
             dependencies: [
-                .target(name: "GitHub CLI"),
+                .target(name: "GitHub API CLI"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "HTTP", package: "http"),
                 .product(name: "HTTP Router", package: "http-router"),
@@ -200,9 +202,9 @@ let package = Package(
             ]
         ),
         .target(
-            name: "GitHub HTTP Client",
+            name: "GitHub API HTTP Client",
             dependencies: [
-                .target(name: "GitHub"),
+                .target(name: "GitHub API"),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "HTTP", package: "http", condition: .when(traits: ["HTTPClient"])),
@@ -214,9 +216,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "GitHub HTTP Client Tests",
+            name: "GitHub API HTTP Client Tests",
             dependencies: [
-                .target(name: "GitHub HTTP Client"),
+                .target(name: "GitHub API HTTP Client"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "HTTP", package: "http"),
@@ -226,9 +228,9 @@ let package = Package(
             ]
         ),
         .target(
-            name: "GitHub Git",
+            name: "GitHub API Git",
             dependencies: [
-                .target(name: "GitHub"),
+                .target(name: "GitHub API"),
                 .product(name: "Calendar Gregorian", package: "calendar", condition: .when(traits: ["Git"])),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Git"])),
                 .product(name: "Either", package: "either", condition: .when(traits: ["Git"])),
@@ -240,10 +242,10 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "GitHub Git Tests",
+            name: "GitHub API Git Tests",
             dependencies: [
-                .target(name: "GitHub"),
-                .target(name: "GitHub Git"),
+                .target(name: "GitHub API"),
+                .target(name: "GitHub API Git"),
                 .product(name: "Git Hosting", package: "git", condition: .when(traits: ["Git"])),
                 .product(name: "HTTP", package: "http"),
                 .product(name: "HTTP Router", package: "http-router"),
