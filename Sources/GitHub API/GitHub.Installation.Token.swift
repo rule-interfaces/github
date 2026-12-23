@@ -12,3 +12,15 @@ extension GitHub.Installation {
         }
     }
 }
+
+extension GitHub.Installation.Token: CustomStringConvertible {
+    public var description: String { "GitHub.Installation.Token(value: redacted, expires: \(expires))" }
+}
+
+extension GitHub.Installation.Token: CustomDebugStringConvertible {
+    public var debugDescription: String { description }
+}
+
+extension GitHub.Installation.Token: CustomReflectable {
+    public var customMirror: Mirror { Mirror(self, children: ["expires": expires]) }
+}

@@ -69,5 +69,23 @@
         }
     }
 
+    extension GitHub.App.Key: Swift.CustomStringConvertible {
+        public var description: Swift.String {
+            switch self {
+            case .value: "GitHub.App.Key.value(redacted)"
+            case .file(let file): "GitHub.App.Key.file(\(file.path))"
+            case .keychain(let service): "GitHub.App.Key.keychain(\(service))"
+            }
+        }
+    }
+
+    extension GitHub.App.Key: Swift.CustomDebugStringConvertible {
+        public var debugDescription: Swift.String { description }
+    }
+
+    extension GitHub.App.Key: Swift.CustomReflectable {
+        public var customMirror: Swift.Mirror { Swift.Mirror(self, children: [:]) }
+    }
+
     extension GitHub.App.Key: Swift.Hashable {}
 #endif

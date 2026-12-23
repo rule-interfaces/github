@@ -19,6 +19,7 @@ extension GitHub.API.Test.Unit {
             try printed(.repositories(.rulesets(Self.slug, parents: true))).target.reference
                 == "/repos/rule-codes/github/rulesets?includes_parents=true"
         )
+        #expect(try printed(.repositories(.ruleset(Self.slug, id: 7))).target.reference == "/repos/rule-codes/github/rulesets/7")
         #expect(
             try printed(.repositories(.reporting(Self.slug))).target.reference
                 == "/repos/rule-codes/github/private-vulnerability-reporting"
@@ -94,6 +95,15 @@ extension GitHub.API.Test.Integration {
         case "/repos/rule-codes/github/rulesets?includes_parents=true":
             response(.ok, #"[{"id":7,"name":"main","target":"branch","enforcement":"active"},{"id":8,"name":"tags","target":"tag","enforcement":"evaluate"}]"#)
 
+        case "/repos/rule-codes/github/rulesets/8":
+            response(
+                .ok,
+                #"{"id":8,"name":"tags","target":"tag","source_type":"Organization","enforcement":"active","conditions":{"ref_name":{"exclude":[],"include":["~ALL"]}},"rules":[{"type":"creation"},{"type":"update","parameters":{}}],"bypass_actors":[],"current_user_can_bypass":"never"}"#
+            )
+
+        case "/repos/rule-codes/github/rulesets/9":
+            response(.ok, #"{"id":9,"name":"push","target":"push","enforcement":"disabled"}"#)
+
         case "/repos/rule-codes/github/private-vulnerability-reporting":
             response(.ok, #"{"enabled":true}"#)
 
@@ -124,6 +134,21 @@ extension GitHub.API.Test.Integration {
                     GitHub.Ruleset(id: 7, name: "main", target: "branch", enforcement: "active"),
                     GitHub.Ruleset(id: 8, name: "tags", target: "tag", enforcement: "evaluate"),
                 ]
+        )
+        #expect(
+            try await github.repositories.ruleset(Self.slug, id: 8)
+                == GitHub.Ruleset.Detail(
+                    id: 8,
+                    target: "tag",
+                    enforcement: "active",
+                    include: ["~ALL"],
+                    rules: ["creation", "update"],
+                    bypass: "never"
+                )
+        )
+        #expect(
+            try await github.repositories.ruleset(Self.slug, id: 9)
+                == GitHub.Ruleset.Detail(id: 9, target: "push", enforcement: "disabled", include: [], rules: [], bypass: nil)
         )
         #expect(try await github.repositories.reporting(Self.slug) == GitHub.Repository.Reporting(isEnabled: true))
     }

@@ -8,9 +8,9 @@
     extension Allocations {
         @Test
         func `GitHub App calls counted by hand`() {
-            Self.record("GitHub.App.Permission.init(argument:)", expected: 0) {
+            Self.record("GitHub.Installation.Permission.init(argument:)", expected: 0) {
                 do throws(GitHub.App.Error) {
-                    Benchmark.consume(try GitHub.App.Permission(argument: "contents=read"))
+                    Benchmark.consume(try GitHub.Installation.Permission(argument: "contents=read"))
                 } catch {}
             }
             Self.record("GitHub.App.Token.Coder.shape", expected: 2) { Benchmark.consume(GitHub.App.Token.Coder().shape) }
