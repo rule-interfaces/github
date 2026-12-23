@@ -12,6 +12,8 @@
         struct Kept: Swift.Sendable {
             let tag: IETF.RFC.`9110`.Field.Value
             let answer: IETF.RFC.`9110`.Message.Response<[Byte]>
+            let size: Swift.Int
+            var used: Swift.UInt64
         }
     }
 #endif

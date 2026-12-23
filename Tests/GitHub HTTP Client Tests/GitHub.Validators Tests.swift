@@ -63,5 +63,51 @@
             #expect(sent.tags.withLock { $0 } == [nil, nil])
             #expect(validators.count == 0 as Cardinal)
         }
+
+        static func answering(_ size: Swift.Int, noting sent: Sent) -> HTTP.Client {
+            HTTP.Client.answered { request in
+                let tag = request.headers[.ifNoneMatch].first?.text
+                sent.tags.withLock { $0.append(tag) }
+                guard tag == nil else { return .init(status: .notModified, content: nil) }
+                return .init(
+                    status: .ok,
+                    headers: [IETF.RFC.`9110`.Field(name: .etag, value: .init(unchecked: "\"s\""))],
+                    content: [Byte](utf8: Swift.String(repeating: "x", count: size))
+                )
+            }
+        }
+
+        static func request(_ number: Swift.Int) -> IETF.RFC.`9110`.Message.Request<[Byte]> {
+            .init(method: .get, target: .init(unchecked: "/repos/o/r/compare/\(number)...main"))
+        }
+
+        @Test
+        func `the kept answers stay within the bytes given, and the one used longest ago goes first`() async throws {
+            let sent = Sent()
+            let validators = GitHub.Validators(bytes: 16_384)
+            let client = validators.revalidating(Self.answering(1_024, noting: sent))
+
+            for number in 0..<64 {
+                _ = try await client.send(Self.request(number))
+                _ = try await client.send(Self.request(0))
+                #expect(validators.bytes <= 16_384 as Cardinal)
+            }
+            sent.tags.withLock { $0.removeAll() }
+            _ = try await client.send(Self.request(0))
+            _ = try await client.send(Self.request(1))
+
+            #expect(sent.tags.withLock { $0 } == ["\"s\"", nil])
+        }
+
+        @Test
+        func `an answer larger than an eighth of the bytes is not kept`() async throws {
+            let validators = GitHub.Validators(bytes: 8_192)
+            let client = validators.revalidating(Self.answering(4_096, noting: Sent()))
+
+            _ = try await client.send(Self.request(0))
+
+            #expect(validators.count == 0 as Cardinal)
+            #expect(validators.bytes == 0 as Cardinal)
+        }
     }
 #endif
