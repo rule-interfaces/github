@@ -18,7 +18,7 @@
 
             case permission(Swift.String)
 
-            case organization(Swift.String)
+            case owner(Swift.String)
 
             case transport(Swift.String)
 
@@ -45,7 +45,7 @@
 
             case .permission(let message): message
 
-            case .organization(let message): message
+            case .owner(let message): message
 
             case .transport(let message): message
 

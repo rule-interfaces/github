@@ -1,4 +1,5 @@
 #if App && HTTPClient
+    public import File_System
     public import GitHub
     import GitHub_HTTP_Client
     public import HTTP
@@ -17,19 +18,36 @@
             let key: IETF.RFC.`8017`.PrivateKey
             let agent: Swift.String
             let version: GitHub.Version
+            let owners: Swift.Set<GitHub.Owner.Login>?
+            let cache: Cache?
             let client: HTTP.Client
             let now: @Sendable () -> Swift.Int64
-            var held: [GitHub.Owner.Login: Token] = [:]
+            var held: [Held: Token] = [:]
 
             public init(
                 identity: Swift.String,
                 key: Key,
                 agent: Swift.String,
                 version: GitHub.Version,
+                owners: [GitHub.Owner.Login]? = nil,
+                directory: File.Directory? = nil,
                 over client: HTTP.Client,
                 now: @escaping @Sendable () -> Swift.Int64 = { GitHub.App.Clock.now() }
             ) throws(Error) {
                 guard !identity.isEmpty, identity.allSatisfy(\.isNumber) else { throw .identity }
+                if let owners {
+                    for owner in owners { try GitHub.App.validate(owner.underlying) }
+                    self.owners = Swift.Set(owners.map { GitHub.Owner.Login($0.underlying.lowercased()) })
+                } else {
+                    self.owners = nil
+                }
+                if let directory {
+                    let cache = Cache(directory: directory, identity: identity)
+                    try cache.prepare()
+                    self.cache = cache
+                } else {
+                    self.cache = nil
+                }
                 self.identity = identity
                 self.key = try key.signing()
                 self.agent = agent
@@ -42,10 +60,27 @@
 
     extension GitHub.App.Tokens {
 
-        public func token(for owner: GitHub.Owner.Login) async throws(GitHub.Failure) -> GitHub.App.Token {
+        public func token(
+            for owner: GitHub.Owner.Login,
+            permissions: [GitHub.Installation.Permission] = []
+        ) async throws(GitHub.Failure) -> GitHub.App.Token {
             let owner = GitHub.Owner.Login(owner.underlying.lowercased())
+            if let owners, !owners.contains(owner) {
+                throw .refused(.init(message: "no token is minted for \(owner.underlying)"), .forbidden)
+            }
+            do throws(GitHub.App.Error) {
+                try GitHub.App.validate(owner.underlying)
+            } catch {
+                throw .unprintable
+            }
+            guard permissions.allSatisfy(\.isWellFormed) else { throw .unprintable }
+            let held = Held(owner: owner, permissions: Swift.Set(permissions).sorted())
             let moment = now()
-            if let token = held[owner], token.isUsable(at: moment) { return token }
+            if let token = self.held[held], token.isUsable(at: moment) { return token }
+            if let token = cache?.read(owner: owner, permissions: held.permissions, at: moment) {
+                self.held[held] = token
+                return token
+            }
             let assertion: GitHub.App.Assertion
             do throws(GitHub.App.Error) {
                 assertion = try GitHub.App.Assertion(identity: identity, key: key, now: moment)
@@ -54,15 +89,22 @@
             }
             let installations = GitHub.Installations(over: try authorized(by: assertion.compact))
             let installation = try await Self.installation(on: owner, asking: installations)
-            let minted = try await installations.mint(installation: installation.id)
+            let minted = try await installations.mint(installation: installation.id, permissions: .init(held.permissions))
             let token = GitHub.App.Token(value: minted.value, expires: Time.Instant(minted.expires).seconds)
-            held = held.filter { $0.value.isUsable(at: moment) }
-            held[owner] = token
+            self.held = self.held.filter { $0.value.isUsable(at: moment) }
+            self.held[held] = token
+            do throws(GitHub.App.Error) {
+                try cache?.write(token, owner: owner, permissions: held.permissions)
+            } catch {
+            }
             return token
         }
 
-        public func client(for owner: GitHub.Owner.Login) async throws(GitHub.Failure) -> HTTP.Client {
-            try authorized(by: try await token(for: owner).value)
+        public func client(
+            for owner: GitHub.Owner.Login,
+            permissions: [GitHub.Installation.Permission] = []
+        ) async throws(GitHub.Failure) -> HTTP.Client {
+            try authorized(by: try await token(for: owner, permissions: permissions).value)
         }
 
         func authorized(by token: Swift.String) throws(GitHub.Failure) -> HTTP.Client {

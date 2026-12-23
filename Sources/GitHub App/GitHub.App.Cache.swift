@@ -1,28 +1,23 @@
 #if App
-    public import File_System
-    public import GitHub
+    internal import File_System
+    internal import GitHub
     internal import JSON
 
     extension GitHub.App {
 
-        // UNFROZEN: a configuration that may gain settings.
-        public struct Cache: Sendable {
-            public let directory: File.Directory
-
-            public init(directory: File.Directory) {
-                self.directory = directory
-            }
+        struct Cache: Sendable {
+            let directory: File.Directory
+            let identity: Swift.String
         }
     }
 
     extension GitHub.App.Cache {
 
-        public func file(
-            organization: Swift.String,
-            permissions: [GitHub.App.Permission]
+        func file(
+            owner: GitHub.Owner.Login,
+            permissions: [GitHub.Installation.Permission]
         ) -> File {
-
-            let name = "token.\(Self.key(organization: organization, permissions: permissions)).json"
+            let name = "token.\(identity).\(Self.key(owner: owner, permissions: permissions)).json"
             do throws(Path::Path.Component.Error) {
                 return directory[file: try File.Path.Component(name)]
             } catch {
@@ -31,23 +26,39 @@
         }
 
         static func key(
-            organization: Swift.String,
-            permissions: [GitHub.App.Permission]
+            owner: GitHub.Owner.Login,
+            permissions: [GitHub.Installation.Permission]
         ) -> Swift.String {
             let narrowing = permissions.sorted().map { "\($0.name)-\($0.level)" }
                 .joined(separator: ".")
-            return narrowing.isEmpty ? "\(organization).all" : "\(organization).\(narrowing)"
+            return narrowing.isEmpty ? "\(owner.underlying).all" : "\(owner.underlying).\(narrowing)"
         }
     }
 
     extension GitHub.App.Cache {
 
-        public func read(
-            organization: Swift.String,
-            permissions: [GitHub.App.Permission],
+        func prepare() throws(GitHub.App.Error) {
+            do throws(File.System.Create.Directory.Error) {
+                try directory.create.recursive()
+            } catch {
+                throw .cache("cannot create the token cache directory: \(error)")
+            }
+            do throws(File.System.Metadata.Permissions.Error) {
+                try File.System.Metadata.Permissions.set(
+                    [.owner.read, .owner.write, .owner.execute],
+                    at: directory.path
+                )
+            } catch {
+                throw .cache("cannot restrict the token cache directory: \(error)")
+            }
+        }
+
+        func read(
+            owner: GitHub.Owner.Login,
+            permissions: [GitHub.Installation.Permission],
             at now: Swift.Int64
         ) -> GitHub.App.Token? {
-            let file = file(organization: organization, permissions: permissions)
+            let file = file(owner: owner, permissions: permissions)
             guard file.stat.exists else { return nil }
             let contents: Swift.String
             do throws(GitHub.App.Error) {
@@ -63,31 +74,18 @@
             }
         }
 
-        public func write(
+        func write(
             _ token: GitHub.App.Token,
-            organization: Swift.String,
-            permissions: [GitHub.App.Permission]
+            owner: GitHub.Owner.Login,
+            permissions: [GitHub.Installation.Permission]
         ) throws(GitHub.App.Error) {
-            do throws(File.System.Create.Directory.Error) {
-                try directory.create.recursive()
-            } catch {
-                throw .cache("cannot create the token cache directory: \(error)")
-            }
-            do throws(File.System.Metadata.Permissions.Error) {
-                try File.System.Metadata.Permissions.set(
-                    [.owner.read, .owner.write, .owner.execute],
-                    at: directory.path
-                )
-            } catch {
-                throw .cache("cannot restrict the token cache directory: \(error)")
-            }
-
-            let file = file(organization: organization, permissions: permissions)
+            try prepare()
+            let file = file(owner: owner, permissions: permissions)
             var bytes: [Swift.UInt8] = []
             do throws(JSON.Error) {
                 try GitHub.App.Token.coder.serialize(token, into: &bytes)
             } catch {
-                throw .cache("cannot write the token cache entry: \(error)")
+                throw .cache("cannot write the token cache entry")
             }
             do throws(File.System.Write.Atomic.Error) {
                 try file.write.atomic(Swift.String(decoding: bytes, as: Swift.UTF8.self))
@@ -101,6 +99,4 @@
             }
         }
     }
-
-    extension GitHub.App.Cache: Swift.Hashable {}
 #endif

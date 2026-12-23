@@ -53,10 +53,9 @@
 
             @Test
             func `parses a name=level permission`() throws {
-                let permission = try GitHub.App.Permission(argument: "contents=read")
+                let permission = try GitHub.Installation.Permission(argument: "contents=read")
                 #expect(permission.name == "contents")
                 #expect(permission.level == "read")
-                #expect(permission.field == "permissions[contents]=read")
             }
 
             @Test(arguments: [
@@ -66,7 +65,7 @@
             func `rejects a malformed permission`(argument: Swift.String) {
 
                 #expect(throws: GitHub.App.Error.self) {
-                    try GitHub.App.Permission(argument: argument)
+                    try GitHub.Installation.Permission(argument: argument)
                 }
             }
 
@@ -84,55 +83,16 @@
             }
 
             @Test
-            func `keys the cache by organization and permission set`() {
-                let narrow = GitHub.App.Cache.key(
-                    organization: "swift-molecules",
-                    permissions: [.init(name: "contents", level: "read")]
+            func `keys the cache by owner and permission set, in any order`() {
+                let owner = GitHub.Owner.Login("swift-molecules")
+                let metadata = GitHub.Installation.Permission(name: "metadata", level: "read")
+                let contents = GitHub.Installation.Permission(name: "contents", level: "read")
+                #expect(GitHub.App.Cache.key(owner: owner, permissions: []) == "swift-molecules.all")
+                #expect(GitHub.App.Cache.key(owner: owner, permissions: [contents]) == "swift-molecules.contents-read")
+                #expect(
+                    GitHub.App.Cache.key(owner: owner, permissions: [metadata, contents])
+                        == GitHub.App.Cache.key(owner: owner, permissions: [contents, metadata])
                 )
-                let wide = GitHub.App.Cache.key(
-                    organization: "swift-molecules",
-                    permissions: []
-                )
-
-                #expect(narrow != wide)
-                #expect(wide == "swift-molecules.all")
-                #expect(narrow == "swift-molecules.contents-read")
-            }
-
-            @Test
-            func `orders the permission set so the key is stable`() {
-                let one = GitHub.App.Cache.key(
-                    organization: "swift-molecules",
-                    permissions: [
-                        .init(name: "metadata", level: "read"),
-                        .init(name: "contents", level: "read"),
-                    ]
-                )
-                let other = GitHub.App.Cache.key(
-                    organization: "swift-molecules",
-                    permissions: [
-                        .init(name: "contents", level: "read"),
-                        .init(name: "metadata", level: "read"),
-                    ]
-                )
-
-                #expect(one == other)
-            }
-
-            @Test
-            func `reads GitHub's expiry as POSIX seconds`() throws {
-                #expect(GitHub.App.Timestamp.seconds(from: "1970-01-01T00:00:00Z") == 0)
-                #expect(GitHub.App.Timestamp.seconds(from: "2026-08-01T12:00:00Z") == 1_785_585_600)
-                #expect(GitHub.App.Timestamp.seconds(from: "2024-02-29T00:00:00Z") == 1_709_164_800)
-            }
-
-            @Test(arguments: [
-                "2026-08-01T12:00:00+01:00", "2026-08-01 12:00:00Z", "2026-08-01T12:00:00",
-                "2026-13-01T00:00:00Z", "2026-08-01T24:00:00Z", "", "Z",
-            ])
-            func `refuses a timestamp it cannot read exactly`(value: Swift.String) {
-
-                #expect(GitHub.App.Timestamp.seconds(from: value) == nil)
             }
 
             @Test
@@ -163,47 +123,18 @@
 
     extension `GitHub.App Tests` {
         @Suite
-        struct `GitHub App Token Tests` {
-
-            static func directory(_ name: Swift.String) throws -> File.Directory {
-                let anchor = try File.Path.Temporary.deterministic(prefix: "github-app-tests", key: "", suffix: "")
-                let path = try File.Path.Temporary.sibling(of: anchor, prefix: "github-app-\(name)-", suffix: "")
-                return File.Directory(path)
-            }
-
-            static func app(
-                command: [Swift.String] = ["false"],
-                key: GitHub.App.Key = .keychain(service: "no-such-bot-for-tests")
-            )
-                throws -> GitHub.App
-            {
-                GitHub.App(identity: "1", key: key, directory: try directory("cache"), command: command)
-            }
-
-            static func shell(_ script: Swift.String) -> [Swift.String] { ["sh", "-c", script, "gh"] }
-
-            @Test
-            func `a cached token is used until it is about to expire`() throws {
-                let app = try Self.app()
-                let token = GitHub.App.Token(value: "ghs_1", expires: .max)
-                try GitHub.App.Cache(directory: app.directory).write(token, organization: "rule-codes", permissions: [])
-
-                let (read, cached) = try app.token(organization: "rule-codes", permissions: [])
-                #expect(read == token)
-                #expect(cached)
-            }
+        struct `GitHub App Key Tests` {
 
             @Test
             func `without a cached token the key file is read, and one that is no key is refused`() throws {
-                let directory = try Self.directory("key")
+                let anchor = try File.Path.Temporary.deterministic(prefix: "github-app-tests", key: "", suffix: "")
+                let directory = File.Directory(try File.Path.Temporary.sibling(of: anchor, prefix: "github-app-key-", suffix: ""))
                 try directory.create.recursive()
                 let file = directory[file: File.Path.Component(unchecked: "key.pem")]
                 let pem = "-----BEGIN RSA PRIVATE KEY-----\n" + "MAMCAQA=" + "\n-----END RSA PRIVATE KEY-----"
                 try file.write.atomic(pem)
 
-                #expect(throws: GitHub.App.Error.self) {
-                    try Self.app(key: .file(file)).token(organization: "rule-codes", permissions: [])
-                }
+                #expect(throws: GitHub.App.Error.self) { try GitHub.App.Key.file(file).signing() }
                 let missing = directory[file: File.Path.Component(unchecked: "none.pem")]
                 #expect(throws: GitHub.App.Error.self) { try GitHub.App.Key.file(missing).signing() }
             }
@@ -213,45 +144,6 @@
                 #expect(throws: GitHub.App.Error.self) {
                     try GitHub.App.resolve(identity: nil, keyPath: nil, name: File.Path.Component(unchecked: "no-such-bot-for-tests"))
                 }
-            }
-
-            @Test
-            func `the installation and its token are read from gh's answers`() throws {
-                let app = try Self.app(
-                    command: Self.shell(
-                        #"case "$*" in *"/orgs/rule-codes/installation"*) printf '{"id":7}';; "#
-                            + #"*"permissions[contents]=read /app/installations/7/access_tokens") "#
-                            + #"printf '{"token":"ghs_1","expires_at":"1970-01-01T00:00:01Z"}';; *) exit 1;; esac"#
-                    )
-                )
-                let assertion = GitHub.App.Assertion(compact: "a.b.c")
-
-                #expect(try app.installation(organization: "rule-codes", assertion: assertion) == "7")
-                let token = try app.mint(installation: "7", permissions: [.init(name: "contents", level: "read")], assertion: assertion)
-                #expect(token == GitHub.App.Token(value: "ghs_1", expires: 1))
-            }
-
-            @Test(arguments: [
-                ("echo '  refused  '; exit 1", "exited 1: refused"),
-                ("echo ' denied ' >&2; exit 2", "exited 2: denied"),
-                ("exit 0", "captured no output"),
-                ("echo nothing", "unparseable"),
-                ("echo '{}'", "not installed"),
-                ("kill -9 $$", "did not exit normally"),
-            ])
-            func `an answer of gh that cannot be used says why`(script: Swift.String, reason: Swift.String) throws {
-                let app = try Self.app(command: Self.shell(script))
-                do throws(GitHub.App.Error) {
-                    _ = try app.installation(organization: "rule-codes", assertion: .init(compact: "a.b.c"))
-                    Issue.record("expected the answer to be refused")
-                } catch {
-                    #expect(error.description.contains(reason), "\(error)")
-                }
-            }
-
-            @Test
-            func `surrounding blank space is trimmed`() {
-                #expect(" \n\r\tx y\t\r\n ".trimmed() == "x y")
             }
         }
     }

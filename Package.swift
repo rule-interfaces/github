@@ -140,7 +140,6 @@ let package = Package(
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux], traits: ["App"])
                 ),
                 .product(name: "Keychain Process", package: "keychain", condition: .when(traits: ["App"])),
-                .product(name: "Process", package: "process", condition: .when(traits: ["App"])),
                 .product(name: "Git Hosting", package: "git", condition: .when(traits: ["Git"])),
                 .product(name: "HTTP", package: "http", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["HTTPClient"])),
@@ -168,6 +167,7 @@ let package = Package(
                 .product(name: "Git Hosting", package: "git", condition: .when(traits: ["Git"])),
                 .product(name: "HTTP", package: "http"),
                 .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["HTTPClient"])),
+                .product(name: "IETF RFC 3339", package: "ietf-rfc-3339", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "IETF RFC 8017", package: "ietf-rfc-8017", condition: .when(traits: ["App"])),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),

@@ -12,5 +12,6 @@ extension GitHub.Installations.Mint: HTTP.Operation {
         "app/installations"
         GitHub.Installation.Part()
         "access_tokens"
+        HTTP.Body.json(GitHub.Installation.Permissions.self)
     }
 }

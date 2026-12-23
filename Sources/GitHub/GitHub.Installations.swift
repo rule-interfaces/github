@@ -10,7 +10,7 @@ extension GitHub {
 
             func user(_ login: GitHub.User.Login) async throws(GitHub.Failure) -> GitHub.Installation
 
-            func mint(installation: GitHub.Installation.ID) async throws(GitHub.Failure) -> GitHub.Installation.Token
+            func mint(installation: GitHub.Installation.ID, permissions: GitHub.Installation.Permissions) async throws(GitHub.Failure) -> GitHub.Installation.Token
 
             func repositories(
                 _ page: GitHub.Installation.Repositories
