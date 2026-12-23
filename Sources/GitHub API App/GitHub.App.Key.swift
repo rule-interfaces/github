@@ -4,8 +4,8 @@
     internal import IETF_RFC_5958
     internal import IETF_RFC_7468
     public import IETF_RFC_8017
-    internal import ISO_8824
-    internal import ISO_8825
+    internal import ISO_8824_1
+    internal import ISO_8825_1
 
     extension GitHub.App {
 
@@ -52,7 +52,7 @@
             } catch {
                 throw .malformedKey
             }
-            do throws(ISO.`8824`.Error) {
+            do throws(ISO.`8824`.`1`.Error) {
                 switch message.label.description {
                 case "RSA PRIVATE KEY":
                     return try IETF.RFC.`8017`.PrivateKey(derEncoded: message.contents)
@@ -61,7 +61,7 @@
                     return try IETF.RFC.`8017`.PrivateKey(derEncoded: try IETF.RFC.`5958`.OneAsymmetricKey(derEncoded: message.contents).privateKey)
 
                 default:
-                    throw ISO.`8824`.Error.invalidASN1Object(reason: "not an RSA private key")
+                    throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "not an RSA private key")
                 }
             } catch {
                 throw .malformedKey
