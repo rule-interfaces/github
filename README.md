@@ -251,7 +251,19 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `GitHub.Repository.Runs.Part.Input` (typealias)
 - `GitHub.Repository.Runs.Part.Output` (typealias)
 - `GitHub.Repository.Security` (struct)
+- `GitHub.Repository.Security.Attachment` (struct)
+- `GitHub.Repository.Security.Attachment.Coder` (struct)
+- `GitHub.Repository.Security.Attachment.Reply` (struct)
+- `GitHub.Repository.Security.Attachment.Reply.Body` (typealias)
+- `GitHub.Repository.Security.Attachment.Reply.Buffer` (typealias)
+- `GitHub.Repository.Security.Attachment.Reply.Failure` (typealias)
+- `GitHub.Repository.Security.Attachment.Reply.Input` (typealias)
+- `GitHub.Repository.Security.Attachment.Reply.Output` (typealias)
+- `GitHub.Repository.Security.Attachment.State` (struct)
 - `GitHub.Repository.Security.Coder` (struct)
+- `GitHub.Repository.Security.Configuration` (struct)
+- `GitHub.Repository.Security.Configuration.Coder` (struct)
+- `GitHub.Repository.Security.Setting` (enum)
 - `GitHub.Repository.Slug` (struct)
 - `GitHub.Repository.Slug.Part` (struct)
 - `GitHub.Repository.Slug.Part.Buffer` (typealias)
@@ -470,6 +482,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `replace(_:ruleset:_:)`: `PUT /`
 - `reporting(_:)`: `GET /`
 - `report(_:)`: `PUT /`
+- `configuration(_:)`: `GET /`
 - `update(_:_:)`: `PATCH /`
 - `collaborator(_:login:)`: `GET /`
 - `invite(_:login:_:)`: `PUT /`
