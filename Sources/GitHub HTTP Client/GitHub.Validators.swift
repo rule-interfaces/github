@@ -10,9 +10,8 @@
     extension GitHub {
         public final class Validators: Swift.Sendable {
             let limit: Cardinal
-            // swift-linter:disable:next lock without reason
-            // REASON: the store is read and written from the synchronous parts of many concurrent
-            // sends; an actor would add a hop to every GitHub call, and no atomic holds a dictionary.
+            // SAFETY: a Mutex, not an actor: the store is read and written from the synchronous parts of
+            // many concurrent sends and `count`; an actor would add a hop to every GitHub call, and no atomic holds a dictionary.
             let kept: Mutex<[Key: Kept]>
 
             public init(limit: Cardinal = 4096) {
