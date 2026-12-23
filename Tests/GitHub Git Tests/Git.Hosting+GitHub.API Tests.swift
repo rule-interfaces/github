@@ -1,6 +1,7 @@
 #if Git
     import Byte
     import Cardinal
+    import Git
     import Git_Hosting
     import GitHub
     import GitHub_Git

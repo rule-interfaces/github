@@ -1,10 +1,13 @@
 #if App && Git && HTTPClient
     import Byte
     import Cardinal
+    import File_System
+    import Git
     import Git_Hosting
-    import GitHub_App
+    @testable import GitHub_App
     import HTTP
     import HTTP_Client
+    import IETF_RFC_3339
     import IETF_RFC_4648
     import IETF_RFC_8017
     import IETF_RFC_9110
@@ -86,6 +89,8 @@
             // SAFETY: as `asked`.
             let bearers = Mutex<[String]>([])
             // SAFETY: as `asked`.
+            let bodies = Mutex<[String]>([])
+            // SAFETY: as `asked`.
             let expiry = Mutex("2026-12-22T20:00:00Z")
 
             var client: HTTP.Client {
@@ -95,6 +100,9 @@
                     let bearer = String(request.headers[.authorization].first?.text.dropFirst("Bearer ".count) ?? "")
                     asked.withLock { $0.append("\(request.method) \(path)") }
                     bearers.withLock { $0.append(bearer) }
+                    if let content = request.content {
+                        bodies.withLock { $0.append(String(decoding: content.map(\.bitPattern), as: UTF8.self)) }
+                    }
                     switch "\(request.method) \(path)" {
                     case "GET /orgs/quill/installation": return Self.response(.ok, #"{"id":7}"#)
                     case "GET /users/ada/installation": return Self.response(.ok, #"{"id":8}"#)
@@ -134,8 +142,104 @@
 
         static let moment: Int64 = 1_797_966_000
 
-        static func tokens(_ fake: Fake, at now: @escaping @Sendable () -> Int64 = { moment }) throws -> GitHub.App.Tokens {
-            try GitHub.App.Tokens(identity: "42", key: .init(pem: pkcs1), agent: "tests", version: "2022-11-28", over: fake.client, now: now)
+        static func tokens(
+            _ fake: Fake,
+            owners: [GitHub.Owner.Login]? = nil,
+            directory: File.Directory? = nil,
+            at now: @escaping @Sendable () -> Int64 = { moment }
+        ) throws -> GitHub.App.Tokens {
+            try GitHub.App.Tokens(
+                identity: "42",
+                key: .init(pem: pkcs1),
+                agent: "tests",
+                version: "2022-11-28",
+                owners: owners,
+                directory: directory,
+                over: fake.client,
+                now: now
+            )
+        }
+
+        static func directory(_ name: String) throws -> File.Directory {
+            let anchor = try File.Path.Temporary.deterministic(prefix: "github-app-tests", key: "", suffix: "")
+            return File.Directory(try File.Path.Temporary.sibling(of: anchor, prefix: "github-app-\(name)-", suffix: ""))
+        }
+
+        static func mints(_ fake: Fake) -> Int {
+            fake.asked.withLock { $0.filter { $0.hasPrefix("POST ") }.count }
+        }
+
+        @Test
+        func `a later process takes the token from the directory, and the file is its user's alone`() async throws {
+            let fake = Fake()
+            let directory = try Self.directory("shared")
+            let first = try await Self.tokens(fake, directory: directory).token(for: "quill")
+            let second = try await Self.tokens(fake, directory: directory).token(for: "Quill")
+            #expect(first == second)
+            #expect(Self.mints(fake) == 1)
+            #expect(fake.asked.withLock { $0.count } == 2)
+            let file = GitHub.App.Cache(directory: directory, identity: "42").file(owner: "quill", permissions: [])
+            let permissions = try File.System.Metadata.Permissions(at: file.path)
+            #expect(permissions == [.owner.read, .owner.write])
+        }
+
+        @Test
+        func `a kept token with less than five minutes left is not used`() async throws {
+            let fake = Fake()
+            let directory = try Self.directory("margin")
+            _ = try await Self.tokens(fake, directory: directory).token(for: "quill")
+            let expires = try #require(GitHub.App.Cache(directory: directory, identity: "42").read(owner: "quill", permissions: [], at: Self.moment)).expires
+            _ = try await Self.tokens(fake, directory: directory) { expires - 301 }.token(for: "quill")
+            #expect(Self.mints(fake) == 1)
+            _ = try await Self.tokens(fake, directory: directory) { expires - 300 }.token(for: "quill")
+            #expect(Self.mints(fake) == 2)
+        }
+
+        @Test
+        func `two sets of permissions never share a token`() async throws {
+            let fake = Fake()
+            let directory = try Self.directory("narrowed")
+            let tokens = try Self.tokens(fake, directory: directory)
+            let read = GitHub.Installation.Permission(name: "contents", level: "read")
+            let write = GitHub.Installation.Permission(name: "contents", level: "write")
+            _ = try await tokens.token(for: "quill")
+            _ = try await tokens.token(for: "quill", permissions: [read])
+            _ = try await tokens.token(for: "quill", permissions: [write])
+            let other = try Self.tokens(fake, directory: directory)
+            _ = try await other.token(for: "quill", permissions: [read])
+            _ = try await other.token(for: "quill", permissions: [read, read])
+            #expect(Self.mints(fake) == 3)
+            #expect(
+                fake.bodies.withLock { $0 } == [
+                    "{}", #"{"permissions":{"contents":"read"}}"#, #"{"permissions":{"contents":"write"}}"#,
+                ]
+            )
+        }
+
+        @Test
+        func `an owner outside the list is refused without a request`() async throws {
+            let fake = Fake()
+            let tokens = try Self.tokens(fake, owners: ["Quill"])
+            await #expect(throws: GitHub.Failure.refused(.init(message: "no token is minted for ada"), .forbidden)) {
+                try await tokens.token(for: "ada")
+            }
+            await #expect(throws: GitHub.Failure.self) { try await tokens.client(for: "../quill") }
+            #expect(fake.asked.withLock { $0.isEmpty })
+            #expect(try await tokens.token(for: "quill").value == "ghs_quill")
+        }
+
+        @Test
+        func `no token or key shows in a description`() throws {
+            let token = GitHub.App.Token(value: "ghs_secret", expires: 1)
+            let minted = GitHub.Installation.Token(value: "ghs_secret", expires: try IETF.RFC.`3339`.DateTime("2026-12-22T20:00:00Z"))
+            let key = try GitHub.App.Key(pem: Self.pkcs1)
+            var shown = ""
+            for value in [token, minted, key, GitHub.App(identity: "42", key: key, directory: try Self.directory("shown"))] as [Any] {
+                shown += String(describing: value) + String(reflecting: value)
+                dump(value, to: &shown)
+            }
+            #expect(!shown.contains("ghs_secret"))
+            #expect(!shown.contains("modulus") && !shown.contains("exponent"))
         }
 
         @Test

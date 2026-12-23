@@ -26,5 +26,17 @@
         }
     }
 
+    extension GitHub.App.Token: Swift.CustomStringConvertible {
+        public var description: Swift.String { "GitHub.App.Token(value: redacted, expires: \(expires))" }
+    }
+
+    extension GitHub.App.Token: Swift.CustomDebugStringConvertible {
+        public var debugDescription: Swift.String { description }
+    }
+
+    extension GitHub.App.Token: Swift.CustomReflectable {
+        public var customMirror: Swift.Mirror { Swift.Mirror(self, children: ["expires": expires]) }
+    }
+
     extension GitHub.App.Token: Swift.Hashable {}
 #endif
