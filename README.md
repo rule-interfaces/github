@@ -10,11 +10,11 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-interfaces/github-api", branch: "main")`
 - `.product(name: "GitHub API", package: "github-api")`
-- `.product(name: "GitHub API App", package: "github-api")`
-- `.product(name: "GitHub API CLI", package: "github-api")`
+- `.product(name: "GitHub API App", package: "github-api")`, which needs `traits: ["App"]` on the `.package` line
+- `.product(name: "GitHub API CLI", package: "github-api")`, which needs `traits: ["CLI"]` on the `.package` line
 - `.product(name: "GitHub API HTTP Client", package: "github-api")`
-- `.product(name: "GitHub API Git", package: "github-api")`
-- `.product(name: "GitHub API Identity", package: "github-api")`
+- `.product(name: "GitHub API Git", package: "github-api")`, which needs `traits: ["Git"]` on the `.package` line
+- `.product(name: "GitHub API Identity", package: "github-api")`, which needs `traits: ["Identity"]` on the `.package` line
 
 ## Products
 
@@ -70,12 +70,20 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `GitHub.Branch.Part.Failure` (typealias)
 - `GitHub.Branch.Part.Input` (typealias)
 - `GitHub.Branch.Part.Output` (typealias)
-- `GitHub.Branch.Reference` (struct)
 - `GitHub.Branch.Summary` (struct)
 - `GitHub.Branch.Summary.Coder` (struct)
 - `GitHub.Branches` (struct)
 - `GitHub.Branches.Interface` (protocol)
 - `GitHub.Commit` (struct)
+- `GitHub.Commit.Author` (struct)
+- `GitHub.Commit.Author.Address` (typealias)
+- `GitHub.Commit.Author.Coder` (struct)
+- `GitHub.Commit.Authors` (struct)
+- `GitHub.Commit.Authors.Answer` (struct)
+- `GitHub.Commit.Authors.Answer.Coder` (struct)
+- `GitHub.Commit.Authors.Coder` (struct)
+- `GitHub.Commit.Authorship` (struct)
+- `GitHub.Commit.Authorship.Coder` (struct)
 - `GitHub.Commit.Coder` (struct)
 - `GitHub.Commit.Page` (struct)
 - `GitHub.Commit.Page.Part` (struct)
@@ -88,6 +96,12 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `GitHub.Commit.Part.Failure` (typealias)
 - `GitHub.Commit.Part.Input` (typealias)
 - `GitHub.Commit.Part.Output` (typealias)
+- `GitHub.Commit.Range` (struct)
+- `GitHub.Commit.Range.Part` (struct)
+- `GitHub.Commit.Range.Part.Buffer` (typealias)
+- `GitHub.Commit.Range.Part.Failure` (typealias)
+- `GitHub.Commit.Range.Part.Input` (typealias)
+- `GitHub.Commit.Range.Part.Output` (typealias)
 - `GitHub.Commit.Reference` (typealias)
 - `GitHub.Failure` (enum)
 - `GitHub.Failure.Refusal` (struct)
@@ -96,6 +110,27 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `GitHub.Failure.Refusal.Failure` (typealias)
 - `GitHub.Failure.Refusal.Input` (typealias)
 - `GitHub.Failure.Refusal.Output` (typealias)
+- `GitHub.Installation` (struct)
+- `GitHub.Installation.Coder` (struct)
+- `GitHub.Installation.ID` (typealias)
+- `GitHub.Installation.Part` (struct)
+- `GitHub.Installation.Part.Buffer` (typealias)
+- `GitHub.Installation.Part.Failure` (typealias)
+- `GitHub.Installation.Part.Input` (typealias)
+- `GitHub.Installation.Part.Output` (typealias)
+- `GitHub.Installation.Permission` (struct)
+- `GitHub.Installation.Permissions` (struct)
+- `GitHub.Installation.Permissions.Coder` (struct)
+- `GitHub.Installation.Repositories` (struct)
+- `GitHub.Installation.Repositories.Part` (struct)
+- `GitHub.Installation.Repositories.Part.Buffer` (typealias)
+- `GitHub.Installation.Repositories.Part.Failure` (typealias)
+- `GitHub.Installation.Repositories.Part.Input` (typealias)
+- `GitHub.Installation.Repositories.Part.Output` (typealias)
+- `GitHub.Installation.Token` (struct)
+- `GitHub.Installation.Token.Coder` (struct)
+- `GitHub.Installations` (struct)
+- `GitHub.Installations.Interface` (protocol)
 - `GitHub.Issue` (enum)
 - `GitHub.Issue.Change` (struct)
 - `GitHub.Issue.Change.Coder` (struct)
@@ -180,12 +215,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `GitHub.Owner.Repositories.Entry` (struct)
 - `GitHub.Owner.Repositories.Page` (struct)
 - `GitHub.Owner.Repositories.Page.Coder` (struct)
-- `GitHub.Owner.Repositories.Part` (struct)
-- `GitHub.Owner.Repositories.Part.Body` (typealias)
-- `GitHub.Owner.Repositories.Part.Buffer` (typealias)
-- `GitHub.Owner.Repositories.Part.Failure` (typealias)
-- `GitHub.Owner.Repositories.Part.Input` (typealias)
-- `GitHub.Owner.Repositories.Part.Output` (typealias)
 - `GitHub.Owner.Summary` (struct)
 - `GitHub.Owner.Summary.Coder` (struct)
 - `GitHub.Owners` (struct)
@@ -208,6 +237,13 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `GitHub.Project.Refusal.Output` (typealias)
 - `GitHub.Projects` (struct)
 - `GitHub.Projects.Interface` (protocol)
+- `GitHub.Queried` (protocol)
+- `GitHub.Query` (struct)
+- `GitHub.Query.Body` (typealias)
+- `GitHub.Query.Buffer` (typealias)
+- `GitHub.Query.Failure` (typealias)
+- `GitHub.Query.Input` (typealias)
+- `GitHub.Query.Output` (typealias)
 - `GitHub.Repositories` (struct)
 - `GitHub.Repositories.Interface` (protocol)
 - `GitHub.Repository` (enum)
@@ -296,6 +332,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `GitHub.Ruleset.Bypass` (struct)
 - `GitHub.Ruleset.Bypass.Coder` (struct)
 - `GitHub.Ruleset.Coder` (struct)
+- `GitHub.Ruleset.Detail` (struct)
+- `GitHub.Ruleset.Detail.Coder` (struct)
 - `GitHub.Ruleset.Draft` (struct)
 - `GitHub.Ruleset.Draft.Coder` (struct)
 - `GitHub.Ruleset.Rule` (struct)
@@ -319,7 +357,9 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `GitHub.User` (enum)
 - `GitHub.User.API` (struct)
 - `GitHub.User.API.Interface` (protocol)
-- `GitHub.User.Account` (enum)
+- `GitHub.User.Account` (struct)
+- `GitHub.User.Account.Coder` (struct)
+- `GitHub.User.Account.Kind` (enum)
 - `GitHub.User.Account.Part` (struct)
 - `GitHub.User.Account.Part.Buffer` (typealias)
 - `GitHub.User.Account.Part.Failure` (typealias)
@@ -362,12 +402,18 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `GitHub.Workflow.Identifier.Part.Failure` (typealias)
 - `GitHub.Workflow.Identifier.Part.Input` (typealias)
 - `GitHub.Workflow.Identifier.Part.Output` (typealias)
+- `GitHub.Workflow.Page` (struct)
+- `GitHub.Workflow.Page.Part` (struct)
+- `GitHub.Workflow.Page.Part.Buffer` (typealias)
+- `GitHub.Workflow.Page.Part.Failure` (typealias)
+- `GitHub.Workflow.Page.Part.Input` (typealias)
+- `GitHub.Workflow.Page.Part.Output` (typealias)
 - `GitHub.Workflow.Run` (enum)
 - `GitHub.Workflow.Run.ID` (typealias)
 - `GitHub.Workflow.Run.Job` (struct)
 - `GitHub.Workflow.Run.Job.Coder` (struct)
 - `GitHub.Workflow.Run.Job.Conclusion` (enum)
-- `GitHub.Workflow.Run.Job.Log` (struct)
+- `GitHub.Workflow.Run.Job.Log` (enum)
 - `GitHub.Workflow.Run.Job.Log.Answer` (enum)
 - `GitHub.Workflow.Run.Job.Log.Answer.Reply` (struct)
 - `GitHub.Workflow.Run.Job.Log.Answer.Reply.Body` (typealias)
@@ -391,6 +437,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `GitHub.Workflow.Runs.Part.Failure` (typealias)
 - `GitHub.Workflow.Runs.Part.Input` (typealias)
 - `GitHub.Workflow.Runs.Part.Output` (typealias)
+- `GitHub.Workflow.Summary` (struct)
+- `GitHub.Workflow.Summary.Coder` (struct)
 - `GitHub.Workflow.Trigger` (struct)
 - `GitHub.Workflow.Trigger.Coder` (struct)
 - `GitHub.Workflows` (struct)
@@ -399,16 +447,13 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### GitHub_API_App
 
 - `GitHub.App` (struct)
-- `GitHub.App.Cache` (struct)
 - `GitHub.App.Clock` (enum)
 - `GitHub.App.Error` (enum)
 - `GitHub.App.Key` (enum)
 - `GitHub.App.Keychain` (enum)
-- `GitHub.App.Permission` (struct)
-- `GitHub.App.Request` (enum)
-- `GitHub.App.Timestamp` (enum)
 - `GitHub.App.Token` (struct)
 - `GitHub.App.Token.Coder` (struct)
+- `GitHub.App.Tokens` (class)
 - `GitHub.App.Variable` (enum)
 
 ### GitHub_API_CLI
@@ -416,10 +461,19 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `GitHub.CLI` (struct)
 - `GitHub.CLI.Chunks` (typealias)
 - `GitHub.CLI.Error` (enum)
+- `GitHub.CLI.Owners` (enum)
 
 ### GitHub_API_HTTP_Client
 
 - `GitHub.Validators` (class)
+
+### GitHub_API_Identity
+
+- `GitHub.Workflow.Identity` (struct)
+- `GitHub.Workflow.Identity.Failure` (enum)
+- `GitHub.Workflow.Identity.Keys` (class)
+- `GitHub.Workflow.Identity.Request` (struct)
+- `GitHub.Workflow.Reference` (struct)
 
 ## Operations
 
@@ -434,7 +488,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `organization(_:)`: `GET /`
 - `user(_:)`: `GET /`
-- `mint(installation:)`: `POST /`
+- `mint(installation:permissions:)`: `POST /`
 - `repositories(_:)`: `GET /`
 
 ### `GitHub.Issues`
@@ -480,6 +534,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `authors(_:)`: `POST /`
 - `rules(_:branch:)`: `GET /`
 - `rulesets(_:parents:)`: `GET /`
+- `ruleset(_:id:)`: `GET /`
 - `protect(_:_:)`: `POST /`
 - `replace(_:ruleset:_:)`: `PUT /`
 - `reporting(_:)`: `GET /`
