@@ -1,7 +1,8 @@
 #if App
     internal import Byte
     internal import GitHub_API
-    internal import IETF_RFC_4648
+    internal import IETF_RFC_7515
+    internal import IETF_RFC_7518
     internal import IETF_RFC_8017
 
     extension GitHub.App {
@@ -26,19 +27,22 @@
         ) throws(GitHub.App.Error) {
             let issued = now - Self.backdate
             let expires = issued + Self.lifetime
-            let signed = Self.signingInput(
-                header: #"{"alg":"RS256","typ":"JWT"}"#,
-                claims: #"{"iat":\#(issued),"exp":\#(expires),"iss":"\#(identity)"}"#
-            )
-            guard let signature = IETF.RFC.`8017`.RSASSA.PKCS1(.sha256).sign(Swift.Array(signed.utf8), key: key) else {
-                throw .signing("the key is too short for RS256")
+            let claims = #"{"iat":\#(issued),"exp":\#(expires),"iss":"\#(identity)"}"#
+            do throws(IETF.RFC.`7518`.Error) {
+                let signer = try IETF.RFC.`7518`.Signer(.rs256, key: key)
+                self.compact = try Self.unsigned(claims: claims).signed(by: signer).description
+            } catch {
+                throw .signing("\(error)")
             }
-            self.compact = signed + "." + signature.map(Byte.init(bitPattern:)).base64.url.encoded()
         }
 
-        static func signingInput(header: Swift.String, claims: Swift.String) -> Swift.String {
-            [Byte](utf8: header).base64.url.encoded()
-                + "." + [Byte](utf8: claims).base64.url.encoded()
+        static func unsigned(claims: Swift.String) throws(IETF.RFC.`7518`.Error) -> IETF.RFC.`7515`.JWS {
+            do throws(IETF.RFC.`7515`.Error) {
+                let header = try IETF.RFC.`7515`.Header(algorithm: IETF.RFC.`7518`.Algorithm.rs256.description, type: "JWT")
+                return IETF.RFC.`7515`.JWS(header: header, payload: [Byte](utf8: claims))
+            } catch {
+                throw .unsupported(.rs256)
+            }
         }
     }
 #endif

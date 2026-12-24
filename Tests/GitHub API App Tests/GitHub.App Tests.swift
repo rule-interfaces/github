@@ -1,5 +1,6 @@
 #if App
     import File_System
+    import IETF_RFC_7515
     import JSON
     import Testing
 
@@ -105,18 +106,16 @@
             }
 
             @Test
-            func `encodes the assertion's signing input as unpadded base64url`() {
-                let input = GitHub.App.Assertion.signingInput(
-                    header: #"{"alg":"RS256","typ":"JWT"}"#,
-                    claims: #"{"iat":1,"exp":2,"iss":"7"}"#
-                )
+            func `encodes the assertion's signing input as unpadded base64url`() throws {
+                let unsigned = try GitHub.App.Assertion.unsigned(claims: #"{"iat":1,"exp":2,"iss":"7"}"#)
+                let input = Swift.String(decoding: unsigned.signingInput.map(\.bitPattern), as: Swift.UTF8.self)
                 let parts = input.split(separator: ".", omittingEmptySubsequences: false)
                 #expect(parts.count == 2)
 
                 #expect(!input.contains("="))
                 #expect(!input.contains("+"))
                 #expect(!input.contains("/"))
-                #expect(parts[0] == "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9")
+                #expect(parts[0] == "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9")
             }
         }
     }
