@@ -164,3 +164,24 @@ extension GitHub.API.Test.Integration {
         #expect(try coder.parse(String(decoding: written, as: UTF8.self)) == GitHub.API.Repository.Security(isScanning: false))
     }
 }
+
+extension GitHub.API.Test.Unit {
+    @Test
+    func `a repository is created under its organization, public or private as the draft says`() throws {
+        let draft = GitHub.API.Repository.Draft(
+            name: "geomview",
+            description: "Geomview's file formats",
+            homepage: "https://rule.codes",
+            isPrivate: false,
+            hasWiki: false,
+            initialized: true
+        )
+        let create = try printed(.organizations(.create("rule-codes", draft)))
+        #expect(create.method == .post)
+        #expect(create.target.reference == "/orgs/rule-codes/repos")
+        #expect(
+            text(create.content)
+                == #"{"name":"geomview","description":"Geomview's file formats","homepage":"https://rule.codes","private":false,"has_wiki":false,"auto_init":true}"#
+        )
+    }
+}

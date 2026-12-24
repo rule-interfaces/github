@@ -15,6 +15,8 @@ extension GitHub.API {
             func protect(_ organization: GitHub.API.Organization.Name, _ ruleset: GitHub.API.Ruleset.Draft) async throws(GitHub.API.Failure)
 
             func replace(_ organization: GitHub.API.Organization.Name, ruleset: UInt64, _ draft: GitHub.API.Ruleset.Draft) async throws(GitHub.API.Failure)
+
+            func create(_ organization: GitHub.API.Organization.Name, _ repository: GitHub.API.Repository.Draft) async throws(GitHub.API.Failure) -> GitHub.API.Repository.Metadata
         }
     }
 }
