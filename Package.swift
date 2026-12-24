@@ -175,7 +175,7 @@ let package = Package(
                 .product(name: "HTTP", package: "http"),
                 .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "IETF RFC 3339", package: "ietf-rfc-3339", condition: .when(traits: ["HTTPClient"])),
-                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648", condition: .when(traits: ["App"])),
                 .product(name: "IETF RFC 7515", package: "ietf-rfc-7515", condition: .when(traits: ["App"])),
                 .product(name: "IETF RFC 8017", package: "ietf-rfc-8017", condition: .when(traits: ["App"])),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
