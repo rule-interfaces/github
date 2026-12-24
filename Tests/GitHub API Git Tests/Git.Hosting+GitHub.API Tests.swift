@@ -89,6 +89,16 @@
         }
 
         @Test
+        func `a moment outside the years 0 to 9999 is refused, not asked as another moment`() async throws {
+            let hosting = Git.Hosting(Self.fake)
+            let since = Time.Instant(secondsSinceUnixEpoch: 253_402_300_800)
+
+            await #expect(throws: Git.Hosting.Failure.unknown) {
+                try await hosting.commits(in: Self.repository, since: since, limit: Cardinal(2))
+            }
+        }
+
+        @Test
         func `a GitHub failure is a hosting failure`() async throws {
             let hosting = Git.Hosting(Self.fake)
             let other = Git.Hosting.Owner(name: "nobody")

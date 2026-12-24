@@ -42,9 +42,15 @@
             limit: Cardinal,
             over github: GitHub.API
         ) async throws(Git.Hosting.Failure) -> [Git.Commit] {
+            let from: IETF.RFC.`3339`.DateTime?
+            do throws(IETF.RFC.`3339`.DateTime.Error) {
+                from = if let since { try IETF.RFC.`3339`.DateTime(since) } else { nil }
+            } catch {
+                throw .unknown
+            }
             var request: GitHub.API.Commit.Page? = GitHub.API.Commit.Page(
                 repository: GitHub.API.Repository.Slug(owner: .init(repository.owner.name), name: .init(repository.name)),
-                since: since.map(IETF.RFC.`3339`.DateTime.init),
+                since: from,
                 page: .first,
                 size: .maximum
             )

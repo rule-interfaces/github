@@ -36,7 +36,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/coder", branch: "main"),
         .package(url: "https://github.com/rule-codes/either", branch: "main"),
         .package(url: "https://github.com/rule-codes/email", branch: "main"),
-        .package(url: "https://github.com/rule-codes/calendar", branch: "main", traits: ["Gregorian"]),
         .package(url: "https://github.com/rule-codes/environment", branch: "main"),
         .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
         .package(
@@ -250,7 +249,6 @@ let package = Package(
             name: "GitHub API Git",
             dependencies: [
                 .target(name: "GitHub API"),
-                .product(name: "Calendar Gregorian", package: "calendar", condition: .when(traits: ["Git"])),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Git"])),
                 .product(name: "Either", package: "either", condition: .when(traits: ["Git"])),
                 .product(name: "Git", package: "git", condition: .when(traits: ["Git"])),
