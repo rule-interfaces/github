@@ -11,7 +11,7 @@
         public static func client(
             token: String,
             agent: String,
-            version: GitHub.Version,
+            version: GitHub.API.Version,
             over client: HTTP.Client
         ) throws(IETF.RFC.`9110`.Field.Error) -> HTTP.Client {
             let agent = IETF.RFC.`9110`.Field(name: .init(unchecked: "User-Agent"), value: try .init(agent))
@@ -26,7 +26,7 @@
                 .origin(IETF.RFC.`3986`.URI(unchecked: "https://api.github.com"))
                 .bearer(bearer)
                 .header(IETF.RFC.`9110`.Field(name: .init(unchecked: "Accept"), value: try .init("application/vnd.github+json")))
-                .header(IETF.RFC.`9110`.Field(name: GitHub.Version.field, value: try .init(version.description)))
+                .header(IETF.RFC.`9110`.Field(name: GitHub.API.Version.field, value: try .init(version.description)))
                 .header(agent)
             let web =
                 client

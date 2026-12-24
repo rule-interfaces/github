@@ -5,7 +5,7 @@
     import Time
 
     extension Git.Commit {
-        public init(_ commit: GitHub.Commit) {
+        public init(_ commit: GitHub.API.Commit) {
             self.init(
                 id: commit.sha,
                 message: commit.message,

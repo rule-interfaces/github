@@ -25,7 +25,7 @@ extension GitHub.API {
 }
 
 extension GitHub.API.Test.Unit {
-    static let slug = GitHub.Repository.Slug(owner: "rule-codes", name: "github")
+    static let slug = GitHub.API.Repository.Slug(owner: "rule-codes", name: "github")
 
     func printed(_ call: GitHub.API.Call) throws -> HTTP.Router.Request {
         let request = try GitHub.API.router.request(for: call)
@@ -43,7 +43,7 @@ extension GitHub.API.Test.Unit {
 
     @Test
     func `each call of a repository is printed under its owner and name`() throws {
-        let path = try #require(GitHub.Repository.Path(segments: ["Sources", "GitHub"]))
+        let path = try #require(GitHub.API.Repository.Path(segments: ["Sources", "GitHub"]))
         let stargazers = try printed(.repositories(.stargazers(.init(owner: "rule-codes", repository: "github", page: .first))))
 
         #expect(try printed(.repositories(.metadata(Self.slug))).target.reference == "/repos/rule-codes/github")
@@ -122,7 +122,7 @@ extension GitHub.API.Test.Unit {
 
     @Test
     func `a workflow's runs are a page of a list`() throws {
-        let size = try #require(GitHub.Page.Size(rawValue: 20))
+        let size = try #require(GitHub.API.Page.Size(rawValue: 20))
         let runs = try printed(.workflows(.runs(.init(repository: Self.slug, workflow: .file("census.yml"), size: size))))
 
         #expect(runs.method == .get)
@@ -177,7 +177,7 @@ extension GitHub.API.Test.Unit {
 
     @Test
     func `the OAuth authorization address is built with every value escaped`() throws {
-        let authorization = GitHub.OAuth.Authorization(
+        let authorization = GitHub.API.OAuth.Authorization(
             client: "Iv1.abc",
             redirect: .init(unchecked: "https://rule.codes/callback"),
             scopes: ["read:user", "user:email"],
@@ -194,7 +194,7 @@ extension GitHub.API.Test.Unit {
     @Test
     func `the OAuth authorization address carries a PKCE challenge, and the exchange its verifier`() throws {
         let challenge = try IETF.RFC.`7636`.Code.Challenge("E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM", method: .s256)
-        let authorization = GitHub.OAuth.Authorization(
+        let authorization = GitHub.API.OAuth.Authorization(
             client: "Iv1.abc",
             redirect: .init(unchecked: "https://rule.codes/callback"),
             scopes: ["user:email"],
@@ -211,7 +211,7 @@ extension GitHub.API.Test.Unit {
 }
 
 extension GitHub.API.Test.Integration {
-    static let slug = GitHub.Repository.Slug(owner: "rule-codes", name: "github")
+    static let slug = GitHub.API.Repository.Slug(owner: "rule-codes", name: "github")
 
     static func response(_ status: IETF.RFC.`9110`.Status, _ body: String, headers: [(String, String)] = []) -> HTTP.Router.Response {
         var response = HTTP.Router.Response(status: status)
@@ -249,14 +249,14 @@ extension GitHub.API.Test.Integration {
             Self.response(.ok, #"{"name":"main","commit":{"sha":"abc0abc0abc0abc0abc0abc0abc0abc0abc0abc0","commit":{"tree":{"sha":"def"}}}}"#)
         })
 
-        #expect(try await github.branches.head(Self.slug, name: "main") == GitHub.Branch.Head(name: "main", commit: try Git.Object.ID("abc0abc0abc0abc0abc0abc0abc0abc0abc0abc0"), tree: "def"))
+        #expect(try await github.branches.head(Self.slug, name: "main") == GitHub.API.Branch.Head(name: "main", commit: try Git.Object.ID("abc0abc0abc0abc0abc0abc0abc0abc0abc0abc0"), tree: "def"))
     }
 
     @Test(.timeLimit(.minutes(1)))
     func `a refusal keeps GitHub's message and the status`() async {
         let github = GitHub.API(sending: Self.pages)
 
-        await #expect(throws: GitHub.Failure.refused(.init(message: "Not Found", documentation: "https://docs.github.com"), .notFound)) {
+        await #expect(throws: GitHub.API.Failure.refused(.init(message: "Not Found", documentation: "https://docs.github.com"), .notFound)) {
             try await github.repositories.metadata(Self.slug)
         }
     }
@@ -291,7 +291,7 @@ extension GitHub.API.Test.Integration {
                     + #""nodes":[{"databaseId":1,"name":"a","visibility":"PUBLIC","isArchived":false,"isEmpty":false,"description":"A"},{"databaseId":2,"name":"b","visibility":"PRIVATE","isArchived":true,"isEmpty":true,"description":null}]}}}}"#
             )
         })
-        let request = GitHub.Owner.Repositories(owner: "rule-codes")
+        let request = GitHub.API.Owner.Repositories(owner: "rule-codes")
         let page = try await github.owners.repositories(request)
 
         #expect(page.kind == .organization)
@@ -302,7 +302,7 @@ extension GitHub.API.Test.Integration {
                 .init(id: 2, name: "b", visibility: .private, archived: true, empty: true, description: nil),
             ]
         )
-        #expect(request.next(after: page) == GitHub.Owner.Repositories(owner: "rule-codes", after: "c2"))
+        #expect(request.next(after: page) == GitHub.API.Owner.Repositories(owner: "rule-codes", after: "c2"))
     }
 
     @Test(.timeLimit(.minutes(1)))
@@ -311,7 +311,7 @@ extension GitHub.API.Test.Integration {
         let failing = GitHub.API(sending: { _ in Self.response(.ok, #"{"errors":[{"type":"FORBIDDEN","message":"No."}]}"#) })
 
         #expect(try await unknown.owners.repositories(.init(owner: "nobody")).kind == nil)
-        await #expect(throws: GitHub.Failure.query([.init(message: "No.", type: "FORBIDDEN")])) {
+        await #expect(throws: GitHub.API.Failure.query([.init(message: "No.", type: "FORBIDDEN")])) {
             try await failing.owners.repositories(.init(owner: "nobody"))
         }
     }
@@ -320,8 +320,8 @@ extension GitHub.API.Test.Integration {
     func `the walk reads the next page from the Link header`() async throws {
         let github = GitHub.API(sending: Self.pages)
         let limit = try #require(Operation.Walk.Limit(pages: 10, items: 100))
-        let first = GitHub.Organization.Repositories(organization: "rule-codes", type: .all, page: .first, size: try #require(.init(rawValue: 2)))
-        let repositories = try await GitHub.Organizations.Repositories.walk(on: github.organizations, from: first, limit: limit)
+        let first = GitHub.API.Organization.Repositories(organization: "rule-codes", type: .all, page: .first, size: try #require(.init(rawValue: 2)))
+        let repositories = try await GitHub.API.Organizations.Repositories.walk(on: github.organizations, from: first, limit: limit)
 
         #expect(repositories.map(\.name.underlying) == ["a", "b", "b", "c"])
     }
@@ -351,8 +351,8 @@ extension GitHub.API.Test.Integration {
             }
         })
         let limit = try #require(Operation.Walk.Limit(pages: 10, items: 100))
-        let first = GitHub.Commit.Page(repository: Self.slug, size: try #require(.init(rawValue: 2)))
-        let commits = try await GitHub.Repositories.Commits.walk(on: github.repositories, from: first, limit: limit)
+        let first = GitHub.API.Commit.Page(repository: Self.slug, size: try #require(.init(rawValue: 2)))
+        let commits = try await GitHub.API.Repositories.Commits.walk(on: github.repositories, from: first, limit: limit)
 
         #expect(commits.map(\.sha.rawValue) == ["c", "b", "a"].map { Self.id($0) })
         #expect(commits.map(\.message) == ["m c", "m b", "m a"])
@@ -362,10 +362,10 @@ extension GitHub.API.Test.Integration {
     func `the traversal keeps the first of each duplicate`() async throws {
         let github = GitHub.API(sending: Self.pages)
         let limit = try #require(Operation.Walk.Limit(pages: 10, items: 100))
-        let first = GitHub.Organization.Repositories(organization: "rule-codes", type: .all, page: .first, size: try #require(.init(rawValue: 2)))
-        let repositories = try await GitHub.Traversal.walk(
+        let first = GitHub.API.Organization.Repositories(organization: "rule-codes", type: .all, page: .first, size: try #require(.init(rawValue: 2)))
+        let repositories = try await GitHub.API.Traversal.walk(
             github.organizations,
-            GitHub.Organizations.Repositories.self,
+            GitHub.API.Organizations.Repositories.self,
             from: first,
             limit: limit,
             duplicate: .first
@@ -380,7 +380,7 @@ extension GitHub.API.Test.Integration {
             Self.response(.ok, #"{"error":"bad_verification_code","error_description":"The code passed is incorrect or expired."}"#)
         })
 
-        await #expect(throws: GitHub.Failure.forbidden(.init(error: "bad_verification_code", detail: "The code passed is incorrect or expired.", uri: nil))) {
+        await #expect(throws: GitHub.API.Failure.forbidden(.init(error: "bad_verification_code", detail: "The code passed is incorrect or expired.", uri: nil))) {
             try await github.oauth.exchange(.init(client: "c", secret: "s", code: "x"))
         }
     }
@@ -391,7 +391,7 @@ extension GitHub.API.Test.Integration {
             Self.response(.ok, #"{"data":null,"errors":[{"type":"FORBIDDEN","message":"no access"}]}"#)
         })
 
-        await #expect(throws: GitHub.Failure.query([.init(message: "no access", type: "FORBIDDEN")])) {
+        await #expect(throws: GitHub.API.Failure.query([.init(message: "no access", type: "FORBIDDEN")])) {
             try await github.projects.add(.init(project: "PVT_1", content: "I_1"))
         }
     }
@@ -413,7 +413,7 @@ extension GitHub.API.Test.Integration {
 
         #expect(try await yes.repositories.collaborator(Self.slug, login: "octocat") == true)
         #expect(try await no.repositories.collaborator(Self.slug, login: "octocat") == false)
-        await #expect(throws: GitHub.Failure.self) {
+        await #expect(throws: GitHub.API.Failure.self) {
             _ = try await denied.repositories.collaborator(Self.slug, login: "octocat")
         }
     }
@@ -422,7 +422,7 @@ extension GitHub.API.Test.Integration {
     func `adding a collaborator answers 201 an invitation and 204 a collaborator already`() async throws {
         let invited = GitHub.API(sending: { _ in Self.response(.created, #"{"id":1}"#) })
         let existing = GitHub.API(sending: { _ in Self.response(.noContent, "") })
-        let grant = GitHub.Repository.Collaborator.Grant(permission: .push)
+        let grant = GitHub.API.Repository.Collaborator.Grant(permission: .push)
 
         #expect(try await invited.repositories.invite(Self.slug, login: "octocat", grant) == .invited)
         #expect(try await existing.repositories.invite(Self.slug, login: "octocat", grant) == .existing)

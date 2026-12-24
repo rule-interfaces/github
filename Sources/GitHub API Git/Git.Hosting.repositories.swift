@@ -23,10 +23,10 @@
 
         static func repositories(of owner: Git.Hosting.Owner, over github: GitHub.API) async throws(Git.Hosting.Failure) -> [Git.Repository] {
             guard let limit = Operation.Walk.Limit(pages: 1_000, items: 100_000) else { throw .unknown }
-            let first = GitHub.Organization.Repositories(organization: .init(owner.name), type: .all, page: .first, size: .maximum)
-            let summaries: [GitHub.Repository.Summary]
-            do throws(Either<GitHub.Failure, Operation.Walk.Error>) {
-                summaries = try await GitHub.Organizations.Repositories.walk(on: github.organizations, from: first, limit: limit)
+            let first = GitHub.API.Organization.Repositories(organization: .init(owner.name), type: .all, page: .first, size: .maximum)
+            let summaries: [GitHub.API.Repository.Summary]
+            do throws(Either<GitHub.API.Failure, Operation.Walk.Error>) {
+                summaries = try await GitHub.API.Organizations.Repositories.walk(on: github.organizations, from: first, limit: limit)
             } catch {
                 switch error {
                 case .left(let failure): throw Git.Hosting.Failure(failure)
@@ -42,8 +42,8 @@
             limit: Cardinal,
             over github: GitHub.API
         ) async throws(Git.Hosting.Failure) -> [Git.Commit] {
-            var request: GitHub.Commit.Page? = GitHub.Commit.Page(
-                repository: GitHub.Repository.Slug(owner: .init(repository.owner.name), name: .init(repository.name)),
+            var request: GitHub.API.Commit.Page? = GitHub.API.Commit.Page(
+                repository: GitHub.API.Repository.Slug(owner: .init(repository.owner.name), name: .init(repository.name)),
                 since: since.map(IETF.RFC.`3339`.DateTime.init),
                 page: .first,
                 size: .maximum
@@ -51,8 +51,8 @@
             var commits: [Git.Commit] = []
             var count = Cardinal.zero
             while let page = request, count < limit {
-                let list: GitHub.List<GitHub.Commit.Page, GitHub.Commit>
-                do throws(GitHub.Failure) {
+                let list: GitHub.API.List<GitHub.API.Commit.Page, GitHub.API.Commit>
+                do throws(GitHub.API.Failure) {
                     list = try await github.repositories.commits(page)
                 } catch {
                     throw Git.Hosting.Failure(error)

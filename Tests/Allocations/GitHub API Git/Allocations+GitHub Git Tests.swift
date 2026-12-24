@@ -16,7 +16,7 @@
             } catch {
                 return
             }
-            let commit = GitHub.Commit(
+            let commit = GitHub.API.Commit(
                 sha: "0123456789012345678901234567890123456789",
                 node: "a",
                 parents: [],

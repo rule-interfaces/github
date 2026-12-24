@@ -6,15 +6,15 @@ extension GitHub {
     @Interface
     @frozen public struct API: API.Interface, Sendable {
         public protocol Interface {
-            var organizations: GitHub.Organizations { get }
-            var owners: GitHub.Owners { get }
-            var repositories: GitHub.Repositories { get }
-            var branches: GitHub.Branches { get }
-            var issues: GitHub.Issues { get }
-            var workflows: GitHub.Workflows { get }
-            var user: GitHub.User.API { get }
-            var projects: GitHub.Projects { get }
-            var oauth: GitHub.OAuth.API { get }
+            var organizations: GitHub.API.Organizations { get }
+            var owners: GitHub.API.Owners { get }
+            var repositories: GitHub.API.Repositories { get }
+            var branches: GitHub.API.Branches { get }
+            var issues: GitHub.API.Issues { get }
+            var workflows: GitHub.API.Workflows { get }
+            var user: GitHub.API.User.API { get }
+            var projects: GitHub.API.Projects { get }
+            var oauth: GitHub.API.OAuth.API { get }
         }
     }
 }
