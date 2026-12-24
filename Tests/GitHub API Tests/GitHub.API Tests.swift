@@ -47,6 +47,7 @@ extension GitHub.API.Test.Unit {
         let stargazers = try printed(.repositories(.stargazers(.init(owner: "rule-codes", repository: "github", page: .first))))
 
         #expect(try printed(.repositories(.metadata(Self.slug))).target.reference == "/repos/rule-codes/github")
+        #expect(try printed(.repositories(.identified(42))).target.reference == "/repositories/42")
         #expect(try printed(.repositories(.content(Self.slug, path: path))).target.reference == "/repos/rule-codes/github/contents/Sources/GitHub")
         #expect(stargazers.target.reference == "/repos/rule-codes/github/stargazers?page=1")
         #expect(stargazers.headers[.init(unchecked: "Accept")].first?.text == "application/vnd.github.star+json")

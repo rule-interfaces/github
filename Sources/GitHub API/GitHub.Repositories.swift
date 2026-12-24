@@ -8,6 +8,8 @@ extension GitHub {
         public protocol Interface {
             func metadata(_ repository: GitHub.Repository.Slug) async throws(GitHub.Failure) -> GitHub.Repository.Metadata
 
+            func identified(_ id: GitHub.Repository.ID) async throws(GitHub.Failure) -> GitHub.Repository.Metadata
+
             func content(
                 _ repository: GitHub.Repository.Slug,
                 path: GitHub.Repository.Path

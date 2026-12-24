@@ -76,7 +76,10 @@ extension GitHub.Webhook {
     }
 
     static func repository(_ json: JSON) -> GitHub.Repository.Slug? {
-        let name = String(json["repository"]["full_name"])
+        slug(String(json["repository"]["full_name"]))
+    }
+
+    static func slug(_ name: String) -> GitHub.Repository.Slug? {
         let parts = name.split(separator: "/", omittingEmptySubsequences: false)
         guard parts.count == 2, parts.allSatisfy(segment), parts[1] != ".", parts[1] != ".." else { return nil }
         return GitHub.Repository.Slug(name)

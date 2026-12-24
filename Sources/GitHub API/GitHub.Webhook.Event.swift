@@ -29,6 +29,7 @@ extension GitHub.Webhook.Event {
     public static var push: Self { "push" }
     public static var issues: Self { "issues" }
     public static var run: Self { "workflow_run" }
+    public static var repository: Self { "repository" }
 
     public static var field: IETF.RFC.`9110`.Field.Name { .init(unchecked: "X-GitHub-Event") }
 }

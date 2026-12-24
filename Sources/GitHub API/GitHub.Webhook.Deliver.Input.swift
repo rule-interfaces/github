@@ -22,4 +22,10 @@ extension GitHub.Webhook.Deliver.Input {
         guard event == .issues, let issue = GitHub.Webhook.Issue(body) else { throw .unreadable }
         return issue
     }
+
+    public func repository(secret: String) throws(GitHub.Webhook.Failure) -> GitHub.Webhook.Repository {
+        try verify(secret: secret)
+        guard event == .repository, let repository = GitHub.Webhook.Repository(body) else { throw .unreadable }
+        return repository
+    }
 }
