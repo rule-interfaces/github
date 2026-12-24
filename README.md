@@ -14,6 +14,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "GitHub API CLI", package: "github-api")`
 - `.product(name: "GitHub API HTTP Client", package: "github-api")`
 - `.product(name: "GitHub API Git", package: "github-api")`
+- `.product(name: "GitHub API Identity", package: "github-api")`
 
 ## Products
 
@@ -22,6 +23,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `GitHub API CLI` (library)
 - `GitHub API HTTP Client` (library)
 - `GitHub API Git` (library)
+- `GitHub API Identity` (library)
 
 ## Traits
 
@@ -29,6 +31,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `CLI`
 - `Git`
 - `HTTPClient`
+- `Identity`
 
 ## Platforms
 

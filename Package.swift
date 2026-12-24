@@ -17,12 +17,17 @@ let package = Package(
         .library(name: "GitHub API CLI", targets: ["GitHub API CLI"]),
         .library(name: "GitHub API HTTP Client", targets: ["GitHub API HTTP Client"]),
         .library(name: "GitHub API Git", targets: ["GitHub API Git"]),
+        .library(name: "GitHub API Identity", targets: ["GitHub API Identity"]),
     ],
     traits: [
         .trait(name: "App", description: "A GitHub App's installation tokens, signed with a key given as a value, or read from a file or the keychain"),
         .trait(name: "CLI", description: "A transport that sends GitHub's requests through the GitHub command line, gh api"),
         .trait(name: "Git", description: "GitHub API Git, which answers git's Git.Hosting over GitHub.API"),
         .trait(name: "HTTPClient", description: "GitHub clients that send their requests over swift-http-client"),
+        .trait(
+            name: "Identity",
+            description: "GitHub API Identity, which asks for the identity token of a workflow run and checks one against GitHub's published keys"
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/async", branch: "main"),
@@ -51,12 +56,20 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-5958", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-7468", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-7515", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-7517", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-7518", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-7519", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-7636", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-8017", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-8288", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6750", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
+        .package(
+            url: "https://github.com/rule-codes/ietf-rfc-9111",
+            branch: "main",
+            traits: [.trait(name: "Coder", condition: .when(traits: ["Identity"]))]
+        ),
         .package(url: "https://github.com/rule-codes/iana-media-types", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-8824-1", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-8825-1", branch: "main"),
@@ -262,6 +275,44 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "Time", package: "time", condition: .when(traits: ["Git"])),
+            ]
+        ),
+        .target(
+            name: "GitHub API Identity",
+            dependencies: [
+                .target(name: "GitHub API"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Identity"])),
+                .product(name: "Git", package: "git", condition: .when(traits: ["Identity"])),
+                .product(name: "HTTP", package: "http", condition: .when(traits: ["Identity"])),
+                .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["Identity"])),
+                .product(name: "JSON", package: "json", condition: .when(traits: ["Identity"])),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["Identity"])),
+                .product(name: "IETF RFC 6750", package: "ietf-rfc-6750", condition: .when(traits: ["Identity"])),
+                .product(name: "IETF RFC 7517", package: "ietf-rfc-7517", condition: .when(traits: ["Identity"])),
+                .product(name: "IETF RFC 7518", package: "ietf-rfc-7518", condition: .when(traits: ["Identity"])),
+                .product(name: "IETF RFC 7519", package: "ietf-rfc-7519", condition: .when(traits: ["Identity"])),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259", condition: .when(traits: ["Identity"])),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["Identity"])),
+                .product(name: "IETF RFC 9111", package: "ietf-rfc-9111", condition: .when(traits: ["Identity"])),
+                .product(name: "Time", package: "time", condition: .when(traits: ["Identity"])),
+            ]
+        ),
+        .testTarget(
+            name: "GitHub API Identity Tests",
+            dependencies: [
+                .target(name: "GitHub API"),
+                .target(name: "GitHub API Identity"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Identity"])),
+                .product(name: "Git", package: "git", condition: .when(traits: ["Identity"])),
+                .product(name: "HTTP", package: "http", condition: .when(traits: ["Identity"])),
+                .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["Identity"])),
+                .product(name: "IETF RFC 7515", package: "ietf-rfc-7515", condition: .when(traits: ["Identity"])),
+                .product(name: "IETF RFC 7517", package: "ietf-rfc-7517", condition: .when(traits: ["Identity"])),
+                .product(name: "IETF RFC 7518", package: "ietf-rfc-7518", condition: .when(traits: ["Identity"])),
+                .product(name: "IETF RFC 7519", package: "ietf-rfc-7519", condition: .when(traits: ["Identity"])),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259", condition: .when(traits: ["Identity"])),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["Identity"])),
+                .product(name: "Time", package: "time", condition: .when(traits: ["Identity"])),
             ]
         ),
     ],
