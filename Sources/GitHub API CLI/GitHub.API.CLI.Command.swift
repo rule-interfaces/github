@@ -32,7 +32,7 @@
         private mutating func read(long argument: Swift.String, then rest: inout ArraySlice<Swift.String>) {
             if let equals = argument.firstIndex(of: "=") {
                 flags.append((Swift.String(argument[..<equals]), Swift.String(argument[argument.index(after: equals)...])))
-            } else if !switches.contains(argument), let value = rest.popFirst() {
+            } else if !switches.contains(argument), let value = Self.value(of: argument, from: &rest) {
                 flags.append((argument, value))
             }
         }
@@ -45,11 +45,21 @@
                 if letters.first == "=" { letters = letters.dropFirst() }
                 if !letters.isEmpty {
                     flags.append((name, Swift.String(letters)))
-                } else if let value = rest.popFirst() {
+                } else if let value = Self.value(of: name, from: &rest) {
                     flags.append((name, value))
                 }
                 return
             }
+        }
+
+        private static func value(of flag: Swift.String, from rest: inout ArraySlice<Swift.String>) -> Swift.String? {
+            guard let next = rest.first, valued.contains(flag) || !namesRepository(next) else { return nil }
+            return rest.popFirst()
+        }
+
+        private static func namesRepository(_ argument: Swift.String) -> Swift.Bool {
+            if argument == "--repo" || argument.hasPrefix("--repo=") { return true }
+            return argument.hasPrefix("-R") && !argument.contains(where: \.isWhitespace)
         }
 
         private mutating func read(word: Swift.String) {
@@ -58,12 +68,20 @@
                 path = ["pr", "checkout"]
 
             case 0:
-                path = [word]
+                switch word {
+                case "agent", "agents", "agent-tasks": path = ["agent-task"]
+                case "at": path = ["attestation"]
+                case "cs": path = ["codespace"]
+                case "ext", "extensions": path = ["extension"]
+                case "rs": path = ["ruleset"]
+                default: path = [word]
+                }
 
-            case 1 where !["api", "browse", "status"].contains(path[0]):
+            case 1 where !["accessibility", "api", "browse", "copilot", "status"].contains(path[0]):
                 switch word {
                 case "ls": path.append("list")
                 case "new": path.append("create")
+                case "remove" where ["secret", "variable"].contains(path[0]): path.append("delete")
                 default: path.append(word)
                 }
 
@@ -75,29 +93,54 @@
         private var switches: Swift.Set<Swift.String> {
             let own: Swift.String
             switch path.joined(separator: " ") {
+            case "accessibility", "agent-task list", "codespace list", "extension search", "issue list", "label list", "project view", "release view", "repo license", "repo view", "search code":
+                own = "-w --web"
+
+            case "agent-task create": own = "--follow"
+            case "agent-task view": own = "--follow --log -w --web"
+            case "alias delete": own = "--all"
+            case "alias import", "release upload": own = "--clobber"
+            case "alias set": own = "--clobber -s --shell"
             case "api": own = "-i --include --paginate --silent --slurp --verbose"
+            case "attestation trusted-root": own = "--verify-only"
+            case "attestation verify": own = "--bundle-from-oci --deny-self-hosted-runners --no-public-good"
+            case "auth login": own = "-c --clipboard --insecure-storage --skip-ssh-key -w --web --with-token"
+            case "auth refresh": own = "-c --clipboard --insecure-storage --reset-scopes"
+            case "auth status": own = "-a --active --show-token -t"
 
             case "browse":
                 own = "-a --actions --blame -n --no-browser -p --projects -r --releases -s --settings -w --wiki"
 
-            case "cache delete": own = "-a --all"
-            case "issue create": own = "-e --editor -w --web"
+            case "cache delete", "run list", "workflow list": own = "-a --all"
+            case "codespace code": own = "--insiders -w --web"
+            case "codespace cp": own = "-e --expand -r --recursive"
+            case "codespace create": own = "--default-permissions -s --status -w --web"
+            case "codespace delete": own = "--all -f --force"
+            case "codespace logs": own = "-f --follow"
+            case "codespace rebuild": own = "--full"
+            case "codespace ssh": own = "--config -d --debug"
+            case "copilot": own = "--remove"
+            case "extension browse": own = "--debug -s --single-column"
+            case "extension install", "repo sync", "run cancel": own = "--force"
+            case "extension upgrade": own = "--all --dry-run --force"
+            case "gist create": own = "-p --public -w --web"
+            case "gist delete", "issue delete", "label delete", "repo delete": own = "--yes"
+            case "gist list": own = "--include-content --public --secret"
+            case "gist view": own = "--files -r --raw -w --web"
+
+            case "gpg-key delete", "release delete-asset", "repo archive", "repo rename", "repo unarchive", "ssh-key delete":
+                own = "-y --yes"
 
             case "issue comment", "pr comment":
-                own = "--create-if-none --delete-last --edit-last -e --editor -w --web --yes"
+                own = "--create-if-none --delete-last -e --edit-last --editor -w --web --yes"
 
-            case "issue delete": own = "--yes"
+            case "issue create": own = "-e --editor -w --web"
             case "issue develop": own = "-c --checkout -l --list"
             case "issue edit", "pr edit": own = "--remove-milestone"
-
-            case "issue list", "label list", "project list", "project view", "repo license view":
-                own = "--closed -w --web"
-
             case "issue view", "pr view": own = "-c --comments -w --web"
             case "label clone", "label create": own = "-f --force"
-            case "label delete": own = "--yes"
             case "pr checkout": own = "--detach -f --force --recurse-submodules"
-            case "pr checks": own = "--fail-fast --required --watch -w --web"
+            case "pr checks": own = "--fail-fast --required -w --watch --web"
             case "pr close": own = "-d --delete-branch"
 
             case "pr create":
@@ -106,33 +149,29 @@
             case "pr diff": own = "--name-only --patch -w --web"
             case "pr list": own = "-d --draft -w --web"
             case "pr merge": own = "--admin --auto -d --delete-branch --disable-auto -m --merge -r --rebase -s --squash"
-            case "pr ready", "project close", "project mark-template": own = "--undo"
+            case "pr ready", "project close", "project item-archive", "project mark-template": own = "--undo"
             case "pr revert": own = "-d --draft"
             case "pr review": own = "-a --approve -c --comment -r --request-changes"
             case "pr status": own = "-c --conflict-status"
             case "pr update-branch": own = "--rebase"
             case "project copy": own = "--drafts"
-            case "project item-archive": own = "--undo"
             case "project item-edit": own = "--clear"
+            case "project list": own = "--closed -w --web"
 
             case "release create":
                 own = "-d --draft --fail-on-no-commits --generate-notes --latest --notes-from-tag -p --prerelease --verify-tag"
 
             case "release delete": own = "--cleanup-tag -y --yes"
-            case "release delete-asset", "repo archive", "repo rename", "repo unarchive": own = "-y --yes"
             case "release download": own = "--clobber --skip-existing"
             case "release edit": own = "--draft --latest --prerelease --verify-tag"
             case "release list": own = "--exclude-drafts --exclude-pre-releases"
-            case "release upload": own = "--clobber"
-            case "release view", "repo view": own = "-w --web"
             case "repo autolink": own = "-n --numeric -w --web --yes"
             case "repo clone": own = "--no-upstream"
 
             case "repo create":
                 own = "--add-readme -c --clone --disable-issues --disable-wiki --include-all-branches --internal --private --public --push"
 
-            case "repo delete": own = "--yes"
-            case "repo deploy-key": own = "-w --allow-write"
+            case "repo deploy-key": own = "--allow-write -w"
 
             case "repo edit":
                 own =
@@ -141,14 +180,11 @@
             case "repo fork": own = "--clone --default-branch-only --remote"
             case "repo list": own = "--archived --fork --no-archived --source"
             case "repo set-default": own = "-u --unset -v --view"
-            case "repo sync", "run cancel": own = "--force"
             case "ruleset check": own = "--default -w --web"
             case "ruleset list", "ruleset view": own = "-p --parents -w --web"
-            case "run list", "workflow list": own = "-a --all"
             case "run rerun": own = "-d --debug --failed"
             case "run view": own = "--exit-status --log --log-failed -v --verbose -w --web"
             case "run watch": own = "--compact --exit-status"
-            case "search code": own = "-w --web"
             case "search commits": own = "--merge -w --web"
 
             case "search issues":
@@ -166,6 +202,40 @@
             }
             return Swift.Set(own.split(separator: " ").map { Swift.String($0) } + ["--help"])
         }
+    }
+
+    extension GitHub.API.CLI.Command {
+        private static let valued: Swift.Set<Swift.String> = Swift.Set(
+            """
+                -A -B -D -F -H -L -O -R -S -T -X -a --add --add-assignee --add-label --add-project
+                --add-reviewer --add-topic --app --archive --assignee --attempt --author --author-date
+                --author-email --author-name -b --base --body --body-file --branch --branch-repo --bundle -c
+                --cache --cert-identity --cert-identity-regex --cert-oidc-issuer --checks --closed --codespace
+                --color --comment --commenter --comments --commit --committer --committer-date
+                --committer-email --committer-name --created --custom-agent --custom-trusted-root -d
+                --data-type --date --days --debug-file --default-branch --desc --description
+                --devcontainer-path --digest-alg --dir --discussion-category --display-name --duplicate-of -e
+                --env --env-file --event --exclude --extension -f --field --field-id --filename --filter
+                --followers --force --fork-name --forks --format --from-file -g --git-protocol --gitignore
+                --good-first-issues -h --hash --head --header --help-wanted-issues --homepage --host
+                --hostname -i --id --idle-timeout --include-forks --input --interactions --interval --involves
+                --iteration-id -j --job --jq --json -k --key -l --label --language --license --limit
+                --location -m --machine --match --match-head-commit --mention --mentions --merged-at --method
+                --milestone -n --name --notes --notes-file --notes-start-tag --number --number-topics -o
+                --order --org --output --owner -p --parent --pattern --pin --precompiled --predicate-type
+                --preview --profile --project --project-id -q --query -r --raw-field --reactions --readme
+                --reason --recover --ref --remote --remote-name --remove --remove-assignee --remove-label
+                --remove-project --remove-reviewer --remove-scopes --remove-topic --repo --repo-owner --repos
+                --retention-period --review --review-requested --reviewed-by --reviewer -s --scopes --search
+                --server-port --shell --signer-digest --signer-repo --signer-workflow
+                --single-select-option-id --single-select-options --size --sort --source --source-digest
+                --source-owner --source-ref --squash-merge-commit-message --stars --state --status --subject
+                --succeed-on-no-caches -t --tag --target --target-owner --team --team-mentions --template
+                --text --title --topic --tree --tuf-root --tuf-url --type -u --updated --upstream-remote-name
+                --url --user -v --visibility -w --workflow
+            """
+            .split(whereSeparator: \.isWhitespace).map { Swift.String($0) }
+        )
     }
 
     extension GitHub.API.CLI.Command {

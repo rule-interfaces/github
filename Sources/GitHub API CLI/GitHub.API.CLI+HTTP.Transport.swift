@@ -20,6 +20,9 @@
                 throw .malformed("gh api takes a path, not \(request.target)")
             }
             if target.first == "/" { target.removeFirst() }
+            guard request.headers[.authorization].isEmpty else {
+                throw .malformed("gh authenticates itself: an Authorization header would stand on its command line")
+            }
             var arguments = command + ["api", "-i", "--method", "\(request.method)"]
             for field in request.headers {
                 arguments += ["-H", "\(field.name): \(field.value.text)"]

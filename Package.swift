@@ -207,6 +207,7 @@ let package = Package(
                 .product(name: "HTTP Router Interface", package: "http-router", condition: .when(traits: ["CLI"])),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["CLI"])),
                 .product(name: "Process", package: "process", condition: .when(traits: ["CLI"])),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["CLI"])),
                 .product(name: "Either", package: "either", condition: .when(platforms: [.windows], traits: ["CLI"])),
                 .product(name: "Thread", package: "thread", condition: .when(platforms: [.windows], traits: ["CLI"])),
             ]
@@ -214,17 +215,20 @@ let package = Package(
         .testTarget(
             name: "GitHub API CLI Tests",
             dependencies: [
+                .target(name: "GitHub API"),
                 .target(name: "GitHub API CLI"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "HTTP", package: "http"),
                 .product(name: "HTTP Router", package: "http-router"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+                .product(name: "Tagged", package: "tagged"),
             ]
         ),
         .target(
             name: "GitHub API HTTP Client",
             dependencies: [
                 .target(name: "GitHub API"),
+                .product(name: "GitHub", package: "github", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "HTTP", package: "http", condition: .when(traits: ["HTTPClient"])),

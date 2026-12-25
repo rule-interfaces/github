@@ -98,4 +98,23 @@
             }
         }
     }
+
+    extension GitHub.API.CLI.Test.Unit {
+        @Test(.timeLimit(.minutes(1)))
+        func `a request that carries a token is not sent, so no command line holds it`() async throws {
+            let github = GitHub.API.CLI(command: ["false"])
+            let request = HTTP.Router.Request(
+                method: .get,
+                target: .init(unchecked: "/user"),
+                headers: [try .init(name: "Authorization", value: "Bearer ghs_secret")]
+            )
+
+            let failure = await #expect(throws: GitHub.API.CLI.Error.self) { try await github.send(request) }
+
+            var shown = String(describing: failure) + String(reflecting: failure)
+            dump(failure, to: &shown)
+            #expect(!shown.contains("ghs_secret"))
+            #expect(failure == .malformed("gh authenticates itself: an Authorization header would stand on its command line"))
+        }
+    }
 #endif

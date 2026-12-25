@@ -50,7 +50,7 @@ extension GitHub.API.Test.Integration {
     }
 
     @Test(.timeLimit(.minutes(1)))
-    func `a refused security configuration is a failure and never none`() async {
+    func `a refused security configuration, in an answer written by hand, is a failure and never none`() async {
         let github = GitHub.API(sending: Self.configurations)
 
         await #expect(throws: GitHub.API.Failure.refused(.init(message: "Not Found", documentation: "https://docs.github.com/rest"), .notFound)) {

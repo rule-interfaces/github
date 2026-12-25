@@ -242,6 +242,53 @@
             #expect(!shown.contains("modulus") && !shown.contains("exponent"))
         }
 
+        static func shown(_ error: some Swift.Error) -> String {
+            var shown = String(describing: error) + String(reflecting: error)
+            dump(error, to: &shown)
+            return shown
+        }
+
+        static func secrets(_ fake: Fake) -> [String] {
+            let assertions = fake.bearers.withLock { $0.filter { $0.contains(".") } }
+            let parts = assertions.flatMap { $0.split(separator: ".").map { String($0) } }
+            let key = pkcs1.split(separator: "\n").filter { !$0.hasPrefix("-----") }.map { String($0) }
+            return assertions + parts + key + ["ghs_", "modulus", "exponent"]
+        }
+
+        @Test
+        func `the error of a refused token call holds no token, key or assertion`() async throws {
+            let fake = Fake()
+            let tokens = try Self.tokens(fake)
+            _ = try await tokens.token(for: "quill")
+            let failure = await #expect(throws: GitHub.API.Failure.self) { try await tokens.token(for: "nobody") }
+            let shown = Self.shown(try #require(failure))
+            #expect(!Self.secrets(fake).isEmpty)
+            #expect(Self.secrets(fake).allSatisfy { !shown.contains($0) })
+        }
+
+        @Test
+        func `the error of a failed token call holds no token, key or assertion`() async throws {
+            // SAFETY: each lock is held for one read or write by the client's answer and the test, and guards only the value it holds.
+            let sent = Mutex<[String]>([])
+            let client = HTTP.Client { request throws(HTTP.Client.Error) in
+                sent.withLock { $0.append(String(request.headers[.authorization].first?.text.dropFirst("Bearer ".count) ?? "")) }
+                throw .unreachable
+            }
+            let tokens = try GitHub.API.App.Tokens(identity: "42", key: .init(pem: Self.pkcs1), agent: "tests", version: "2022-11-28", over: client)
+            let failure = await #expect(throws: GitHub.API.Failure.self) { try await tokens.token(for: "quill") }
+            let shown = Self.shown(try #require(failure))
+            let assertion = try #require(sent.withLock { $0.first })
+            #expect(assertion.split(separator: ".").count == 3)
+            #expect(([assertion, "ghs_", "modulus", "exponent"] + assertion.split(separator: ".").map { String($0) }).allSatisfy { !shown.contains($0) })
+        }
+
+        @Test
+        func `the error of a key that cannot be read holds nothing of its text`() {
+            let body = "MIIEsecretsecretsecret"
+            let failure = #expect(throws: GitHub.API.App.Error.self) { try GitHub.API.App.Key(pem: Self.armoured("RSA PRIVATE KEY", body)) }
+            #expect(failure.map { !Self.shown($0).contains(body) } == true)
+        }
+
         @Test
         func `both armours of one key are the same key, and other text is refused`() throws {
             #expect(try GitHub.API.App.Key(pem: Self.pkcs1) == GitHub.API.App.Key(pem: Self.pkcs8))

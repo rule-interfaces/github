@@ -64,6 +64,13 @@
             ["secret", "list", "-R", "globex/rocket"],
             ["search", "issues", "crash", "--repo", "globex/rocket"],
             ["search", "code", "anvil", "-R", "globex/rocket"],
+            ["agent-task", "create", "x", "--follow", "-R", "globex/rocket"],
+            ["attestation", "verify", "f", "--deny-self-hosted-runners", "--repo", "globex/rocket"],
+            ["repo", "license", "view", "-w", "-R", "globex/rocket"],
+            ["at", "verify", "f", "--no-public-good", "-R", "globex/rocket"],
+            ["secret", "remove", "NAME", "-u", "-R", "globex/rocket"],
+            ["issue", "view", "7", "--a-flag-gh-does-not-have-yet", "--repo=globex/rocket"],
+            ["gist", "create", "--a-flag-gh-does-not-have-yet", "-Rglobex/rocket"],
         ])
         func `the repository of -R and --repo decides`(command: [String]) {
             #expect(Self.owners(command) == Self.one("globex"))
