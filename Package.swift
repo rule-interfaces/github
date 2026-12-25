@@ -44,7 +44,7 @@ let package = Package(
             traits: [.trait(name: "Interface", condition: .when(traits: ["HTTPClient"]))]
         ),
         .package(url: "https://github.com/rule-codes/git", branch: "main"),
-        .package(url: "https://github.com/rule-codes/github", branch: "main"),
+        .package(url: "https://github.com/rule-codes/github-publications", branch: "main"),
         .package(url: "https://github.com/rule-codes/http", branch: "main"),
         .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Interface", "JSON", "Either"]),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
@@ -87,7 +87,7 @@ let package = Package(
         .target(
             name: "GitHub API",
             dependencies: [
-                .product(name: "GitHub", package: "github"),
+                .product(name: "GitHub", package: "github-publications"),
                 .product(name: "Async Lifecycle", package: "async"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
@@ -229,7 +229,7 @@ let package = Package(
             name: "GitHub API HTTP Client",
             dependencies: [
                 .target(name: "GitHub API"),
-                .product(name: "GitHub", package: "github", condition: .when(traits: ["HTTPClient"])),
+                .product(name: "GitHub", package: "github-publications", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "HTTP", package: "http", condition: .when(traits: ["HTTPClient"])),
