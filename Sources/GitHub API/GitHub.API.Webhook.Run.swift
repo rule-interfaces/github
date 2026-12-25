@@ -1,8 +1,10 @@
 public import Git
 import JSON
+import Product_Macro
 
 extension GitHub.API.Webhook {
     // UNFROZEN: a GitHub API record; more of its fields may be read.
+    @Memberwise
     public struct Run: Equatable, Hashable, Sendable {
         public let action: String
         public let repository: GitHub.API.Repository.Slug
@@ -14,30 +16,6 @@ extension GitHub.API.Webhook {
         public let head: String
         public let event: String
         public let conclusion: String
-
-        public init(
-            action: String,
-            repository: GitHub.API.Repository.Slug,
-            private: Bool,
-            id: GitHub.API.Workflow.Run.ID,
-            workflow: String,
-            address: String,
-            branch: Git.Branch?,
-            head: String,
-            event: String,
-            conclusion: String
-        ) {
-            self.action = action
-            self.repository = repository
-            self.private = `private`
-            self.id = id
-            self.workflow = workflow
-            self.address = address
-            self.branch = branch
-            self.head = head
-            self.event = event
-            self.conclusion = conclusion
-        }
     }
 }
 

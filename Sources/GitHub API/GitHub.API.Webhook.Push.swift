@@ -1,22 +1,16 @@
 public import Git
 import JSON
+import Product_Macro
 
 extension GitHub.API.Webhook {
     // UNFROZEN: a GitHub API record; more of its fields may be read.
+    @Memberwise
     public struct Push: Equatable, Hashable, Sendable {
         public let ref: Git.Ref.Name
         public let after: String
         public let repository: GitHub.API.Repository.Slug
         public let `private`: Bool
         public let branch: Git.Branch
-
-        public init(ref: Git.Ref.Name, after: String, repository: GitHub.API.Repository.Slug, private: Bool, branch: Git.Branch) {
-            self.ref = ref
-            self.after = after
-            self.repository = repository
-            self.private = `private`
-            self.branch = branch
-        }
     }
 }
 

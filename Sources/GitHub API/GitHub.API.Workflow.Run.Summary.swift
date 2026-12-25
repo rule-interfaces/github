@@ -1,42 +1,28 @@
 public import Git
 public import IETF_RFC_3339
+import Product_Macro
 
 extension GitHub.API.Workflow.Run {
     // UNFROZEN: a GitHub API record; more of its fields may be read.
+    @Memberwise
     public struct Summary: Equatable, Hashable, Sendable {
         public let id: GitHub.API.Workflow.Run.ID
         public let status: Status?
+        @Default(nil)
         public let conclusion: String?
+        @Default(nil)
         public let head: String?
+        @Default(nil)
         public let workflow: UInt64?
+        @Default(nil)
         public let event: String?
+        @Default(nil)
         public let name: String?
+        @Default(nil)
         public let branch: Git.Branch?
+        @Default(nil)
         public let created: IETF.RFC.`3339`.DateTime?
+        @Default(nil)
         public let address: String?
-
-        public init(
-            id: GitHub.API.Workflow.Run.ID,
-            status: Status?,
-            conclusion: String? = nil,
-            head: String? = nil,
-            workflow: UInt64? = nil,
-            event: String? = nil,
-            name: String? = nil,
-            branch: Git.Branch? = nil,
-            created: IETF.RFC.`3339`.DateTime? = nil,
-            address: String? = nil
-        ) {
-            self.id = id
-            self.status = status
-            self.conclusion = conclusion
-            self.head = head
-            self.workflow = workflow
-            self.event = event
-            self.name = name
-            self.branch = branch
-            self.created = created
-            self.address = address
-        }
     }
 }

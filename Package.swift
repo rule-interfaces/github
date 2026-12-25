@@ -77,6 +77,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/keychain", branch: "main", traits: ["Process"]),
         .package(url: "https://github.com/rule-codes/operation", branch: "main", traits: [.defaults, "Walk"]),
         .package(url: "https://github.com/rule-codes/order", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(url: "https://github.com/rule-codes/process", branch: "main", traits: [.trait(name: "IO", condition: .when(traits: ["CLI"]))]),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/thread", branch: "main"),
@@ -111,6 +112,7 @@ let package = Package(
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 7636", package: "ietf-rfc-7636"),
                 .product(name: "Order", package: "order"),
+                .product(name: "Product Macro", package: "product"),
                 .product(name: "Tagged", package: "tagged"),
             ]
         ),

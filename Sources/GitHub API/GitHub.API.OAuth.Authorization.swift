@@ -1,28 +1,17 @@
 public import IETF_RFC_3986
 public import IETF_RFC_7636
+import Product_Macro
 
 extension GitHub.API.OAuth {
     // UNFROZEN: an OAuth request that may gain parameters.
+    @Memberwise
     public struct Authorization: Equatable, Hashable, Sendable {
         public let client: String
         public let redirect: IETF.RFC.`3986`.URI
         public let scopes: [String]
         public let state: String
+        @Default(nil)
         public let challenge: IETF.RFC.`7636`.Code.Challenge?
-
-        public init(
-            client: String,
-            redirect: IETF.RFC.`3986`.URI,
-            scopes: [String],
-            state: String,
-            challenge: IETF.RFC.`7636`.Code.Challenge? = nil
-        ) {
-            self.client = client
-            self.redirect = redirect
-            self.scopes = scopes
-            self.state = state
-            self.challenge = challenge
-        }
     }
 }
 

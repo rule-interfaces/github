@@ -1,39 +1,28 @@
 public import IETF_RFC_3339
 public import Order
+import Product_Macro
 
 extension GitHub.API.User {
     // UNFROZEN: a GitHub API request; more of its parameters may be sent.
+    @Memberwise
     public struct Repositories: Equatable, Hashable, Sendable {
+        @Default(nil)
         public let visibility: GitHub.API.Repository.Visibility?
+        @Default(nil)
         public let affiliation: String?
+        @Default(nil)
         public let type: GitHub.API.User.Selection?
+        @Default(nil)
         public let sort: GitHub.API.Repository.Sort?
+        @Default(nil)
         public let direction: Order.Direction?
+        @Default(nil)
         public let page: GitHub.API.Page.Number?
+        @Default(nil)
         public let size: GitHub.API.Page.Size?
+        @Default(nil)
         public let since: IETF.RFC.`3339`.DateTime?
+        @Default(nil)
         public let before: IETF.RFC.`3339`.DateTime?
-
-        public init(
-            visibility: GitHub.API.Repository.Visibility? = nil,
-            affiliation: String? = nil,
-            type: GitHub.API.User.Selection? = nil,
-            sort: GitHub.API.Repository.Sort? = nil,
-            direction: Order.Direction? = nil,
-            page: GitHub.API.Page.Number? = nil,
-            size: GitHub.API.Page.Size? = nil,
-            since: IETF.RFC.`3339`.DateTime? = nil,
-            before: IETF.RFC.`3339`.DateTime? = nil
-        ) {
-            self.visibility = visibility
-            self.affiliation = affiliation
-            self.type = type
-            self.sort = sort
-            self.direction = direction
-            self.page = page
-            self.size = size
-            self.since = since
-            self.before = before
-        }
     }
 }

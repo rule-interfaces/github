@@ -1,34 +1,20 @@
 import JSON
+import Product_Macro
 import Tagged
 
 extension GitHub.API.Webhook {
     // UNFROZEN: a GitHub API record; more of its fields may be read.
+    @Memberwise
     public struct Repository: Equatable, Hashable, Sendable {
         public let action: Action
         public let id: GitHub.API.Repository.ID
         public let slug: GitHub.API.Repository.Slug
         public let visibility: GitHub.API.Repository.Visibility
         public let archived: Bool
+        @Default(nil)
         public let description: String?
+        @Default(nil)
         public let former: GitHub.API.Repository.Slug?
-
-        public init(
-            action: Action,
-            id: GitHub.API.Repository.ID,
-            slug: GitHub.API.Repository.Slug,
-            visibility: GitHub.API.Repository.Visibility,
-            archived: Bool,
-            description: String? = nil,
-            former: GitHub.API.Repository.Slug? = nil
-        ) {
-            self.action = action
-            self.id = id
-            self.slug = slug
-            self.visibility = visibility
-            self.archived = archived
-            self.description = description
-            self.former = former
-        }
     }
 }
 

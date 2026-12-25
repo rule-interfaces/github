@@ -1,20 +1,16 @@
 public import IETF_RFC_3986
+import Product_Macro
 
 extension GitHub.API.OAuth {
     // UNFROZEN: an OAuth request that may gain parameters.
+    @Memberwise
     public struct Exchange: Equatable, Hashable, Sendable {
         public let client: String
         public let secret: String
         public let code: String
+        @Default(nil)
         public let redirect: IETF.RFC.`3986`.URI?
+        @Default(nil)
         public let verifier: String?
-
-        public init(client: String, secret: String, code: String, redirect: IETF.RFC.`3986`.URI? = nil, verifier: String? = nil) {
-            self.client = client
-            self.secret = secret
-            self.code = code
-            self.redirect = redirect
-            self.verifier = verifier
-        }
     }
 }
