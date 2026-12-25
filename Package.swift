@@ -110,6 +110,7 @@ let package = Package(
                 .product(name: "Git", package: "git"),
                 .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "IETF RFC 7636", package: "ietf-rfc-7636"),
                 .product(name: "Order", package: "order"),
                 .product(name: "Product Macro", package: "product"),

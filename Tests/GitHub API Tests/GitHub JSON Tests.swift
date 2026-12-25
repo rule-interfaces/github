@@ -1,3 +1,4 @@
+import Byte
 import Git
 import IETF_RFC_3339
 import JSON
@@ -195,6 +196,20 @@ extension `GitHub JSON Tests` {
             #expect(rulesets.items.map(\.id) == [7])
             let rule = try `GitHub JSON Tests`.fixture(#"{"type":"pull_request","ruleset_id":7}"#, GitHub.API.Ruleset.Rule.coder)
             #expect(rule.ruleset == 7)
+        }
+
+        @Test
+        func `a file gives its bytes, and what is no file in base64 is refused`() throws {
+            let file = try `GitHub JSON Tests`.fixture(#"{"type":"file","encoding":"base64","content":"b246IHB1c2gK"}"#, GitHub.API.Repository.File.coder)
+            #expect(String(decoding: file.content.map(\.bitPattern), as: UTF8.self) == "on: push\n")
+            let lines = #"{"type":"file","encoding":"base64","size":9,"name":"ci.yml","content":"b246\nIHB1c2gK\n"}"#
+            #expect(try GitHub.API.Repository.File.coder.parse(lines) == file)
+            for text in [
+                #"{"type":"file","encoding":"none","content":""}"#, #"{"type":"symlink","encoding":"base64","content":"b246"}"#,
+                #"{"type":"file","encoding":"base64","content":"b24*"}"#, "[]",
+            ] {
+                #expect(throws: JSON.Error.self) { try GitHub.API.Repository.File.coder.parse(text) }
+            }
         }
 
         @Test

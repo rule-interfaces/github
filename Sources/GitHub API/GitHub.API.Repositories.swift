@@ -10,6 +10,11 @@ extension GitHub.API {
 
             func identified(_ id: GitHub.API.Repository.ID) async throws(GitHub.API.Failure) -> GitHub.API.Repository.Metadata
 
+            func file(
+                _ repository: GitHub.API.Repository.Slug,
+                path: GitHub.API.Repository.Path
+            ) async throws(GitHub.API.Failure) -> GitHub.API.Repository.File
+
             func content(
                 _ repository: GitHub.API.Repository.Slug,
                 path: GitHub.API.Repository.Path
