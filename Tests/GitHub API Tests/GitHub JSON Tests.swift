@@ -221,13 +221,15 @@ extension `GitHub JSON Tests` {
 
         @Test
         func `a listed issue keeps its body and tells a pull request apart`() throws {
-            let issue = try GitHub.API.Issue.Listing.Entry.coder.parse(#"{"number":3,"title":"t","body":null,"state":"open"}"#)
+            let issue = try GitHub.API.Issue.Listing.Entry.coder.parse(#"{"number":3,"title":"t","body":null,"state":"open","user":null}"#)
             #expect(issue.body.isEmpty)
             #expect(!issue.pull)
             #expect(issue.labels.isEmpty)
+            #expect(issue.author == nil)
             let labelled = try GitHub.API.Issue.Listing.Entry.coder.parse(
-                #"{"number":5,"title":"l","body":"","state":"open","labels":[{"id":1,"name":"upstream-filed","color":"fff"}]}"#
+                #"{"number":5,"title":"l","body":"","state":"open","labels":[{"id":1,"name":"upstream-filed","color":"fff"}],"user":{"login":"github-actions[bot]","id":2}}"#
             )
+            #expect(labelled.author?.underlying == "github-actions[bot]")
             #expect(labelled.labels == ["upstream-filed"])
             let pull = try GitHub.API.Issue.Listing.Entry.coder.parse(
                 #"{"number":4,"title":"p","body":"b","state":"closed","pull_request":{"url":"https://api.github.com/repos/o/r/pulls/4"}}"#

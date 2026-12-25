@@ -8,7 +8,8 @@ extension GitHub.API.Issue.Listing.Entry {
             JSON.Member("body", JSON.Optional(JSON.String()), absent: .some(nil)),
             JSON.Member("state", JSON.String()),
             JSON.Member("pull_request", JSON.Optional(JSON.Object(JSON.Member("url", GitHub.API.Reading.Text(), absent: .some(nil)))), absent: .some(nil)),
-            JSON.Member("labels", JSON.Optional(JSON.Array(JSON.Object(JSON.Member("name", JSON.String())))), absent: .some(nil))
+            JSON.Member("labels", JSON.Optional(JSON.Array(JSON.Object(JSON.Member("name", JSON.String())))), absent: .some(nil)),
+            JSON.Member("user", JSON.Optional(JSON.Object(JSON.Member("login", JSON.String()))), absent: .some(nil))
         )
 
         public init() {}
@@ -27,7 +28,8 @@ extension GitHub.API.Issue.Listing.Entry.Coder {
             body: output.2.flatMap { $0 } ?? "",
             state: state,
             pull: output.4.flatMap { $0 } != nil,
-            labels: output.5.flatMap { $0 } ?? []
+            labels: output.5.flatMap { $0 } ?? [],
+            author: output.6.map { .init($0) }
         )
     }
 
@@ -39,7 +41,8 @@ extension GitHub.API.Issue.Listing.Entry.Coder {
                 .some(output.body),
                 output.state.rawValue,
                 output.pull ? .some(.some("pull")) : nil,
-                .some(output.labels)
+                .some(output.labels),
+                output.author.map(\.underlying)
             ),
             into: &buffer
         )

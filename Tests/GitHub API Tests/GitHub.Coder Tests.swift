@@ -101,7 +101,7 @@ extension `GitHub.Coder Tests` {
                 GitHub.API.Workflow.Summary.coder
             )
             try `GitHub JSON Tests`.trip(
-                GitHub.API.Issue.Listing.Entry(number: 3, title: "t", body: "b", state: .open, pull: true, labels: []),
+                GitHub.API.Issue.Listing.Entry(number: 3, title: "t", body: "b", state: .open, pull: true, labels: [], author: .init("coenttb")),
                 GitHub.API.Issue.Listing.Entry.coder
             )
             try `GitHub JSON Tests`.trip(
