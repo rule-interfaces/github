@@ -183,7 +183,7 @@ let package = Package(
                 .target(name: "GitHub API App"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "File System", package: "file-system"),
+                .product(name: "File System", package: "file-system", condition: .when(traits: ["App"])),
                 .product(name: "Git", package: "git", condition: .when(traits: ["Git"])),
                 .product(name: "Git Hosting", package: "git", condition: .when(traits: ["Git"])),
                 .product(name: "HTTP", package: "http"),
