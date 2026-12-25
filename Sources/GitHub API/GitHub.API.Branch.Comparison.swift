@@ -5,10 +5,12 @@ extension GitHub.API.Branch {
     public struct Comparison: Equatable, Hashable, Sendable {
         public let ahead: Cardinal
         public let behind: Cardinal
+        public let files: [File]?
 
-        public init(ahead: Cardinal, behind: Cardinal) {
+        public init(ahead: Cardinal, behind: Cardinal, files: [File]? = nil) {
             self.ahead = ahead
             self.behind = behind
+            self.files = files
         }
     }
 }

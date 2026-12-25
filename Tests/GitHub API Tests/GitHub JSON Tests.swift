@@ -176,6 +176,12 @@ extension `GitHub JSON Tests` {
             #expect(try GitHub.API.Branch.Summary.coder.parse(#"{"name":"main","commit":{"sha":"a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"}}"#).protected == false)
             let comparison = try `GitHub JSON Tests`.fixture(#"{"ahead_by":1,"behind_by":2}"#, GitHub.API.Branch.Comparison.coder)
             #expect(comparison.behind == 2)
+            #expect(comparison.files == nil)
+            let renamed = try `GitHub JSON Tests`.fixture(
+                #"{"ahead_by":1,"behind_by":0,"files":[{"filename":"README.md"},{"filename":"README.txt","previous_filename":"Notes.txt"}]}"#,
+                GitHub.API.Branch.Comparison.coder
+            )
+            #expect(renamed.files == [.init(name: "README.md", previous: nil), .init(name: "README.txt", previous: "Notes.txt")])
             let commit = try `GitHub JSON Tests`.fixture(
                 #"{"sha":"a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1","node_id":"C_1","parents":[{"sha":"b1"}],"commit":{"message":"Fix it","author":{"name":"Coen"},"committer":{"date":"2026-12-01T10:20:30Z"}}}"#,
                 GitHub.API.Commit.coder
