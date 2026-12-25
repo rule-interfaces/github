@@ -24,5 +24,7 @@ extension GitHub.API.Workflow.Run {
         public let created: IETF.RFC.`3339`.DateTime?
         @Default(nil)
         public let address: String?
+        @Default(nil)
+        public let attempt: UInt64?
     }
 }

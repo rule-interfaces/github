@@ -30,6 +30,8 @@ extension GitHub.API {
 
             func summary(_ repository: GitHub.API.Repository.Slug, run: UInt64) async throws(GitHub.API.Failure) -> GitHub.API.Workflow.Run.Summary
 
+            func rerun(_ repository: GitHub.API.Repository.Slug, run: UInt64) async throws(GitHub.API.Failure)
+
             func log(_ repository: GitHub.API.Repository.Slug, job: UInt64) async throws(GitHub.API.Failure) -> GitHub.API.Workflow.Run.Job.Log.Answer
         }
     }

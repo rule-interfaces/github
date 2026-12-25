@@ -15,7 +15,8 @@ extension GitHub.API.Workflow.Run.Summary {
             JSON.Member("name", GitHub.API.Reading.Text(), absent: .some(nil)),
             JSON.Member("head_branch", GitHub.API.Reading.Text(), absent: .some(nil)),
             JSON.Member("created_at", GitHub.API.Reading.Text(), absent: .some(nil)),
-            JSON.Member("html_url", GitHub.API.Reading.Text(), absent: .some(nil))
+            JSON.Member("html_url", GitHub.API.Reading.Text(), absent: .some(nil)),
+            JSON.Member("run_attempt", JSON.Optional(GitHub.API.Reading.Count()), absent: .some(nil))
         )
 
         public init() {}
@@ -37,7 +38,8 @@ extension GitHub.API.Workflow.Run.Summary.Coder {
             name: output.6,
             branch: try output.7.flatMap { $0.isEmpty ? nil : $0 }.map(GitHub.API.Reading.branch),
             created: try GitHub.API.Reading.moment(output.8),
-            address: output.9
+            address: output.9,
+            attempt: output.10
         )
     }
 
@@ -45,7 +47,7 @@ extension GitHub.API.Workflow.Run.Summary.Coder {
         try object.serialize(
             (
                 output.id.underlying, output.status?.rawValue, output.conclusion, output.head, output.workflow, output.event,
-                output.name, output.branch?.description, output.created.map(GitHub.API.Reading.text), output.address
+                output.name, output.branch?.description, output.created.map(GitHub.API.Reading.text), output.address, output.attempt
             ),
             into: &buffer
         )

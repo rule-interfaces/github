@@ -565,4 +565,5 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `runs(_:)`: `GET /`
 - `branch(_:)`: `GET /`
 - `summary(_:run:)`: `GET /`
+- `rerun(_:run:)`: `POST /`
 - `log(_:job:)`: `GET /`

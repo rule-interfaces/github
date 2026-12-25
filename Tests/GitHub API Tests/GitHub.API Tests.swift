@@ -121,6 +121,14 @@ extension GitHub.API.Test.Unit {
     }
 
     @Test
+    func `the failed jobs of a run are started again`() throws {
+        let rerun = try printed(.workflows(.rerun(Self.slug, run: 42)))
+
+        #expect(rerun.method == .post)
+        #expect(rerun.target.reference == "/repos/rule-codes/github/actions/runs/42/rerun-failed-jobs")
+    }
+
+    @Test
     func `a workflow's runs are a page of a list`() throws {
         let size = try #require(GitHub.API.Page.Size(rawValue: 20))
         let runs = try printed(.workflows(.runs(.init(repository: Self.slug, workflow: .file("census.yml"), size: size))))
