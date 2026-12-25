@@ -42,5 +42,7 @@ extension GitHub.API.Repository {
         public let pushed: IETF.RFC.`3339`.DateTime?
         @Default(nil)
         public let security: Security?
+        @Default(nil)
+        public let parent: Slug?
     }
 }

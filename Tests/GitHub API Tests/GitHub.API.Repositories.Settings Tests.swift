@@ -185,3 +185,15 @@ extension GitHub.API.Test.Unit {
         )
     }
 }
+
+extension GitHub.API.Test.Unit {
+    @Test
+    func `a fork is asked of its source, with the organization, the name and the branches it takes`() throws {
+        let draft = GitHub.API.Repository.Fork(organization: "rule-forks", name: "groue-GRDB.swift", isDefaultBranchOnly: true)
+        let fork = try printed(.repositories(.fork(.init(owner: "groue", name: "GRDB.swift"), draft)))
+        #expect(fork.method == .post)
+        #expect(fork.target.reference == "/repos/groue/GRDB.swift/forks")
+        #expect(text(fork.content) == #"{"organization":"rule-forks","name":"groue-GRDB.swift","default_branch_only":true}"#)
+        #expect(try GitHub.API.Repository.Fork.coder.parse(text(fork.content)) == draft)
+    }
+}

@@ -63,6 +63,8 @@ extension GitHub.API {
 
             func update(_ repository: GitHub.API.Repository.Slug, _ change: GitHub.API.Repository.Change) async throws(GitHub.API.Failure)
 
+            func fork(_ source: GitHub.API.Repository.Slug, _ fork: GitHub.API.Repository.Fork) async throws(GitHub.API.Failure) -> GitHub.API.Repository.Metadata
+
             func collaborator(_ repository: GitHub.API.Repository.Slug, login: GitHub.API.User.Login) async throws(GitHub.API.Failure) -> Bool
 
             func invite(

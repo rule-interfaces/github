@@ -123,6 +123,9 @@ extension `GitHub JSON Tests` {
 
             let unscanned = String(text.dropLast(#"{"secret_scanning":{"status":"enabled"}}}"#.count)) + #"{"dependabot":{}}}"#
             #expect(try GitHub.API.Repository.Metadata.coder.parse(unscanned).security == nil)
+            #expect(metadata.parent == nil)
+            let forked = String(text.dropLast()) + #","parent":{"full_name":"groue/GRDB.swift"}}"#
+            #expect(try `GitHub JSON Tests`.fixture(forked, GitHub.API.Repository.Metadata.coder).parent == GitHub.API.Repository.Slug("groue/GRDB.swift"))
 
             let summary = try `GitHub JSON Tests`.fixture(
                 #"{"id":5,"name":"github","archived":false,"disabled":false,"fork":false,"visibility":"public"}"#,

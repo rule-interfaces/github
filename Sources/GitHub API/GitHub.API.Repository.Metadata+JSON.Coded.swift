@@ -44,7 +44,8 @@ extension GitHub.API.Repository.Metadata {
                 "security_and_analysis",
                 JSON.Optional(JSON.Object(JSON.Member("secret_scanning", JSON.Optional(JSON.Object(JSON.Member("status", JSON.String()))), absent: .some(nil)))),
                 absent: .some(nil)
-            )
+            ),
+            JSON.Member("parent", JSON.Optional(JSON.Object(JSON.Member("full_name", JSON.String())), nulls: .omitted), absent: .some(nil))
         )
 
         public init() {}
@@ -95,7 +96,8 @@ extension GitHub.API.Repository.Metadata.Coder {
             created: try GitHub.API.Reading.time(output.30),
             updated: try GitHub.API.Reading.time(output.31),
             pushed: try output.32.map(GitHub.API.Reading.time),
-            security: output.33.flatMap { $0 }.map { GitHub.API.Repository.Security(isScanning: $0 == "enabled") }
+            security: output.33.flatMap { $0 }.map { GitHub.API.Repository.Security(isScanning: $0 == "enabled") },
+            parent: try output.34.map(GitHub.API.Repository.Slug.validated)
         )
     }
 
@@ -135,7 +137,8 @@ extension GitHub.API.Repository.Metadata.Coder {
                 GitHub.API.Reading.text(output.created),
                 GitHub.API.Reading.text(output.updated),
                 output.pushed.map(GitHub.API.Reading.text),
-                output.security.map { .some($0.isScanning ? "enabled" : "disabled") }
+                output.security.map { .some($0.isScanning ? "enabled" : "disabled") },
+                output.parent.map(\.description)
             ),
             into: &buffer
         )
