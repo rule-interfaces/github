@@ -7,7 +7,7 @@ import Testing
 struct `GitHub.API.Page Tests` {
     static func pages() throws -> GitHub.Path {
         func list(_ names: [(Int, String)]) throws -> String {
-            try GitHub.Example.list("[" + names.map { #"{"id":\#($0.0),"name":"\#($0.1)"}"# }.joined(separator: ",") + "]", of: GitHub.MinimalRepository.self)
+            GitHub.Example.list("[" + names.map { #"{"id":\#($0.0),"name":"\#($0.1)"}"# }.joined(separator: ",") + "]", of: GitHub.MinimalRepository.self)
         }
         let first = try list([(1, "a"), (2, "b")])
         let second = try list([(2, "b"), (3, "c")])

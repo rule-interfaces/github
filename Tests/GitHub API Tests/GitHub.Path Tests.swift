@@ -54,7 +54,7 @@ struct `GitHub.Path Tests` {
         try await Self.reads("/collaborators/octocat") { _ = try await $0.collaborators("octocat").get() }
         try await Self.reads("/actions/workflows?per_page=100&page=1") { _ = try await $0.actions.workflows.list(perPage: 100, page: 1) }
         try await Self.reads("/actions/workflows/census.yml/runs?per_page=20&page=1") {
-            _ = try await $0.actions.workflow("census.yml").runs.list(perPage: 20, page: 1)
+            _ = try await $0.actions.workflow(.text("census.yml")).runs.list(perPage: 20, page: 1)
         }
         try await Self.reads("/actions/runs?branch=main&per_page=20") { _ = try await $0.actions.runs.list(branch: "main", perPage: 20) }
         try await Self.reads("/actions/runs/42") { _ = try await $0.actions.run(42).get() }
@@ -93,7 +93,7 @@ struct `GitHub.Path Tests` {
     @Test
     func `a workflow is dispatched by its file and the failed jobs of a run are started again`() async throws {
         try await Self.sends(.post, "/actions/workflows/ci.yml/dispatches", #"{"ref":"refs/heads/main","inputs":{"a":"1","b":"2"}}"#) {
-            _ = try await $0.actions.workflow("ci.yml").dispatches(ref: "refs/heads/main", inputs: .object([("a", .string("1")), ("b", .string("2"))]))
+            _ = try await $0.actions.workflow(.text("ci.yml")).dispatches(ref: "refs/heads/main", inputs: .object([("a", .string("1")), ("b", .string("2"))]))
         }
         let rerun = try await Wire.asked { try await $0.repos(Self.slug).actions.run(42).rerunFailedJobs() }
         #expect(rerun.method == .post)

@@ -2,30 +2,27 @@
     import Benchmark
     import GitHub_API
     import GitHub_API_Git
+    import GitHub_API_Test_Support
     import Git
     import Git_Hosting
-    import IETF_RFC_3339
     import Testing
 
     extension Allocations {
         @Test
         func `GitHub Git calls counted by hand`() {
-            let committed: IETF.RFC.`3339`.DateTime
+            let commit: GitHub.Commit
             do {
-                committed = try IETF.RFC.`3339`.DateTime("2026-12-01T10:20:30Z")
+                commit = try GitHub.Example.value(
+                    #"{"sha":"0123456789012345678901234567890123456789","commit":{"message":"a","author":{"name":"a"},"committer":{"date":"2026-12-01T10:20:30Z"}}}"#,
+                    of: GitHub.Commit.self
+                )
             } catch {
                 return
             }
-            let commit = GitHub.API.Commit(
-                sha: "0123456789012345678901234567890123456789",
-                node: "a",
-                parents: [],
-                message: "a",
-                author: "a",
-                committed: committed
-            )
             Self.record("Git.Commit.init(_:)", expected: 1) {
-                Benchmark.consume(Git.Commit(commit))
+                do throws(GitHub.Failure) {
+                    Benchmark.consume(try Git.Commit(commit))
+                } catch {}
             }
         }
     }

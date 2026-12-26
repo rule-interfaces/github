@@ -31,13 +31,14 @@
             by tokens: GitHub.App.Tokens
         ) async throws(Git.Hosting.Failure) -> [Git.Repository] {
             guard let limit = Operation.Walk.Limit(pages: 1_000, items: 100_000) else { throw .unknown }
-            let listed: [GitHub.Repository]
+            let listed: [Git.Repository]
             do throws(GitHub.Failure) {
                 let github = GitHub.Path(GitHub.API(over: try await tokens.client(for: .init(owner.name))))
                 do throws(Either<GitHub.Failure, Operation.Walk.Error>) {
                     listed = try await GitHub.API.Page.walk(limit: limit) { page throws(GitHub.Failure) in
                         let reply = try await github.installation.repositories.listReply(perPage: page.size.count, page: page.number)
-                        return try .init(reply.body.repositories, link: reply.headers.link)
+                        let open = reply.body.repositories.filter { $0.visibility == "public" }
+                        return try .init(open.map { Git.Repository(owner: owner, name: $0.name) }, link: reply.headers.link)
                     }
                 } catch {
                     guard case .left(let failure) = error else { throw GitHub.Failure.unreadable }
@@ -46,7 +47,7 @@
             } catch {
                 throw Git.Hosting.Failure(error)
             }
-            return listed.filter { $0.visibility == "public" }.map { Git.Repository(owner: owner, name: $0.name) }
+            return listed
         }
     }
 #endif

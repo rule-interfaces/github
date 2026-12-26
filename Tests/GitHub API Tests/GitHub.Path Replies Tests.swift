@@ -26,7 +26,7 @@ struct `GitHub.Path Replies Tests` {
 
     @Test
     func `a repository nobody pushed to, without a language, is read by its name and by its id`() async throws {
-        let text = try GitHub.Example.text(Self.repository, of: GitHub.FullRepository.self)
+        let text = GitHub.Example.text(Self.repository, of: GitHub.FullRepository.self)
         #expect(!text.contains(#""language""#) && !text.contains(#""has_discussions""#))
         let github = Wire.path(.ok, text)
 
@@ -58,7 +58,7 @@ struct `GitHub.Path Replies Tests` {
 
     @Test
     func `a comparison names the next page in its header, and a changed file may lack its blob`() async throws {
-        let text = try GitHub.Example.text(
+        let text = GitHub.Example.text(
             #"{"ahead_by":1,"behind_by":2,"files":[{"filename":"README.md"},{"filename":"README.txt","previous_filename":"Notes.txt"}]}"#,
             of: GitHub.CommitComparison.self
         )
@@ -72,7 +72,7 @@ struct `GitHub.Path Replies Tests` {
 
     @Test
     func `a job that waits has no start, and one may lack the moment it was made`() async throws {
-        let text = #"{"total_count":2,"jobs":[\#(try GitHub.Example.text(#"{"id":1,"name":"build","started_at":null,"completed_at":null,"conclusion":null}"#, of: GitHub.Job.self)),\#(try GitHub.Example.text(#"{"id":2,"name":"test","conclusion":"success"}"#, of: GitHub.Job.self))]}"#
+        let text = #"{"total_count":2,"jobs":[\#(GitHub.Example.text(#"{"id":1,"name":"build","started_at":null,"completed_at":null,"conclusion":null}"#, of: GitHub.Job.self)),\#(GitHub.Example.text(#"{"id":2,"name":"test","conclusion":"success"}"#, of: GitHub.Job.self))]}"#
         let jobs = try await Wire.path(.ok, text).repos("o", "r").actions.run(9).jobs.list().jobs
         #expect(jobs.map(\.id) == [1, 2])
         #expect(jobs.allSatisfy { $0.startedAt == nil && $0.createdAt == nil })
@@ -82,7 +82,7 @@ struct `GitHub.Path Replies Tests` {
     @Test
     func `a ruleset may say nothing of its bypass, or that there is none to tell`() async throws {
         for bypass in [#","current_user_can_bypass":null"#, ""] {
-            let text = try GitHub.Example.text(#"{"id":9,"name":"push","target":"push","enforcement":"disabled"\#(bypass)}"#, of: GitHub.RepositoryRuleset.self)
+            let text = GitHub.Example.text(#"{"id":9,"name":"push","target":"push","enforcement":"disabled"\#(bypass)}"#, of: GitHub.RepositoryRuleset.self)
             let ruleset = try await Wire.path(.ok, text).repos("o", "r").ruleset(9).get()
             #expect(ruleset.id == 9 && ruleset.currentUserCanBypass == nil && ruleset.rules == nil)
         }
@@ -95,12 +95,12 @@ struct `GitHub.Path Replies Tests` {
         }
         try await Wire.path(.accepted, "{}").repos("o", "r").actions.run(42).cancel()
         try await Wire.path(.noContent).repos("o", "r").collaborators("octocat").delete()
-        #expect(try await Wire.path(.noContent).repos("o", "r").actions.workflow("ci.yml").dispatches(ref: "main") == nil)
+        #expect(try await Wire.path(.noContent).repos("o", "r").actions.workflow(.text("ci.yml")).dispatches(ref: "main") == nil)
     }
 
     @Test
     func `a fork that GitHub accepts with 202 is the repository it will be`() async throws {
-        let text = try GitHub.Example.text(Self.repository, of: GitHub.FullRepository.self)
+        let text = GitHub.Example.text(Self.repository, of: GitHub.FullRepository.self)
         #expect(try await Wire.path(.accepted, text).repos("groue", "GRDB.swift").forks.create().id == 5)
     }
 
@@ -114,7 +114,7 @@ struct `GitHub.Path Replies Tests` {
 
     @Test
     func `adding a collaborator answers 201 with an invitation and 204 for one there already`() async throws {
-        let text = try GitHub.Example.text(#"{"id":1,"permissions":"write"}"#, of: GitHub.RepositoryInvitation.self)
+        let text = GitHub.Example.text(#"{"id":1,"permissions":"write"}"#, of: GitHub.RepositoryInvitation.self)
         #expect(try await Wire.path(.created, text).repos("o", "r").collaborators("octocat").replace(permission: "push")?.id == 1)
         #expect(try await Wire.path(.noContent).repos("o", "r").collaborators("octocat").replace(permission: "push") == nil)
     }
@@ -152,7 +152,7 @@ struct `GitHub.Path Replies Tests` {
 
     @Test
     func `a file gives its bytes, also over several lines, and one too large to be sent gives none`() async throws {
-        let file = try GitHub.Example.text(#"{"type":"file","encoding":"base64","content":"b246\nIHB1c2gK\n"}"#, of: GitHub.ContentFile.self)
+        let file = GitHub.Example.text(#"{"type":"file","encoding":"base64","content":"b246\nIHB1c2gK\n"}"#, of: GitHub.ContentFile.self)
         guard case .contentFile(let read) = try await Wire.path(.ok, file).repos("o", "r").contents("ci.yml").get() else {
             Issue.record("expected a file")
             return
@@ -164,8 +164,8 @@ struct `GitHub.Path Replies Tests` {
 
     @Test
     func `a folder, a link and a submodule are told apart from a file`() async throws {
-        let link = try GitHub.Example.text(#"{"type":"symlink","target":"b"}"#, of: GitHub.ContentSymlink.self)
-        guard case .contentDirectory(let entries) = try await Wire.path(.ok, "[]").repos("o", "r").contents("Sources").get() else {
+        let link = GitHub.Example.text(#"{"type":"symlink","target":"b"}"#, of: GitHub.ContentSymlink.self)
+        guard case .list(let entries) = try await Wire.path(.ok, "[]").repos("o", "r").contents("Sources").get() else {
             Issue.record("expected a folder")
             return
         }
@@ -179,7 +179,7 @@ struct `GitHub.Path Replies Tests` {
 
     @Test
     func `stars are read as accounts, and with their times where these were asked`() async throws {
-        let user = try GitHub.Example.text(#"{"login":"coenttb","id":1}"#, of: GitHub.SimpleUser.self)
+        let user = GitHub.Example.text(#"{"login":"coenttb","id":1}"#, of: GitHub.SimpleUser.self)
         #expect(try await Wire.path(.ok, "[\(user)]").repos("o", "r").stargazers.list().map(\.login) == ["coenttb"])
 
         let timed = try await Wire.path(.ok, #"[{"starred_at":"2026-12-01T10:20:30Z","user":\#(user)}]"#).repos("o", "r").stargazers.timed()
@@ -189,14 +189,14 @@ struct `GitHub.Path Replies Tests` {
 
     @Test
     func `the signed-in user is a public or a private profile, as GitHub names its view`() async throws {
-        let shown = try GitHub.Example.text(#"{"login":"octocat","id":583231,"user_view_type":"public"}"#, of: GitHub.PublicUser.self)
+        let shown = GitHub.Example.text(#"{"login":"octocat","id":583231,"user_view_type":"public"}"#, of: GitHub.PublicUser.self)
         guard case .publicUser(let user) = try await Wire.path(.ok, shown).user.get() else {
             Issue.record("expected a public profile")
             return
         }
         #expect(user.login == "octocat" && user.id == 583231)
 
-        let owner = try GitHub.Example.text(#"{"login":"octocat","id":583231,"user_view_type":"private"}"#, of: GitHub.PrivateUser.self)
+        let owner = GitHub.Example.text(#"{"login":"octocat","id":583231,"user_view_type":"private"}"#, of: GitHub.PrivateUser.self)
         guard case .privateUser(let own) = try await Wire.path(.ok, owner).user.get() else {
             Issue.record("expected a private profile")
             return
@@ -217,8 +217,8 @@ struct `GitHub.Path Replies Tests` {
 
     @Test
     func `an issue without a body or an author, and a pull request among the issues, are read`() async throws {
-        let issue = try GitHub.Example.text(#"{"number":3,"title":"t","body":null,"state":"open","user":null}"#, of: GitHub.Issue.self)
-        let pull = try GitHub.Example.text(
+        let issue = GitHub.Example.text(#"{"number":3,"title":"t","body":null,"state":"open","user":null}"#, of: GitHub.Issue.self)
+        let pull = GitHub.Example.text(
             #"{"number":4,"title":"p","state":"closed","pull_request":{"diff_url":null,"html_url":null,"patch_url":null,"url":null}}"#,
             of: GitHub.Issue.self
         )
@@ -229,7 +229,7 @@ struct `GitHub.Path Replies Tests` {
 
     @Test
     func `a run without a name, a branch or an outcome is read, and a state GitHub adds is kept`() async throws {
-        let text = try GitHub.Example.text(#"{"id":9,"name":null,"head_branch":null,"status":"something_new","conclusion":null}"#, of: GitHub.WorkflowRun.self)
+        let text = GitHub.Example.text(#"{"id":9,"name":null,"head_branch":null,"status":"something_new","conclusion":null}"#, of: GitHub.WorkflowRun.self)
         let run = try await Wire.path(.ok, text).repos("o", "r").actions.run(9).get()
         #expect(run.name == nil && run.headBranch == nil && run.conclusion == nil)
         #expect(run.status == "something_new")

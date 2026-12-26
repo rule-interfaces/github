@@ -3,7 +3,7 @@
     public import GitHub_API
     public import HTTP
     public import HTTP_Client
-    public import IETF_RFC_3986
+    internal import IETF_RFC_3986
     import IETF_RFC_6750
     public import IETF_RFC_9110
 

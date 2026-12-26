@@ -739,7 +739,6 @@ let package = Package(
                 .product(name: "HTTP Router", package: "http-router", condition: .when(traits: ["Git"])),
                 .product(name: "HTTP Router Interface", package: "http-router", condition: .when(traits: ["Git"])),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["Git"])),
-                .product(name: "JSON", package: "json", condition: .when(traits: ["Git"])),
                 .product(name: "Time", package: "time", condition: .when(traits: ["Git"])),
             ]
         ),

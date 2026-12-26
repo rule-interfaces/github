@@ -27,6 +27,10 @@ extension GitHub.GraphQL.Project.Addition.Coder {
     }
 }
 
+extension GitHub.GraphQL.Project.Addition: GitHub.GraphQL.Queried {
+    public static var query: String { mutation }
+}
+
 extension GitHub.GraphQL.Project.Addition: JSON.Coded {
     public static var coder: Coder { Coder() }
 }

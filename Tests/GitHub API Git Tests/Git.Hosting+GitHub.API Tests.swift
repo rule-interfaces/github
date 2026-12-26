@@ -10,7 +10,6 @@
     import HTTP_Router
     import HTTP_Router_Interface
     import IETF_RFC_9110
-    import JSON
     import Testing
     import Time
 
@@ -31,20 +30,12 @@
             return response
         }
 
-        static func filled<Value: JSON.Coded>(_ sparse: String, _ type: Value.Type) -> String {
-            do throws(JSON.Error) {
-                return try GitHub.Example.text(sparse, of: type)
-            } catch {
-                return "\(error)"
-            }
-        }
-
         static func summary(_ id: Int, _ name: String) -> String {
-            filled(#"{"id":\#(id),"name":"\#(name)"}"#, GitHub.MinimalRepository.self)
+            GitHub.Example.text(#"{"id":\#(id),"name":"\#(name)"}"#, of: GitHub.MinimalRepository.self)
         }
 
         static func commit(_ sha: String, _ time: String) -> String {
-            filled(#"{"sha":"\#(sha)","commit":{"message":"m","author":{"name":"Coen","date":"\#(time)"},"committer":{"name":"Coen","date":"\#(time)"}}}"#, GitHub.Commit.self)
+            GitHub.Example.text(#"{"sha":"\#(sha)","commit":{"message":"m","author":{"name":"Coen","date":"\#(time)"},"committer":{"name":"Coen","date":"\#(time)"}}}"#, of: GitHub.Commit.self)
         }
 
         static let fake = GitHub.API(sending: { request in

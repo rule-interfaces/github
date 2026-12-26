@@ -6,16 +6,24 @@ extension GitHub {
 }
 
 extension GitHub.Example {
-    public static func text<Value: JSON.Coded>(_ sparse: String, of type: Value.Type) throws(JSON.Error) -> String {
-        fill(try JSON.parse(sparse), as: Value.shape, within: [:]).serialize()
+    public static func text<Value: JSON.Coded>(_ sparse: String, of type: Value.Type) -> String {
+        filled(sparse, as: Value.shape)
     }
 
-    public static func list<Value: JSON.Coded>(_ sparse: String, of type: Value.Type) throws(JSON.Error) -> String {
-        fill(try JSON.parse(sparse), as: .array(Value.shape), within: [:]).serialize()
+    public static func list<Value: JSON.Coded>(_ sparse: String, of type: Value.Type) -> String {
+        filled(sparse, as: .array(Value.shape))
     }
 
     public static func value<Value: JSON.Coded>(_ sparse: String, of type: Value.Type) throws(JSON.Error) -> Value {
-        try Value.coder.parse(try text(sparse, of: type))
+        try Value.coder.parse(text(sparse, of: type))
+    }
+
+    static func filled(_ sparse: String, as shape: JSON.Shape) -> String {
+        do throws(JSON.Error) {
+            return fill(try JSON.parse(sparse), as: shape, within: [:]).serialize()
+        } catch {
+            preconditionFailure("an example is not JSON: \(error)")
+        }
     }
 }
 

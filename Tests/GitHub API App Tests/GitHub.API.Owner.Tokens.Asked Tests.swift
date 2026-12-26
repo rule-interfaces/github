@@ -4,6 +4,7 @@
     import GitHub_API
     @testable import GitHub_API_App
     import GitHub_API_HTTP_Client
+    import GitHub_API_Test_Support
     import HTTP
     import HTTP_Client
     import HTTP_Router_Interface
@@ -56,7 +57,7 @@
                             guard !refusing, let index = Self.owners.firstIndex(where: { path == "/orgs/\($0)/installation" }) else {
                                 return Self.answer(.notFound, #"{"message":"Not Found"}"#)
                             }
-                            return Self.answer(.ok, `GitHub.App.Tokens Tests`.Fake.filled(#"{"id":\#(index + 1)}"#, GitHub.Installation.self))
+                            return Self.answer(.ok, GitHub.Example.text(#"{"id":\#(index + 1)}"#, of: GitHub.Installation.self))
                         }
                         if path.hasPrefix("/app/installations/") {
                             state.assertions.append(bearer)
@@ -160,7 +161,7 @@
         @Test func `starting a workflow asks for actions, and nothing else`() async throws {
             let github = Stand()
             let api = try Self.api(try Self.tokens(github), over: github)
-            _ = try await api.repos(Self.slug).actions.workflow("ci.yml").dispatches(ref: "refs/heads/main")
+            _ = try await api.repos(Self.slug).actions.workflow(.text("ci.yml")).dispatches(ref: "refs/heads/main")
             #expect(github.calls.map(\.permissions) == [["actions": "write"]])
             #expect(github.calls.map(\.owner) == ["acme-works"])
         }

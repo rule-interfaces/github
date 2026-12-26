@@ -12,7 +12,6 @@
     import IETF_RFC_4648
     import IETF_RFC_8017
     import IETF_RFC_9110
-    import JSON
     import Synchronization
     import Testing
 
@@ -106,8 +105,8 @@
                         bodies.withLock { $0.append(String(decoding: content.map(\.bitPattern), as: UTF8.self)) }
                     }
                     switch "\(request.method) \(path)" {
-                    case "GET /orgs/quill/installation": return Self.response(.ok, Self.filled(#"{"id":7}"#, GitHub.Installation.self))
-                    case "GET /users/ada/installation": return Self.response(.ok, Self.filled(#"{"id":8}"#, GitHub.Installation.self))
+                    case "GET /orgs/quill/installation": return Self.response(.ok, GitHub.Example.text(#"{"id":7}"#, of: GitHub.Installation.self))
+                    case "GET /users/ada/installation": return Self.response(.ok, GitHub.Example.text(#"{"id":8}"#, of: GitHub.Installation.self))
                     case "POST /app/installations/7/access_tokens": return Self.response(.created, token("quill"))
                     case "POST /app/installations/8/access_tokens": return Self.response(.created, token("ada"))
 
@@ -120,7 +119,7 @@
                     case "GET /repos/ada/engine/commits?per_page=100&page=1" where bearer == "ghs_ada":
                         return Self.response(
                             .ok,
-                            "[\(Self.filled(#"{"sha":"\#(String(repeating: "a", count: 40))","commit":{"message":"m","author":{"name":"Ada"},"committer":{"date":"2026-12-01T10:00:00Z"}}}"#, GitHub.Commit.self))]"
+                            "[\(GitHub.Example.text(#"{"sha":"\#(String(repeating: "a", count: 40))","commit":{"message":"m","author":{"name":"Ada"},"committer":{"date":"2026-12-01T10:00:00Z"}}}"#, of: GitHub.Commit.self))]"
                         )
 
                     default:
@@ -134,15 +133,7 @@
             }
 
             static func summary(_ id: Int, _ name: String, _ visibility: String) -> String {
-                filled(#"{"id":\#(id),"name":"\#(name)","visibility":"\#(visibility)"}"#, GitHub.Repository.self)
-            }
-
-            static func filled<Value: JSON.Coded>(_ sparse: String, _ type: Value.Type) -> String {
-                do throws(JSON.Error) {
-                    return try GitHub.Example.text(sparse, of: type)
-                } catch {
-                    return "\(error)"
-                }
+                GitHub.Example.text(#"{"id":\#(id),"name":"\#(name)","visibility":"\#(visibility)"}"#, of: GitHub.Repository.self)
             }
 
             static func response(_ status: IETF.RFC.`9110`.Status, _ body: String) -> IETF.RFC.`9110`.Message.Response<[Byte]> {
