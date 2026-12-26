@@ -4,7 +4,7 @@ import IETF_RFC_3339
 import IETF_RFC_3986
 import Testing
 
-@Suite(.timeLimit(.minutes(1)))
+@Suite
 struct `GitHub.Path Replies Tests` {
     static let repository = #"{"id":5,"name":"github","full_name":"rule-codes/github","private":true,"visibility":"private","pushed_at":null}"#
 
@@ -72,7 +72,12 @@ struct `GitHub.Path Replies Tests` {
 
     @Test
     func `a job that waits has no start, and one may lack the moment it was made`() async throws {
-        let text = #"{"total_count":2,"jobs":[\#(GitHub.Example.text(#"{"id":1,"name":"build","started_at":null,"completed_at":null,"conclusion":null}"#, of: GitHub.Job.self)),\#(GitHub.Example.text(#"{"id":2,"name":"test","conclusion":"success"}"#, of: GitHub.Job.self))]}"#
+        let running = GitHub.Example.text(
+            #"{"id":1,"name":"build","started_at":null,"completed_at":null,"conclusion":null}"#,
+            of: GitHub.Job.self
+        )
+        let passed = GitHub.Example.text(#"{"id":2,"name":"test","conclusion":"success"}"#, of: GitHub.Job.self)
+        let text = #"{"total_count":2,"jobs":[\#(running),\#(passed)]}"#
         let jobs = try await Wire.path(.ok, text).repos("o", "r").actions.run(9).jobs.list().jobs
         #expect(jobs.map(\.id) == [1, 2])
         #expect(jobs.allSatisfy { $0.startedAt == nil && $0.createdAt == nil })

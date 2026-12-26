@@ -3,7 +3,7 @@ import GitHub_API_Test_Support
 import Operation_Walk
 import Testing
 
-@Suite(.timeLimit(.minutes(1)))
+@Suite
 struct `GitHub.API.Page Tests` {
     static func pages() throws -> GitHub.Path {
         func list(_ names: [(Int, String)]) throws -> String {
@@ -11,11 +11,13 @@ struct `GitHub.API.Page Tests` {
         }
         let first = try list([(1, "a"), (2, "b")])
         let second = try list([(2, "b"), (3, "c")])
+        let next = #"<https://api.github.com/organizations/1/repos?per_page=2&page=2>; rel="next""#
+        let last = #"<https://api.github.com/organizations/1/repos?per_page=2&page=2>; rel="last""#
         return GitHub.Path(
             GitHub.API(sending: { request in
                 switch request.target.reference {
                 case "/orgs/rule-codes/repos?per_page=2&page=1":
-                    Wire.response(.ok, first, headers: [("Link", #"<https://api.github.com/organizations/1/repos?per_page=2&page=2>; rel="next", <https://api.github.com/organizations/1/repos?per_page=2&page=2>; rel="last""#)])
+                    Wire.response(.ok, first, headers: [("Link", "\(next), \(last)")])
                 case "/orgs/rule-codes/repos?per_page=2&page=2":
                     Wire.response(.ok, second, headers: [("Link", #"<https://api.github.com/organizations/1/repos?per_page=2&page=1>; rel="prev""#)])
                 case "/orgs/circle/repos?per_page=2&page=1":

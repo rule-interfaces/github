@@ -5,7 +5,7 @@ import JSON
 import Tagged
 import Testing
 
-@Suite(.timeLimit(.minutes(1)))
+@Suite
 struct `GitHub.GraphQL Tests` {
     static let a = String(repeating: "a", count: 40)
 

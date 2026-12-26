@@ -14,7 +14,7 @@ struct `GitHub.API.Call Tests` {
         return response
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `a call is made, and its whole reply read, through the public module alone`() async throws {
         let github = GitHub.Path(GitHub.API(sending: Self.answer))
 

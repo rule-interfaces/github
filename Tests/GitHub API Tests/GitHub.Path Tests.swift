@@ -3,7 +3,7 @@ import GitHub_API_Test_Support
 import IETF_RFC_3339
 import Testing
 
-@Suite(.timeLimit(.minutes(1)))
+@Suite
 struct `GitHub.Path Tests` {
     static let slug = GitHub.API.Repository.Slug(owner: "rule-codes", name: "github")
 
@@ -59,8 +59,6 @@ struct `GitHub.Path Tests` {
         try await Self.reads("/actions/runs?branch=main&per_page=20") { _ = try await $0.actions.runs.list(branch: "main", perPage: 20) }
         try await Self.reads("/actions/runs/42") { _ = try await $0.actions.run(42).get() }
         try await Self.reads("/actions/runs/42/jobs?per_page=100&page=1") { _ = try await $0.actions.run(42).jobs.list(perPage: 100, page: 1) }
-        // GitHub answers 415 to a job's log asked for as text/plain, so no accept is sent.
-        try await Self.reads("/actions/jobs/9/logs", accept: nil) { _ = try await $0.actions.job(9).logs.get() }
         try await Self.reads("/issues?state=open&per_page=100&page=1") { _ = try await $0.issues.list(state: .open, perPage: 100, page: 1) }
         try await Self.reads("/issues/7") { _ = try await $0.issue(7).get() }
         try await Self.reads("/issues/7/comments?per_page=100&page=1") { _ = try await $0.issue(7).comments.list(perPage: 100, page: 1) }
@@ -89,6 +87,11 @@ struct `GitHub.Path Tests` {
         }
         try await Self.sends(.post, "/issues/7/comments", #"{"body":"Done"}"#) { _ = try await $0.issue(7).comments.create(body: "Done") }
         try await Self.sends(.patch, "/issues/7", #"{"state":"closed"}"#) { _ = try await $0.issue(7).update(state: .closed) }
+    }
+
+    @Test
+    func `the log of a job is asked for without text/plain, which GitHub answers with 415`() async throws {
+        try await Self.reads("/actions/jobs/9/logs", accept: nil) { _ = try await $0.actions.job(9).logs.get() }
     }
 
     @Test

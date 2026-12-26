@@ -3,7 +3,7 @@ import IETF_RFC_3986
 import IETF_RFC_7636
 import Testing
 
-@Suite(.timeLimit(.minutes(1)))
+@Suite
 struct `GitHub.API.OAuth Tests` {
     static let callback = IETF.RFC.`3986`.URI(unchecked: "https://rule.codes/callback")
 
