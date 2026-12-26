@@ -33,7 +33,7 @@
             guard let limit = Operation.Walk.Limit(pages: 1_000, items: 100_000) else { throw .unknown }
             let listed: [GitHub.Repository]
             do throws(GitHub.Failure) {
-                let github = GitHub.API(over: try await tokens.client(for: .init(owner.name)))
+                let github = GitHub.Path(GitHub.API(over: try await tokens.client(for: .init(owner.name))))
                 do throws(Either<GitHub.Failure, Operation.Walk.Error>) {
                     listed = try await GitHub.API.Page.walk(limit: limit) { page throws(GitHub.Failure) in
                         let reply = try await github.installation.repositories.listReply(perPage: page.size.count, page: page.number)

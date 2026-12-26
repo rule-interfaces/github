@@ -4,6 +4,7 @@
     import File_System
     import Git
     import Git_Hosting
+    import GitHub_API_Test_Support
     @testable import GitHub_API_App
     import HTTP
     import HTTP_Client
@@ -11,6 +12,7 @@
     import IETF_RFC_4648
     import IETF_RFC_8017
     import IETF_RFC_9110
+    import JSON
     import Synchronization
     import Testing
 
@@ -104,8 +106,8 @@
                         bodies.withLock { $0.append(String(decoding: content.map(\.bitPattern), as: UTF8.self)) }
                     }
                     switch "\(request.method) \(path)" {
-                    case "GET /orgs/quill/installation": return Self.response(.ok, #"{"id":7}"#)
-                    case "GET /users/ada/installation": return Self.response(.ok, #"{"id":8}"#)
+                    case "GET /orgs/quill/installation": return Self.response(.ok, Self.filled(#"{"id":7}"#, GitHub.Installation.self))
+                    case "GET /users/ada/installation": return Self.response(.ok, Self.filled(#"{"id":8}"#, GitHub.Installation.self))
                     case "POST /app/installations/7/access_tokens": return Self.response(.created, token("quill"))
                     case "POST /app/installations/8/access_tokens": return Self.response(.created, token("ada"))
 
@@ -118,7 +120,7 @@
                     case "GET /repos/ada/engine/commits?per_page=100&page=1" where bearer == "ghs_ada":
                         return Self.response(
                             .ok,
-                            #"[{"sha":"\#(String(repeating: "a", count: 40))","node_id":"C","parents":[],"commit":{"message":"m","author":{"name":"Ada"},"committer":{"date":"2026-12-01T10:00:00Z"}}}]"#
+                            "[\(Self.filled(#"{"sha":"\#(String(repeating: "a", count: 40))","commit":{"message":"m","author":{"name":"Ada"},"committer":{"date":"2026-12-01T10:00:00Z"}}}"#, GitHub.Commit.self))]"
                         )
 
                     default:
@@ -132,7 +134,15 @@
             }
 
             static func summary(_ id: Int, _ name: String, _ visibility: String) -> String {
-                #"{"id":\#(id),"name":"\#(name)","archived":false,"disabled":false,"fork":false,"visibility":"\#(visibility)"}"#
+                filled(#"{"id":\#(id),"name":"\#(name)","visibility":"\#(visibility)"}"#, GitHub.Repository.self)
+            }
+
+            static func filled<Value: JSON.Coded>(_ sparse: String, _ type: Value.Type) -> String {
+                do throws(JSON.Error) {
+                    return try GitHub.Example.text(sparse, of: type)
+                } catch {
+                    return "\(error)"
+                }
             }
 
             static func response(_ status: IETF.RFC.`9110`.Status, _ body: String) -> IETF.RFC.`9110`.Message.Response<[Byte]> {
@@ -217,6 +227,18 @@
         }
 
         @Test
+        func `a permission GitHub does not know is refused without a request, never left out of one`() async throws {
+            let fake = Fake()
+            let tokens = try Self.tokens(fake)
+            for unknown in [GitHub.App.Permission(name: "content", level: "read"), .init(name: "contents", level: "all")] {
+                await #expect(throws: GitHub.Failure.unprintable) {
+                    try await tokens.token(for: "quill", permissions: [.init(name: "metadata", level: "read"), unknown])
+                }
+            }
+            #expect(fake.asked.withLock { $0.isEmpty })
+        }
+
+        @Test
         func `an owner outside the list is refused without a request`() async throws {
             let fake = Fake()
             let tokens = try Self.tokens(fake, owners: ["Quill"])
@@ -231,7 +253,7 @@
         @Test
         func `no token or key shows in a description`() throws {
             let token = GitHub.App.Token(value: "ghs_secret", expires: 1)
-            let minted = GitHub.API.Installation.Token(value: "ghs_secret", expires: try IETF.RFC.`3339`.DateTime("2026-12-22T20:00:00Z"))
+            let minted = GitHub.InstallationToken(token: "ghs_secret", expiresAt: .init(text: "2026-12-22T20:00:00Z"))
             let key = try GitHub.App.Key(pem: Self.pkcs1)
             var shown = ""
             for value in [token, minted, key, GitHub.App(identity: "42", key: key, directory: try Self.directory("shown"))] as [Any] {

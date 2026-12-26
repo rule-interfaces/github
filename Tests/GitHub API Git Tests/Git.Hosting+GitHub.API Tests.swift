@@ -5,10 +5,12 @@
     import Git_Hosting
     import GitHub_API
     import GitHub_API_Git
+    import GitHub_API_Test_Support
     import HTTP
     import HTTP_Router
     import HTTP_Router_Interface
     import IETF_RFC_9110
+    import JSON
     import Testing
     import Time
 
@@ -29,12 +31,20 @@
             return response
         }
 
+        static func filled<Value: JSON.Coded>(_ sparse: String, _ type: Value.Type) -> String {
+            do throws(JSON.Error) {
+                return try GitHub.Example.text(sparse, of: type)
+            } catch {
+                return "\(error)"
+            }
+        }
+
         static func summary(_ id: Int, _ name: String) -> String {
-            #"{"id":\#(id),"name":"\#(name)","archived":false,"disabled":false,"fork":false,"visibility":"public"}"#
+            filled(#"{"id":\#(id),"name":"\#(name)"}"#, GitHub.MinimalRepository.self)
         }
 
         static func commit(_ sha: String, _ time: String) -> String {
-            #"{"sha":"\#(sha)","node_id":"C_\#(sha)","parents":[],"commit":{"message":"m","author":{"name":"Coen","date":"\#(time)"},"committer":{"name":"Coen","date":"\#(time)"}}}"#
+            filled(#"{"sha":"\#(sha)","commit":{"message":"m","author":{"name":"Coen","date":"\#(time)"},"committer":{"name":"Coen","date":"\#(time)"}}}"#, GitHub.Commit.self)
         }
 
         static let fake = GitHub.API(sending: { request in
@@ -49,14 +59,14 @@
             case "/orgs/rule-codes/repos?type=all&per_page=100&page=2":
                 response(.ok, "[\(summary(3, "c"))]")
 
-            case "/repos/rule-codes/git/commits?per_page=100&page=1&since=2026-12-01T10:00:00Z":
+            case "/repos/rule-codes/git/commits?since=2026-12-01T10:00:00Z&per_page=100&page=1":
                 response(
                     .ok,
                     "[\(commit(a, "2026-12-01T10:20:30Z")),\(commit(b, "2026-12-01T10:10:00Z"))]",
                     headers: [("Link", #"<https://api.github.com/repositories/1/commits?per_page=100&page=2>; rel="next""#)]
                 )
 
-            case "/repos/rule-codes/git/commits?per_page=100&page=2&since=2026-12-01T10:00:00Z":
+            case "/repos/rule-codes/git/commits?since=2026-12-01T10:00:00Z&per_page=100&page=2":
                 response(.ok, "[\(commit(c, "2026-12-01T10:00:00Z"))]")
 
             default:

@@ -93,9 +93,9 @@
             } catch {
                 throw .unprintable
             }
-            let github = GitHub.API(over: try authorized(by: assertion.compact))
+            let github = GitHub.Path(GitHub.API(over: try authorized(by: assertion.compact)))
             let installation = try await Self.installation(on: owner, asking: github)
-            let minted = try await github.app.installations(installation.id).accessTokens.create(permissions: requested)
+            let minted = try await github.app.installation(installation.id).accessTokens(.init(), .init(permissions: requested))
             guard !minted.token.isEmpty, let expires = minted.expiresAt.value else { throw .unreadable }
             let token = GitHub.App.Token(value: minted.token, expires: Time.Instant(expires).seconds)
             self.held = self.held.filter { $0.value.isUsable(at: moment) }
@@ -124,7 +124,7 @@
 
         static func installation(
             on owner: GitHub.API.Owner.Login,
-            asking github: GitHub.API
+            asking github: GitHub.Path
         ) async throws(GitHub.Failure) -> GitHub.Installation {
             do throws(GitHub.Failure) {
                 return try await github.orgs(owner.underlying).installation.get()

@@ -11,6 +11,7 @@
 
     extension Git.Hosting {
         public init(_ github: GitHub.API) {
+            let github = GitHub.Path(github)
             self.init(
                 repositories: { input throws(Git.Hosting.Failure) in
                     try await Self.repositories(of: input.owner, over: github)
@@ -21,7 +22,7 @@
             )
         }
 
-        static func repositories(of owner: Git.Hosting.Owner, over github: GitHub.API) async throws(Git.Hosting.Failure) -> [Git.Repository] {
+        static func repositories(of owner: Git.Hosting.Owner, over github: GitHub.Path) async throws(Git.Hosting.Failure) -> [Git.Repository] {
             guard let limit = Operation.Walk.Limit(pages: 1_000, items: 100_000) else { throw .unknown }
             let listed: [GitHub.MinimalRepository]
             do throws(Either<GitHub.Failure, Operation.Walk.Error>) {
@@ -42,7 +43,7 @@
             in repository: Git.Repository,
             since: Time.Instant?,
             limit: Cardinal,
-            over github: GitHub.API
+            over github: GitHub.Path
         ) async throws(Git.Hosting.Failure) -> [Git.Commit] {
             let from: IETF.RFC.`3339`.DateTime?
             do throws(IETF.RFC.`3339`.DateTime.Error) {

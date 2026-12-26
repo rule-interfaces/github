@@ -16,17 +16,6 @@ struct `GitHub.API.Webhook Tests` {
         #expect(!GitHub.API.Webhook.Signature.verifies("sha256=zzzz", body: body, secret: "Jefe"))
     }
 
-    @Test
-    func `Project Addition and Workflow.Run.Job id construct cleanly`() {
-        let add = GitHub.API.Project.Addition(project: "PVT_1", content: "I_1")
-        #expect(add.project == "PVT_1")
-        #expect(GitHub.API.Project.Addition.mutation.contains("addProjectV2ItemById"))
-
-        let job = GitHub.API.Workflow.Run.Job(id: 42, name: "build")
-        #expect(job.id == 42)
-        #expect(job.name == "build")
-    }
-
     static func run(repository: String = "octo/widgets", head: String = "0123456789abcdef0123456789abcdef01234567", id: String = "42") -> [UInt8] {
         Array(
             """

@@ -1,10 +1,8 @@
 import Byte
 import Cardinal
-import Email
 import HTTP
 import HTTP_Router
 import IANA_Media_Types
-import IETF_RFC_3339
 import IETF_RFC_3986
 import IETF_RFC_9110
 import JSON
@@ -33,27 +31,6 @@ extension GitHub.API.Reading {
     static func uri(_ text: String?) throws(JSON.Error) -> IETF.RFC.`3986`.URI? {
         guard let text else { return nil }
         return try uri(text)
-    }
-
-    static func time(_ text: String) throws(JSON.Error) -> IETF.RFC.`3339`.DateTime {
-        do throws(IETF.RFC.`3339`.DateTime.Error) {
-            return try IETF.RFC.`3339`.DateTime(text)
-        } catch {
-            throw .typeMismatch(expected: "RFC 3339 time", got: text)
-        }
-    }
-
-    static func moment(_ text: String?) throws(JSON.Error) -> IETF.RFC.`3339`.DateTime? {
-        guard let text, !text.isEmpty else { return nil }
-        return try time(text)
-    }
-
-    static func address(_ text: String) throws(JSON.Error) -> Email.Address {
-        do {
-            return try Email.Address(text)
-        } catch {
-            throw .typeMismatch(expected: "email address", got: text)
-        }
     }
 
     static func text(_ value: some CustomStringConvertible) -> String {
