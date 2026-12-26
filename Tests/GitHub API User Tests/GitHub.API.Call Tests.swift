@@ -38,4 +38,12 @@ struct `GitHub.API.Call Tests` {
         #expect(request.target.reference == "/repos/o/r/branches?per_page=1")
         #expect(try GitHub.API.router.call(for: request) == call)
     }
+
+    @Test
+    func `the names of Swift's own collections still mean Swift's own`() {
+        let grouped = Dictionary(grouping: [1, 2, 3]) { $0 % 2 }
+        #expect(grouped == [0: [2], 1: [1, 3]])
+        #expect(Set([1, 1]).count == 1)
+        #expect(Array(repeating: 1, count: 2) == [1, 1])
+    }
 }
