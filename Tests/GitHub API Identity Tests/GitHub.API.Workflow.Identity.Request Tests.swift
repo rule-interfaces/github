@@ -17,7 +17,7 @@
                 return .init(status: .ok, headers: [], content: [Byte](utf8: #"{"count":1,"value":"a.b.c"}"#))
             }
             #expect(try await request.token(for: "https://example.org", over: client) == "a.b.c")
-            await #expect(throws: GitHub.API.Failure.refused(nil, .notFound)) { try await request.token(for: "other", over: client) }
+            await #expect(throws: GitHub.Failure.refused(nil, .notFound)) { try await request.token(for: "other", over: client) }
         }
 
         @Test func `a client for an audience sends the token GitHub gave`() async throws {
@@ -34,7 +34,7 @@
         @Test func `an answer without a token is unreadable`() async throws {
             let request = GitHub.API.Workflow.Identity.Request(address: "https://example.com/token", bearer: "invented")
             let client = HTTP.Client.answered { _ in .init(status: .ok, headers: [], content: [Byte](utf8: "{}")) }
-            await #expect(throws: GitHub.API.Failure.unreadable) { try await request.token(for: "a", over: client) }
+            await #expect(throws: GitHub.Failure.unreadable) { try await request.token(for: "a", over: client) }
         }
     }
 #endif

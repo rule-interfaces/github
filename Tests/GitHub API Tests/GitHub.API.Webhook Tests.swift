@@ -151,12 +151,12 @@ struct `GitHub.API.Webhook Tests` {
             "error: Build failed",
             "ok",
         ].joined(separator: "\n")
-        let failure = try #require(GitHub.API.Workflow.Run.Job.Log.Failure(log: log))
+        let failure = try #require(GitHub.API.Workflow.Run.Log.Failure(log: log))
         #expect(failure.text == "cannot find 'x' in scope")
         #expect(failure.excerpt == ["/src/A.swift:1:2: error: cannot find 'x' in scope", "Test \"adds\" recorded an issue at A.swift:3:4: Expectation failed"])
-        #expect(GitHub.API.Workflow.Run.Job.Log.Failure.reported(failure.excerpt[1][...]) == "Test \"adds\": Expectation failed")
-        #expect(GitHub.API.Workflow.Run.Job.Log.Failure(log: "all passed") == nil)
+        #expect(GitHub.API.Workflow.Run.Log.Failure.reported(failure.excerpt[1][...]) == "Test \"adds\": Expectation failed")
+        #expect(GitHub.API.Workflow.Run.Log.Failure(log: "all passed") == nil)
         let bare = #"Test "adds" recorded an issue at A.swift:3"#
-        #expect(GitHub.API.Workflow.Run.Job.Log.Failure.reported(bare[...]) == #"Test "adds": A.swift:3"#)
+        #expect(GitHub.API.Workflow.Run.Log.Failure.reported(bare[...]) == #"Test "adds": A.swift:3"#)
     }
 }

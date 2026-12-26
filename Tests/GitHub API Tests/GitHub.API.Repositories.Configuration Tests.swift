@@ -53,7 +53,7 @@ extension GitHub.API.Test.Integration {
     func `a refused security configuration, in an answer written by hand, is a failure and never none`() async {
         let github = GitHub.API(sending: Self.configurations)
 
-        await #expect(throws: GitHub.API.Failure.refused(.init(message: "Not Found", documentation: "https://docs.github.com/rest"), .notFound)) {
+        await #expect(throws: GitHub.Failure.refused(.init(message: "Not Found", documentation: "https://docs.github.com/rest"), .notFound)) {
             try await github.repositories.configuration(.init(owner: "rule-codes", name: "absent"))
         }
     }

@@ -132,9 +132,9 @@ extension GitHub.API.Test.Integration {
         })
         let request = try #require(GitHub.API.Commit.Authors(nodes: ["C_b"]))
 
-        await #expect(throws: GitHub.API.Failure.unreadable) { try await short.repositories.authors(request) }
-        await #expect(throws: GitHub.API.Failure.unreadable) { try await missing.repositories.authors(request) }
-        await #expect(throws: GitHub.API.Failure.query([.init(message: "No node.", type: "NOT_FOUND")])) {
+        await #expect(throws: GitHub.Failure.unreadable) { try await short.repositories.authors(request) }
+        await #expect(throws: GitHub.Failure.unreadable) { try await missing.repositories.authors(request) }
+        await #expect(throws: GitHub.Failure.query([.init(message: "No node.", type: "NOT_FOUND")])) {
             try await failing.repositories.authors(request)
         }
     }

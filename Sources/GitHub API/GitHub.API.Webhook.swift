@@ -13,7 +13,7 @@ extension GitHub.API {
                 _ payload: String,
                 signature: GitHub.API.Webhook.Signature,
                 event: GitHub.API.Webhook.Event
-            ) async throws(GitHub.API.Failure)
+            ) async throws(GitHub.Failure)
         }
     }
 }

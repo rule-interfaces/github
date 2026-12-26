@@ -1,0 +1,1 @@
+public enum GitHubContracts12 {}

@@ -1,0 +1,831 @@
+{
+  "namespace": "GitHub",
+  "module": "GitHub API",
+  "outer": "GitHub",
+  "reserved": [
+    "path",
+    "basehead"
+  ],
+  "records": [
+    "basic-error"
+  ],
+  "formats": {
+    "installation-token": {
+      "expires_at": "date-time"
+    }
+  },
+  "corrections": {
+    "paths": {
+      "/orgs/{org}/actions/oidc/customization/sub": {
+        "put": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/orgs/{org}/actions/secrets/{secret_name}": {
+        "put": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/orgs/{org}/actions/variables": {
+        "post": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/orgs/{org}/agents/secrets/{secret_name}": {
+        "put": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/orgs/{org}/agents/variables": {
+        "post": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/orgs/{org}/codespaces/secrets/{secret_name}": {
+        "put": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/orgs/{org}/dependabot/secrets/{secret_name}": {
+        "put": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/actions/jobs/{job_id}/rerun": {
+        "post": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/actions/oidc/customization/sub": {
+        "put": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/actions/runs/{run_id}/approve": {
+        "post": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/actions/runs/{run_id}/cancel": {
+        "post": {
+          "responses": {
+            "202": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/actions/runs/{run_id}/force-cancel": {
+        "post": {
+          "responses": {
+            "202": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/actions/runs/{run_id}/rerun": {
+        "post": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/actions/runs/{run_id}/rerun-failed-jobs": {
+        "post": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/actions/secrets/{secret_name}": {
+        "put": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/actions/variables": {
+        "post": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/agents/secrets/{secret_name}": {
+        "put": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/agents/variables": {
+        "post": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/check-runs/{check_run_id}/rerequest": {
+        "post": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/check-suites/{check_suite_id}/rerequest": {
+        "post": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/code-quality/setup": {
+        "patch": {
+          "responses": {
+            "200": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/code-scanning/default-setup": {
+        "patch": {
+          "responses": {
+            "200": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/codespaces/secrets/{secret_name}": {
+        "put": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/dependabot/secrets/{secret_name}": {
+        "put": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}": {
+        "put": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/environments/{environment_name}/variables": {
+        "post": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/pages/health": {
+        "get": {
+          "responses": {
+            "202": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/user/codespaces/secrets/{secret_name}": {
+        "put": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/users/{username}/attestations/{subject_digest}": {
+        "get": {
+          "responses": {
+            "201": {
+              "content": null
+            }
+          }
+        }
+      },
+      "/repositories/{repository_id}": {
+        "get": {
+          "summary": "Get a repository by its id",
+          "description": "GitHub answers this address, which its description does not name.",
+          "operationId": "repos/get-by-id",
+          "tags": [
+            "repos"
+          ],
+          "parameters": [
+            {
+              "name": "repository_id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/full-repository"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/stargazers": {
+        "get": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "anyOf": null,
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/simple-user"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/user/starred": {
+        "get": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/vnd.github.v3.star+json": null
+              }
+            }
+          }
+        }
+      },
+      "/users/{username}/starred": {
+        "get": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "anyOf": null,
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/repository"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/zipball/{ref}": {
+        "get": {
+          "responses": {
+            "302": {
+              "content": {
+                "application/zip": {
+                  "schema": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/tarball/{ref}": {
+        "get": {
+          "responses": {
+            "302": {
+              "content": {
+                "application/x-gzip": {
+                  "schema": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/actions/jobs/{job_id}/logs": {
+        "get": {
+          "responses": {
+            "302": {
+              "content": {
+                "text/plain": {
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/compare/{basehead}": {
+        "get": {
+          "responses": {
+            "200": {
+              "headers": {
+                "Link": {
+                  "$ref": "#/components/headers/link"
+                }
+              }
+            }
+          }
+        }
+      },
+      "/repos/{owner}/{repo}/stargazers#Accept=application/vnd.github.star+json": {
+        "get": {
+          "summary": "List stargazers, with the time of each star",
+          "operationId": "activity/list-stargazers-for-repo-timed",
+          "tags": [
+            "activity"
+          ],
+          "x-lists": true,
+          "parameters": [
+            {
+              "name": "Accept",
+              "in": "header",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "application/vnd.github.star+json"
+                ]
+              }
+            },
+            {
+              "$ref": "#/components/parameters/owner"
+            },
+            {
+              "$ref": "#/components/parameters/repo"
+            },
+            {
+              "$ref": "#/components/parameters/per-page"
+            },
+            {
+              "$ref": "#/components/parameters/page"
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Response",
+              "headers": {
+                "Link": {
+                  "$ref": "#/components/headers/link"
+                }
+              },
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/stargazer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/user/starred#Accept=application/vnd.github.star+json": {
+        "get": {
+          "summary": "List repositories starred by the authenticated user, with the time of each star",
+          "operationId": "activity/list-repos-starred-by-authenticated-user-timed",
+          "tags": [
+            "activity"
+          ],
+          "x-lists": true,
+          "parameters": [
+            {
+              "name": "Accept",
+              "in": "header",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "application/vnd.github.star+json"
+                ]
+              }
+            },
+            {
+              "$ref": "#/components/parameters/sort-starred"
+            },
+            {
+              "$ref": "#/components/parameters/direction"
+            },
+            {
+              "$ref": "#/components/parameters/per-page"
+            },
+            {
+              "$ref": "#/components/parameters/page"
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Response",
+              "headers": {
+                "Link": {
+                  "$ref": "#/components/headers/link"
+                }
+              },
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/starred-repository"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/users/{username}/starred#Accept=application/vnd.github.star+json": {
+        "get": {
+          "summary": "List repositories starred by a user, with the time of each star",
+          "operationId": "activity/list-repos-starred-by-user-timed",
+          "tags": [
+            "activity"
+          ],
+          "x-lists": true,
+          "parameters": [
+            {
+              "name": "Accept",
+              "in": "header",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "application/vnd.github.star+json"
+                ]
+              }
+            },
+            {
+              "$ref": "#/components/parameters/username"
+            },
+            {
+              "$ref": "#/components/parameters/sort-starred"
+            },
+            {
+              "$ref": "#/components/parameters/direction"
+            },
+            {
+              "$ref": "#/components/parameters/per-page"
+            },
+            {
+              "$ref": "#/components/parameters/page"
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Response",
+              "headers": {
+                "Link": {
+                  "$ref": "#/components/headers/link"
+                }
+              },
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/starred-repository"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "full-repository": {
+          "properties": {
+            "pushed_at": {
+              "nullable": true
+            }
+          },
+          "required": [
+            "archive_url",
+            "assignees_url",
+            "blobs_url",
+            "branches_url",
+            "collaborators_url",
+            "comments_url",
+            "commits_url",
+            "compare_url",
+            "contents_url",
+            "contributors_url",
+            "deployments_url",
+            "description",
+            "downloads_url",
+            "events_url",
+            "fork",
+            "forks_url",
+            "full_name",
+            "git_commits_url",
+            "git_refs_url",
+            "git_tags_url",
+            "hooks_url",
+            "html_url",
+            "id",
+            "node_id",
+            "issue_comment_url",
+            "issue_events_url",
+            "issues_url",
+            "keys_url",
+            "labels_url",
+            "languages_url",
+            "merges_url",
+            "milestones_url",
+            "name",
+            "notifications_url",
+            "owner",
+            "private",
+            "pulls_url",
+            "releases_url",
+            "stargazers_url",
+            "statuses_url",
+            "subscribers_url",
+            "subscription_url",
+            "tags_url",
+            "teams_url",
+            "trees_url",
+            "url",
+            "clone_url",
+            "default_branch",
+            "forks",
+            "forks_count",
+            "git_url",
+            "has_issues",
+            "has_projects",
+            "has_wiki",
+            "has_pages",
+            "homepage",
+            "archived",
+            "disabled",
+            "mirror_url",
+            "open_issues",
+            "open_issues_count",
+            "license",
+            "pushed_at",
+            "size",
+            "ssh_url",
+            "stargazers_count",
+            "svn_url",
+            "watchers",
+            "watchers_count",
+            "created_at",
+            "updated_at",
+            "network_count",
+            "subscribers_count"
+          ]
+        },
+        "repository": {
+          "required": [
+            "archive_url",
+            "assignees_url",
+            "blobs_url",
+            "branches_url",
+            "collaborators_url",
+            "comments_url",
+            "commits_url",
+            "compare_url",
+            "contents_url",
+            "contributors_url",
+            "deployments_url",
+            "description",
+            "downloads_url",
+            "events_url",
+            "fork",
+            "forks_url",
+            "full_name",
+            "git_commits_url",
+            "git_refs_url",
+            "git_tags_url",
+            "hooks_url",
+            "html_url",
+            "id",
+            "node_id",
+            "issue_comment_url",
+            "issue_events_url",
+            "issues_url",
+            "keys_url",
+            "labels_url",
+            "languages_url",
+            "merges_url",
+            "milestones_url",
+            "name",
+            "notifications_url",
+            "owner",
+            "private",
+            "pulls_url",
+            "releases_url",
+            "stargazers_url",
+            "statuses_url",
+            "subscribers_url",
+            "subscription_url",
+            "tags_url",
+            "teams_url",
+            "trees_url",
+            "url",
+            "clone_url",
+            "default_branch",
+            "forks",
+            "forks_count",
+            "git_url",
+            "has_downloads",
+            "has_issues",
+            "has_projects",
+            "has_wiki",
+            "has_pages",
+            "homepage",
+            "archived",
+            "disabled",
+            "mirror_url",
+            "open_issues",
+            "open_issues_count",
+            "license",
+            "pushed_at",
+            "size",
+            "ssh_url",
+            "stargazers_count",
+            "svn_url",
+            "watchers",
+            "watchers_count",
+            "created_at",
+            "updated_at"
+          ]
+        },
+        "job": {
+          "properties": {
+            "started_at": {
+              "nullable": true
+            }
+          },
+          "required": [
+            "id",
+            "node_id",
+            "run_id",
+            "run_url",
+            "head_sha",
+            "workflow_name",
+            "head_branch",
+            "name",
+            "url",
+            "html_url",
+            "status",
+            "conclusion",
+            "completed_at",
+            "check_run_url",
+            "labels",
+            "runner_id",
+            "runner_name",
+            "runner_group_id",
+            "runner_group_name"
+          ]
+        },
+        "short-branch": {
+          "required": [
+            "name",
+            "commit"
+          ]
+        },
+        "repository-ruleset": {
+          "properties": {
+            "current_user_can_bypass": {
+              "nullable": true
+            }
+          }
+        },
+        "diff-entry": {
+          "required": [
+            "additions",
+            "blob_url",
+            "changes",
+            "deletions",
+            "filename",
+            "raw_url",
+            "status"
+          ]
+        },
+        "installation-token": {
+          "properties": {
+            "token": {
+              "x-sensitive": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "operations": {
+    "GET /repos/{owner}/{repo}/stargazers#Accept=application/vnd.github.star+json": "timed",
+    "GET /user/starred#Accept=application/vnd.github.star+json": "timed",
+    "GET /users/{username}/starred#Accept=application/vnd.github.star+json": "timed"
+  },
+  "steps": {
+    "/enterprises/{enterprise}/copilot/metrics/reports/enterprise-1-day": "enterpriseOneDay",
+    "/enterprises/{enterprise}/copilot/metrics/reports/repos-1-day": "reposOneDay",
+    "/enterprises/{enterprise}/copilot/metrics/reports/user-teams-1-day": "userTeamsOneDay",
+    "/enterprises/{enterprise}/copilot/metrics/reports/users-1-day": "usersOneDay",
+    "/orgs/{org}/copilot/metrics/reports/organization-1-day": "organizationOneDay",
+    "/orgs/{org}/copilot/metrics/reports/repos-1-day": "reposOneDay",
+    "/orgs/{org}/copilot/metrics/reports/user-teams-1-day": "userTeamsOneDay",
+    "/orgs/{org}/copilot/metrics/reports/users-1-day": "usersOneDay",
+    "/repos/{owner}/{repo}/contents/{path}": "contents",
+    "/repos/{owner}/{repo}/compare/{basehead}": "compare",
+    "/user/starred/{owner}/{repo}": "starred"
+  }
+}

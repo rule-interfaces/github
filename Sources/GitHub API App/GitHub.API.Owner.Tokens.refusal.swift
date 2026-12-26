@@ -7,7 +7,7 @@
     import JSON
 
     extension GitHub.API.Owner.Tokens {
-        func installing(_ app: GitHub.API.App.Tokens, _ client: HTTP.Client, deleting: Bool) -> HTTP.Client {
+        func installing(_ app: GitHub.App.Tokens, _ client: HTTP.Client, deleting: Bool) -> HTTP.Client {
             HTTP.Client { [self] request throws(HTTP.Client.Error) in
                 var bare = request
                 bare.headers.remove(.authorization)
@@ -24,7 +24,7 @@
                         return Self.refusal("no call is made to \(owner.underlying): \(variable(owner)) is not set")
                     } else {
                         let installation = installed.contains(owner) ? owner : control
-                        do throws(GitHub.API.Failure) {
+                        do throws(GitHub.Failure) {
                             token = try await app.token(for: installation, permissions: asked.permissions).value
                         } catch {
                             if error == .unreachable { throw .unreachable }

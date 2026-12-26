@@ -9,7 +9,7 @@
         struct Asked: Sendable {
             let owner: Login?
             let elsewhere: Bool
-            let permissions: [GitHub.API.Installation.Permission]
+            let permissions: [GitHub.App.Permission]
 
             init?(_ request: IETF.RFC.`9110`.Message.Request<[Byte]>, parts: [String], deleting: Bool) {
                 guard let permissions = Self.permissions(parts, of: request, deleting: deleting) else { return nil }
@@ -21,7 +21,7 @@
     }
 
     extension GitHub.API.Owner.Tokens.Asked {
-        typealias Permission = GitHub.API.Installation.Permission
+        typealias Permission = GitHub.App.Permission
         typealias Login = GitHub.API.Owner.Login
 
         static let reading = ["metadata", "actions", "contents", "issues"].map { Permission(name: $0, level: "read") }

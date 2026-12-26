@@ -29,7 +29,7 @@
         func `a refused location keeps its status`() async throws {
             let http = HTTP.Client.answered { _ in .init(status: .notFound, content: nil) }
 
-            await #expect(throws: GitHub.API.Failure.refused(nil, .notFound)) {
+            await #expect(throws: GitHub.Failure.refused(nil, .notFound)) {
                 _ = try await GitHub.API.Repository.Zipball.Answer.moved(.init(unchecked: "https://codeload.example/gone")).bytes(over: http, agent: "census")
             }
         }

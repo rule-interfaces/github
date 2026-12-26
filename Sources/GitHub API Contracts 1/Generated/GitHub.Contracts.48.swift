@@ -1,0 +1,128 @@
+public import Form
+public import Form_Macros
+public import GitHub
+public import GitHub_Types
+public import GitHub_Types_2
+public import HTTP
+import HTTP_Router_Form
+public import HTTP_Router_Interface
+public import HTTP_Router_JSON
+import IETF_RFC_9110
+public import Interface
+public import JSON
+public import JSON_Macros
+
+extension GitHubContracts1.Orgs.Agents.Variables {
+    @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
+    public struct Repositories: Repositories.Interface, Sendable {
+        public protocol Interface {
+            func list(
+                org: Swift.String,
+                name: Swift.String,
+                _ query: GitHubContracts1.Orgs.Agents.Variables.Repositories.Request.ListQuery
+            ) async throws(GitHub.Failure) -> GitHubContracts1.Orgs.Agents.Variables.Repositories.Reply.List
+            func replace(org: Swift.String, name: Swift.String, _ request: GitHubContracts1.Orgs.Agents.Variables.Repositories.Request.ReplaceOrgNameRequest) async throws(GitHub.Failure)
+            func replace(org: Swift.String, name: Swift.String, repositoryId: Int64) async throws(GitHub.Failure)
+            func delete(org: Swift.String, name: Swift.String, repositoryId: Int64) async throws(GitHub.Failure)
+        }
+    }
+}
+
+extension GitHubContracts1.Orgs.Agents.Variables.Repositories: HTTP.Interface {}
+
+extension GitHubContracts1.Orgs.Agents.Variables.Repositories.List: HTTP.Operation {
+    @HTTP.Route<Input>.Builder
+    public static var route: HTTP.Route<Input> {
+        .get
+        "orgs"
+        \.org
+        "agents/variables"
+        \.name
+        "repositories"
+        HTTP.Query.form(GitHubContracts1.Orgs.Agents.Variables.Repositories.Request.ListQuery.self)
+    }
+}
+
+extension GitHubContracts1.Orgs.Agents.Variables.Repositories.ReplaceOrgNameRequest: HTTP.Acknowledged {
+    @HTTP.Route<Input>.Builder
+    public static var route: HTTP.Route<Input> {
+        .put
+        "orgs"
+        \.org
+        "agents/variables"
+        \.name
+        "repositories"
+        HTTP.Body.json(GitHubContracts1.Orgs.Agents.Variables.Repositories.Request.ReplaceOrgNameRequest.self)
+    }
+}
+
+extension GitHubContracts1.Orgs.Agents.Variables.Repositories.ReplaceOrgNameRepositoryId: HTTP.Acknowledged {
+    @HTTP.Route<Input>.Builder
+    public static var route: HTTP.Route<Input> {
+        .put
+        "orgs"
+        \.org
+        "agents/variables"
+        \.name
+        "repositories"
+        \.repositoryId
+    }
+}
+
+extension GitHubContracts1.Orgs.Agents.Variables.Repositories.Delete: HTTP.Acknowledged {
+    @HTTP.Route<Input>.Builder
+    public static var route: HTTP.Route<Input> {
+        .delete
+        "orgs"
+        \.org
+        "agents/variables"
+        \.name
+        "repositories"
+        \.repositoryId
+    }
+}
+
+extension GitHubContracts1.Orgs.Agents.Variables.Repositories {
+    public enum Request {}
+}
+
+extension GitHubContracts1.Orgs.Agents.Variables.Repositories.Request {
+    @Form(keys: .snake, arrays: .repeated)
+    public struct ListQuery: Hashable, Sendable, Form.Coded {
+        public var page: Int64?
+        public var perPage: Int64?
+
+        public init(page: Int64? = nil, perPage: Int64? = nil) {
+            self.page = page
+            self.perPage = perPage
+        }
+    }
+}
+
+extension GitHubContracts1.Orgs.Agents.Variables.Repositories.Request {
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct ReplaceOrgNameRequest: Hashable, Sendable, JSON.Coded {
+        public var selectedRepositoryIds: [Int64]
+
+        public init(selectedRepositoryIds: [Int64]) {
+            self.selectedRepositoryIds = selectedRepositoryIds
+        }
+    }
+}
+
+extension GitHubContracts1.Orgs.Agents.Variables.Repositories {
+    public enum Reply {}
+}
+
+extension GitHubContracts1.Orgs.Agents.Variables.Repositories.Reply {
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct List: Hashable, Sendable, JSON.Coded {
+        public var totalCount: Int64
+        public var repositories: [GitHub.MinimalRepository]
+
+        public init(totalCount: Int64, repositories: [GitHub.MinimalRepository]) {
+            self.totalCount = totalCount
+            self.repositories = repositories
+        }
+    }
+}

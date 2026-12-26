@@ -16,7 +16,7 @@
             let identity: String
             let shared: String?
             let own: [Login: String]
-            public let app: GitHub.API.App.Tokens?
+            public let app: GitHub.App.Tokens?
 
             public init(
                 owners: [Login],
@@ -25,7 +25,7 @@
                 prefix: String,
                 identity: String,
                 shared: String?,
-                app: GitHub.API.App.Tokens? = nil,
+                app: GitHub.App.Tokens? = nil,
                 setting: (String) -> String?
             ) {
                 var own: [Login: String] = [:]

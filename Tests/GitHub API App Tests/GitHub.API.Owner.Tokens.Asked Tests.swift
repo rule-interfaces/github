@@ -16,7 +16,7 @@
     @Suite struct `GitHub.API.Owner.Tokens.Asked Tests` {
         typealias Tokens = GitHub.API.Owner.Tokens
 
-        static let key = `GitHub.API.App.Tokens Tests`.pkcs1
+        static let key = `GitHub.App.Tokens Tests`.pkcs1
 
         static let reading = ["actions": "read", "contents": "read", "issues": "read", "metadata": "read"]
 
@@ -92,8 +92,8 @@
 
         static let installed: [GitHub.API.Owner.Login] = owners.filter { $0 != "outsider" }
 
-        static func app(over github: Stand) throws -> GitHub.API.App.Tokens {
-            try GitHub.API.App.Tokens(identity: "42", key: .init(pem: key), agent: "tests", version: "2022-11-28", over: github.client)
+        static func app(over github: Stand) throws -> GitHub.App.Tokens {
+            try GitHub.App.Tokens(identity: "42", key: .init(pem: key), agent: "tests", version: "2022-11-28", over: github.client)
         }
 
         static func tokens(_ github: Stand, app: Bool = true, _ settings: [String: String] = [:]) throws -> Tokens {
@@ -180,7 +180,7 @@
             let github = Stand()
             let tokens = try Self.tokens(github)
             let other = try Self.api(tokens, over: github)
-            await #expect(throws: GitHub.API.Failure.self) { try await other.branches.delete(Self.slug, name: "claude/merged") }
+            await #expect(throws: GitHub.Failure.self) { try await other.branches.delete(Self.slug, name: "claude/merged") }
             #expect(github.calls.isEmpty)
             let pass = try Self.api(tokens, over: github, deleting: true)
             try await pass.branches.delete(Self.slug, name: "claude/merged")
@@ -273,7 +273,7 @@
                 let tokens = try Self.tokens(github, ["TOKEN_OUTSIDER": "own-invented"])
                 let api = try Self.api(tokens, over: github)
                 texts.append(tokens.announcement)
-                do throws(GitHub.API.Failure) {
+                do throws(GitHub.Failure) {
                     _ = try await api.repositories.metadata(Self.slug)
                     Issue.record("the call was answered")
                 } catch {

@@ -4,7 +4,7 @@
     public import GitHub_API
 
     extension Git.Hosting.Failure {
-        public init(_ failure: GitHub.API.Failure) {
+        public init(_ failure: GitHub.Failure) {
             switch failure {
             case .unreachable: self = .unavailable
             default: self = .unknown

@@ -265,7 +265,7 @@ extension GitHub.API.Test.Integration {
     func `a refusal keeps GitHub's message and the status`() async {
         let github = GitHub.API(sending: Self.pages)
 
-        await #expect(throws: GitHub.API.Failure.refused(.init(message: "Not Found", documentation: "https://docs.github.com"), .notFound)) {
+        await #expect(throws: GitHub.Failure.refused(.init(message: "Not Found", documentation: "https://docs.github.com"), .notFound)) {
             try await github.repositories.metadata(Self.slug)
         }
     }
@@ -320,7 +320,7 @@ extension GitHub.API.Test.Integration {
         let failing = GitHub.API(sending: { _ in Self.response(.ok, #"{"errors":[{"type":"FORBIDDEN","message":"No."}]}"#) })
 
         #expect(try await unknown.owners.repositories(.init(owner: "nobody")).kind == nil)
-        await #expect(throws: GitHub.API.Failure.query([.init(message: "No.", type: "FORBIDDEN")])) {
+        await #expect(throws: GitHub.Failure.query([.init(message: "No.", type: "FORBIDDEN")])) {
             try await failing.owners.repositories(.init(owner: "nobody"))
         }
     }
@@ -389,7 +389,7 @@ extension GitHub.API.Test.Integration {
             Self.response(.ok, #"{"error":"bad_verification_code","error_description":"The code passed is incorrect or expired."}"#)
         })
 
-        await #expect(throws: GitHub.API.Failure.forbidden(.init(error: "bad_verification_code", detail: "The code passed is incorrect or expired.", uri: nil))) {
+        await #expect(throws: GitHub.Failure.forbidden(.init(error: "bad_verification_code", detail: "The code passed is incorrect or expired.", uri: nil))) {
             try await github.oauth.exchange(.init(client: "c", secret: "s", code: "x"))
         }
     }
@@ -400,7 +400,7 @@ extension GitHub.API.Test.Integration {
             Self.response(.ok, #"{"data":null,"errors":[{"type":"FORBIDDEN","message":"no access"}]}"#)
         })
 
-        await #expect(throws: GitHub.API.Failure.query([.init(message: "no access", type: "FORBIDDEN")])) {
+        await #expect(throws: GitHub.Failure.query([.init(message: "no access", type: "FORBIDDEN")])) {
             try await github.projects.add(.init(project: "PVT_1", content: "I_1"))
         }
     }
@@ -422,7 +422,7 @@ extension GitHub.API.Test.Integration {
 
         #expect(try await yes.repositories.collaborator(Self.slug, login: "octocat") == true)
         #expect(try await no.repositories.collaborator(Self.slug, login: "octocat") == false)
-        await #expect(throws: GitHub.API.Failure.self) {
+        await #expect(throws: GitHub.Failure.self) {
             _ = try await denied.repositories.collaborator(Self.slug, login: "octocat")
         }
     }

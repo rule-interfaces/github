@@ -1,0 +1,61 @@
+public import Coder
+public import Form
+import Form_IETF_RFC_3339
+public import Form_Macros
+public import GitHub
+public import GitHub_Types
+public import GitHub_Types_1
+public import HTTP
+import HTTP_Router_Form
+public import HTTP_Router_Interface
+public import HTTP_Router_JSON
+public import HTTP_Router_Reply
+public import IETF_RFC_3339
+import IETF_RFC_9110
+public import Interface
+import JSON
+import JSON_IETF_RFC_3339
+
+extension GitHubContracts2.Orgs.Copilot.Metrics.Reports {
+    @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
+    public struct UserTeamsOneDay: UserTeamsOneDay.Interface, Sendable {
+        public protocol Interface {
+            func get(
+                org: Swift.String,
+                _ query: GitHubContracts2.Orgs.Copilot.Metrics.Reports.UserTeamsOneDay.Request.GetQuery
+            ) async throws(GitHub.Failure) -> HTTP.Reply.Message<HTTP.Reply.Nothing, GitHub.CopilotUsageMetricsminusOneDayReport?>
+        }
+    }
+}
+
+extension GitHubContracts2.Orgs.Copilot.Metrics.Reports.UserTeamsOneDay: HTTP.Interface {}
+
+extension GitHubContracts2.Orgs.Copilot.Metrics.Reports.UserTeamsOneDay.Get: HTTP.Operation {
+    @HTTP.Route<Input>.Builder
+    public static var route: HTTP.Route<Input> {
+        .get
+        "orgs"
+        \.org
+        "copilot/metrics/reports/user-teams-1-day"
+        HTTP.Query.form(GitHubContracts2.Orgs.Copilot.Metrics.Reports.UserTeamsOneDay.Request.GetQuery.self)
+    }
+
+    public static var reply: HTTP.Reply.Answer<HTTP.Reply.Parts<HTTP.Reply.Nothing, HTTP.Reply.Optional<HTTP.Reply.JSON<GitHub.CopilotUsageMetricsminusOneDayReport.Codec>>>, GitHub.Failure.Refusal> {
+        .init(HTTP.Reply.Parts(HTTP.Reply.Nothing(), HTTP.Reply.Optional(HTTP.Reply.JSON(GitHub.CopilotUsageMetricsminusOneDayReport.coder))), or: GitHub.Failure.refusal)
+    }
+}
+
+extension GitHubContracts2.Orgs.Copilot.Metrics.Reports.UserTeamsOneDay {
+    public enum Request {}
+}
+
+extension GitHubContracts2.Orgs.Copilot.Metrics.Reports.UserTeamsOneDay.Request {
+    @Form(keys: .snake, arrays: .repeated)
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
+        public var day: Coder::Coder.Text<IETF.RFC.`3339`.FullDate>
+
+        public init(day: Coder::Coder.Text<IETF.RFC.`3339`.FullDate>) {
+            self.day = day
+        }
+    }
+}

@@ -22,7 +22,7 @@ extension GitHub.API.Webhook.Test.Integration {
     static let payload = #"{"ref":"refs/heads/main","after":"abc","repository":{"full_name":"rule-codes/github","private":false,"default_branch":"main"}}"#
 
     static func served(into pushes: Interface.Recording<GitHub.API.Webhook.Push>) -> GitHub.API.Webhook {
-        GitHub.API.Webhook(deliver: { delivery throws(GitHub.API.Failure) in
+        GitHub.API.Webhook(deliver: { delivery throws(GitHub.Failure) in
             do throws(GitHub.API.Webhook.Failure) {
                 pushes.record(try delivery.push(secret: secret))
             } catch {

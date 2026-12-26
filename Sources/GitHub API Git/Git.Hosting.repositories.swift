@@ -23,17 +23,19 @@
 
         static func repositories(of owner: Git.Hosting.Owner, over github: GitHub.API) async throws(Git.Hosting.Failure) -> [Git.Repository] {
             guard let limit = Operation.Walk.Limit(pages: 1_000, items: 100_000) else { throw .unknown }
-            let first = GitHub.API.Organization.Repositories(organization: .init(owner.name), type: .all, page: .first, size: .maximum)
-            let summaries: [GitHub.API.Repository.Summary]
-            do throws(Either<GitHub.API.Failure, Operation.Walk.Error>) {
-                summaries = try await GitHub.API.Organizations.Repositories.walk(on: github.organizations, from: first, limit: limit)
+            let listed: [GitHub.MinimalRepository]
+            do throws(Either<GitHub.Failure, Operation.Walk.Error>) {
+                listed = try await GitHub.API.Page.walk(limit: limit) { page throws(GitHub.Failure) in
+                    let reply = try await github.orgs(owner.name).repos.listReply(type: .all, perPage: page.size.count, page: page.number)
+                    return try .init(reply.body, link: reply.headers.link)
+                }
             } catch {
                 switch error {
                 case .left(let failure): throw Git.Hosting.Failure(failure)
                 case .right: throw .unknown
                 }
             }
-            return summaries.map { Git.Repository(owner: owner, name: $0.name.underlying) }
+            return listed.map { Git.Repository(owner: owner, name: $0.name) }
         }
 
         static func commits(
@@ -48,26 +50,26 @@
             } catch {
                 throw .unknown
             }
-            var request: GitHub.API.Commit.Page? = GitHub.API.Commit.Page(
-                repository: GitHub.API.Repository.Slug(owner: .init(repository.owner.name), name: .init(repository.name)),
-                since: from,
-                page: .first,
-                size: .maximum
-            )
+            var next: Int64? = 1
             var commits: [Git.Commit] = []
             var count = Cardinal.zero
-            while let page = request, count < limit {
-                let list: GitHub.API.List<GitHub.API.Commit.Page, GitHub.API.Commit>
-                do throws(GitHub.API.Failure) {
-                    list = try await github.repositories.commits(page)
+            while let number = next, count < limit {
+                let page: GitHub.API.Page.Listed<GitHub.Commit>
+                do throws(GitHub.Failure) {
+                    let reply = try await github.repos(repository.owner.name, repository.name).commits.listReply(
+                        since: from.map { .init($0) },
+                        perPage: GitHub.API.Page.Size.maximum.count,
+                        page: number
+                    )
+                    page = try .init(reply.body, link: reply.headers.link)
+                    for commit in page.elements where count < limit {
+                        commits.append(try Git.Commit(commit))
+                        count += .one
+                    }
                 } catch {
                     throw Git.Hosting.Failure(error)
                 }
-                for commit in list.items where count < limit {
-                    commits.append(Git.Commit(commit))
-                    count += .one
-                }
-                request = list.next(after: page)
+                next = page.next
             }
             return commits
         }

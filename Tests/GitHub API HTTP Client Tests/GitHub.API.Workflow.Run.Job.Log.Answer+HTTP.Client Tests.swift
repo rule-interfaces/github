@@ -32,7 +32,7 @@
             let http = HTTP.Client.answered { _ in .init(status: .notFound, content: nil) }
 
             #expect(try await GitHub.API.Workflow.Run.Job.Log.Answer.text("held").text(over: http, agent: "census") == "held")
-            await #expect(throws: GitHub.API.Failure.refused(nil, .notFound)) {
+            await #expect(throws: GitHub.Failure.refused(nil, .notFound)) {
                 _ = try await GitHub.API.Workflow.Run.Job.Log.Answer.moved(.init(unchecked: "https://logs.example/gone")).text(over: http, agent: "census")
             }
         }

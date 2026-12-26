@@ -93,7 +93,7 @@
 
         @Test(.timeLimit(.minutes(1)))
         func `gh's interface is sent through the same command`() async {
-            await #expect(throws: GitHub.API.Failure.unreachable) {
+            await #expect(throws: GitHub.Failure.unreachable) {
                 _ = try await GitHub.API.CLI(command: ["false"]).api.repositories.metadata(.init(owner: "o", name: "r"))
             }
         }

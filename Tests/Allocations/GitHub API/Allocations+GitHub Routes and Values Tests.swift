@@ -196,8 +196,8 @@
                     Benchmark.consume(try authorization.address)
                 } catch {}
             }
-            Self.record("GitHub.API.Workflow.Run.Job.Log.Failure.init(log:)", expected: 5) {
-                Benchmark.consume(GitHub.API.Workflow.Run.Job.Log.Failure(log: "Compiling\na.swift:1: error: cannot find x in scope\n"))
+            Self.record("GitHub.API.Workflow.Run.Log.Failure.init(log:)", expected: 5) {
+                Benchmark.consume(GitHub.API.Workflow.Run.Log.Failure(log: "Compiling\na.swift:1: error: cannot find x in scope\n"))
             }
         }
     }

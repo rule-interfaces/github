@@ -1,0 +1,73 @@
+public import GitHub
+public import GitHub_Types
+public import GitHub_Types_2
+public import HTTP
+public import HTTP_Router_Interface
+public import HTTP_Router_JSON
+import IETF_RFC_9110
+public import Interface
+public import JSON
+public import JSON_Macros
+
+extension GitHubContracts1.Orgs.Actions.Runners {
+    @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
+    public struct GenerateJitconfig: GenerateJitconfig.Interface, Sendable {
+        public protocol Interface {
+            func create(
+                org: Swift.String,
+                _ request: GitHubContracts1.Orgs.Actions.Runners.GenerateJitconfig.Request.Create
+            ) async throws(GitHub.Failure) -> GitHubContracts1.Orgs.Actions.Runners.GenerateJitconfig.Reply.Create
+        }
+    }
+}
+
+extension GitHubContracts1.Orgs.Actions.Runners.GenerateJitconfig: HTTP.Interface {}
+
+extension GitHubContracts1.Orgs.Actions.Runners.GenerateJitconfig.Create: HTTP.Operation {
+    @HTTP.Route<Input>.Builder
+    public static var route: HTTP.Route<Input> {
+        .post
+        "orgs"
+        \.org
+        "actions/runners/generate-jitconfig"
+        HTTP.Body.json(GitHubContracts1.Orgs.Actions.Runners.GenerateJitconfig.Request.Create.self)
+    }
+}
+
+extension GitHubContracts1.Orgs.Actions.Runners.GenerateJitconfig {
+    public enum Request {}
+}
+
+extension GitHubContracts1.Orgs.Actions.Runners.GenerateJitconfig.Request {
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct Create: Hashable, Sendable, JSON.Coded {
+        public var name: Swift.String
+        public var runnerGroupId: Int64
+        public var labels: [Swift.String]
+        public var workFolder: Swift.String?
+
+        public init(name: Swift.String, runnerGroupId: Int64, labels: [Swift.String], workFolder: Swift.String? = nil) {
+            self.name = name
+            self.runnerGroupId = runnerGroupId
+            self.labels = labels
+            self.workFolder = workFolder
+        }
+    }
+}
+
+extension GitHubContracts1.Orgs.Actions.Runners.GenerateJitconfig {
+    public enum Reply {}
+}
+
+extension GitHubContracts1.Orgs.Actions.Runners.GenerateJitconfig.Reply {
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct Create: Hashable, Sendable, JSON.Coded {
+        public var runner: GitHub.Runner
+        public var encodedJitConfig: Swift.String
+
+        public init(runner: GitHub.Runner, encodedJitConfig: Swift.String) {
+            self.runner = runner
+            self.encodedJitConfig = encodedJitConfig
+        }
+    }
+}

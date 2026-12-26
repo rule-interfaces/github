@@ -23,7 +23,7 @@ extension GitHub.API.Page.Size: CustomStringConvertible {
 }
 
 extension GitHub.API.Page.Size {
-    var count: Int { Int(self.rawValue) }
+    public var count: Int64 { Int64(self.rawValue) }
 }
 
 extension GitHub.API.Page.Size: LosslessStringConvertible {

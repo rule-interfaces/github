@@ -25,7 +25,7 @@
 
         public static let bearer = "ACTIONS_ID_TOKEN_REQUEST_TOKEN"
 
-        public func token(for audience: String, over client: HTTP.Client) async throws(GitHub.API.Failure) -> String {
+        public func token(for audience: String, over client: HTTP.Client) async throws(GitHub.Failure) -> String {
             let resource: IETF.RFC.`3986`.URI
             do throws(IETF.RFC.`3986`.Error) {
                 resource = try IETF.RFC.`3986`.URI(address).appendingQueryItem(name: "audience", value: audience)
@@ -50,11 +50,11 @@
             }
         }
 
-        public func client(for audience: String, over client: HTTP.Client) async throws(GitHub.API.Failure) -> HTTP.Client {
+        public func client(for audience: String, over client: HTTP.Client) async throws(GitHub.Failure) -> HTTP.Client {
             try Self.authorized(client, by: try await token(for: audience, over: client))
         }
 
-        static func authorized(_ client: HTTP.Client, by bearer: String) throws(GitHub.API.Failure) -> HTTP.Client {
+        static func authorized(_ client: HTTP.Client, by bearer: String) throws(GitHub.Failure) -> HTTP.Client {
             let token: IETF.RFC.`6750`.Bearer
             do throws(IETF.RFC.`6750`.Bearer.Error) {
                 token = try IETF.RFC.`6750`.Bearer(token: bearer)

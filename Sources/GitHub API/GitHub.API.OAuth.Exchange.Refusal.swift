@@ -14,7 +14,7 @@ extension GitHub.API.OAuth.Exchange {
 extension GitHub.API.OAuth.Exchange.Refusal: Coding {
     public typealias Input = HTTP.Router.Response
 
-    public typealias Output = GitHub.API.Failure
+    public typealias Output = GitHub.Failure
 
     public typealias Buffer = HTTP.Router.Response
 
@@ -22,10 +22,10 @@ extension GitHub.API.OAuth.Exchange.Refusal: Coding {
 
     public typealias Body = Never
 
-    public func parse(_ input: inout HTTP.Router.Response) throws(HTTP.Router.Error) -> GitHub.API.Failure {
+    public func parse(_ input: inout HTTP.Router.Response) throws(HTTP.Router.Error) -> GitHub.Failure {
         var attempt = input
         do throws(HTTP.Router.Error) {
-            let refused = try GitHub.API.Failure.Refusal().parse(&attempt)
+            let refused = try GitHub.Failure.Refusal().parse(&attempt)
             input = attempt
             return refused
         } catch {
@@ -53,9 +53,9 @@ extension GitHub.API.OAuth.Exchange.Refusal: Coding {
         )
     }
 
-    public func serialize(_ output: GitHub.API.Failure, into buffer: inout HTTP.Router.Response) throws(HTTP.Router.Error) {
+    public func serialize(_ output: GitHub.Failure, into buffer: inout HTTP.Router.Response) throws(HTTP.Router.Error) {
         guard case .forbidden(let denial) = output else {
-            try GitHub.API.Failure.Refusal().serialize(output, into: &buffer)
+            try GitHub.Failure.Refusal().serialize(output, into: &buffer)
             return
         }
         var members: [(String, JSON)] = [("error", .string(denial.error))]

@@ -57,7 +57,7 @@ extension `GitHub.Reply Tests` {
 
         @Test
         func `a collaborator's answers are written as their statuses`() throws {
-            let refused = GitHub.API.Failure.refused(.init(message: "Forbidden"), .forbidden)
+            let refused = GitHub.Failure.refused(.init(message: "Forbidden"), .forbidden)
             try Self.trip(GitHub.API.Repository.Collaborator.Addition(), .right(.invited))
             try Self.trip(GitHub.API.Repository.Collaborator.Addition(), .right(.existing))
             try Self.trip(GitHub.API.Repository.Collaborator.Addition(), .left(refused))
@@ -84,7 +84,7 @@ extension `GitHub.Reply Tests` {
         @Test
         func `a call that was not sent is unreachable`() {
             struct Lost: Swift.Error {}
-            #expect(GitHub.API.Failure.unreachable(Lost()) == .unreachable)
+            #expect(GitHub.Failure.unreachable(Lost()) == .unreachable)
         }
 
         @Test

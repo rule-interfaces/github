@@ -9,7 +9,7 @@
             case unknown
             case forged
             case claims(IETF.RFC.`7519`.JWT.Claims.Error)
-            case keys(GitHub.API.Failure)
+            case keys(GitHub.Failure)
         }
     }
 #endif
