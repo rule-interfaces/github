@@ -630,7 +630,7 @@ let package = Package(
         .executableTarget(
             name: "GitHub API Generator",
             dependencies: [
-                .product(name: "OpenAPI Interface Command", package: "openapi", condition: .when(traits: ["Generator"])),
+                .product(name: "OpenAPI Interface Command", package: "openapi", condition: .when(traits: ["Generator"]))
             ]
         ),
         .target(
@@ -796,7 +796,7 @@ let package = Package(
         .testTarget(
             name: "GitHub API User Tests",
             dependencies: [
-                .target(name: "GitHub API"),
+                .target(name: "GitHub API")
             ]
         ),
     ],

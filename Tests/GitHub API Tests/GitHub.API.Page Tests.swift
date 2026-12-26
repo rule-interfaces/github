@@ -18,10 +18,13 @@ struct `GitHub.API.Page Tests` {
                 switch request.target.reference {
                 case "/orgs/rule-codes/repos?per_page=2&page=1":
                     Wire.response(.ok, first, headers: [("Link", "\(next), \(last)")])
+
                 case "/orgs/rule-codes/repos?per_page=2&page=2":
                     Wire.response(.ok, second, headers: [("Link", #"<https://api.github.com/organizations/1/repos?per_page=2&page=1>; rel="prev""#)])
+
                 case "/orgs/circle/repos?per_page=2&page=1":
                     Wire.response(.ok, second, headers: [("Link", #"<https://api.github.com/organizations/2/repos?per_page=2&page=1>; rel="next""#)])
+
                 default:
                     Wire.response(.notFound, #"{"message":"Not Found"}"#)
                 }
