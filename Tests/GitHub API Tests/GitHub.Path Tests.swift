@@ -7,9 +7,9 @@ import Testing
 struct `GitHub.Path Tests` {
     static let slug = GitHub.API.Repository.Slug(owner: "rule-codes", name: "github")
 
-    static func reads(_ reference: String, _ call: (GitHub.Path.Repos.Item) async throws -> Void) async throws {
+    static func reads(_ reference: String, accept: String? = nil, _ call: (GitHub.Path.Repos.Item) async throws -> Void) async throws {
         let asked = try await Wire.asked { github in try await call(github.repos(slug)) }
-        #expect(asked == .init(method: .get, reference: "/repos/rule-codes/github\(reference)"))
+        #expect(asked == .init(method: .get, reference: "/repos/rule-codes/github\(reference)", accept: accept))
     }
 
     static func sends(
@@ -34,7 +34,7 @@ struct `GitHub.Path Tests` {
         try await Self.reads("/compare/main...claude/fix?per_page=1") { _ = try await $0.compare("main...claude/fix").get(perPage: 1) }
         try await Self.reads("/compare/a1...main?page=1&per_page=100") { _ = try await $0.compare("a1...main").get(page: 1, perPage: 100) }
         try await Self.reads("/branches/claude/fix") { _ = try await $0.branch("claude/fix").get() }
-        try await Self.reads("/zipball/claude/fix") { _ = try await $0.zipball("claude/fix").get() }
+        try await Self.reads("/zipball/claude/fix", accept: "application/zip") { _ = try await $0.zipball("claude/fix").get() }
         try await Self.reads("/rules/branches/claude/fix") { _ = try await $0.rules.branch("claude/fix").list() }
         try await Self.reads("/commits/heads/main") { _ = try await $0.commits("heads/main").get() }
         try await Self.sends(.delete, "/git/refs/heads/claude/fix") { try await $0.git.refs("heads/claude/fix").delete() }
@@ -59,7 +59,8 @@ struct `GitHub.Path Tests` {
         try await Self.reads("/actions/runs?branch=main&per_page=20") { _ = try await $0.actions.runs.list(branch: "main", perPage: 20) }
         try await Self.reads("/actions/runs/42") { _ = try await $0.actions.run(42).get() }
         try await Self.reads("/actions/runs/42/jobs?per_page=100&page=1") { _ = try await $0.actions.run(42).jobs.list(perPage: 100, page: 1) }
-        try await Self.reads("/actions/jobs/9/logs") { _ = try await $0.actions.job(9).logs.get() }
+        // GitHub answers 415 to a job's log asked for as text/plain, so no accept is sent.
+        try await Self.reads("/actions/jobs/9/logs", accept: nil) { _ = try await $0.actions.job(9).logs.get() }
         try await Self.reads("/issues?state=open&per_page=100&page=1") { _ = try await $0.issues.list(state: .open, perPage: 100, page: 1) }
         try await Self.reads("/issues/7") { _ = try await $0.issue(7).get() }
         try await Self.reads("/issues/7/comments?per_page=100&page=1") { _ = try await $0.issue(7).comments.list(perPage: 100, page: 1) }

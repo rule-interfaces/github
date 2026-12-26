@@ -221,12 +221,17 @@
         func `a permission GitHub does not know is refused without a request, never left out of one`() async throws {
             let fake = Fake()
             let tokens = try Self.tokens(fake)
-            for unknown in [GitHub.App.Permission(name: "content", level: "read"), .init(name: "contents", level: "all")] {
-                await #expect(throws: GitHub.Failure.unprintable) {
-                    try await tokens.token(for: "quill", permissions: [.init(name: "metadata", level: "read"), unknown])
-                }
+            await #expect(throws: GitHub.Failure.unprintable) {
+                try await tokens.token(for: "quill", permissions: [.init(name: "metadata", level: "read"), .init(name: "content", level: "read")])
             }
             #expect(fake.asked.withLock { $0.isEmpty })
+        }
+
+        @Test
+        func `a level GitHub does not state is sent as it is, for GitHub to refuse`() async throws {
+            let fake = Fake()
+            _ = try await Self.tokens(fake).token(for: "quill", permissions: [.init(name: "contents", level: "all")])
+            #expect(fake.bodies.withLock { $0 } == [#"{"permissions":{"contents":"all"}}"#])
         }
 
         @Test
